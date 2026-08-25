@@ -1,9 +1,14 @@
 from __future__ import annotations
 
+import ast
+import hashlib
 import json
+import shutil
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
+import pytest
 from click.testing import CliRunner
 
 from weather_alpha.cli import main
@@ -14,6 +19,7 @@ from weather_alpha.phase35.full_collection.clob_contract import (
 )
 from weather_alpha.phase35.full_collection.policy import (
     CLOB_FIDELITY_MINUTES,
+    CORRECTION_RAW_STORAGE_NAMESPACE,
     PARSER_SCHEMA_VERSION,
     PRICE_PROVIDER,
 )
@@ -21,6 +27,8 @@ from weather_alpha.phase35.full_collection.v2_protocol import (
     PitClassification,
     classify_market_pit,
     derive_correction_plan,
+    derive_correction_recovery_executed,
+    derive_final_v2_audit_passed,
     derive_t0_axis,
     derive_track_eligibility,
     market_relative_targets,
@@ -29,6 +37,13 @@ from weather_alpha.phase35.full_collection.v2_protocol import (
     v2_readiness_state,
 )
 from weather_alpha.research.prices import PricePoint
+
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+_REAL_CORRECTION = (
+    _REPO_ROOT / "data/phase35/historical/corrections/phase35-clob-correction-738f3d48dd0f"
+)
+_CORRECTED_AUDIT_VIEW_NAME = "corrected_audit_view"
+_CANONICAL_CORRECTION_ROOT = Path(CORRECTION_RAW_STORAGE_NAMESPACE.rstrip("/"))
 
 
 def _write_json(path: Path, payload: object) -> None:
@@ -806,3 +821,262 @@ def test_v2_readiness_stays_not_ready_when_substantive_gates_fail() -> None:
     )
     assert state.PHASE35B_V2_DATASET_READY == "NOT_YET_ESTABLISHED"
     assert state.PHASE35B_V2_FROZEN == "NO"
+
+
+def _write_readiness_json(path: Path, payload: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _build_complete_corrected_audit_fixture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Path, Path]:
+    """Temp copy of canonical completed correction + corrected_audit_view."""
+
+    if not _REAL_CORRECTION.is_dir():
+        pytest.skip("real correction namespace unavailable")
+    monkeypatch.chdir(tmp_path)
+    correction_ns = tmp_path / _CANONICAL_CORRECTION_ROOT / _REAL_CORRECTION.name
+    shutil.copytree(_REAL_CORRECTION, correction_ns)
+    view = correction_ns / _CORRECTED_AUDIT_VIEW_NAME
+    assert view.is_dir()
+    return correction_ns, view
+
+
+def _clone_correction_tree(source: Path, destination: Path) -> Path:
+    shutil.copytree(source, destination)
+    return destination / _CORRECTED_AUDIT_VIEW_NAME
+
+
+def test_no_fabricated_readiness_or_audit_mocks_in_protocol_module() -> None:
+    tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    imported_modules: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported_modules.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported_modules.add(node.module)
+    assert "unittest.mock" not in imported_modules
+    patched_targets: list[str] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        is_patch = (isinstance(func, ast.Name) and func.id == "patch") or (
+            isinstance(func, ast.Attribute) and func.attr == "patch"
+        )
+        if not is_patch:
+            continue
+        if (
+            node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
+        ):
+            patched_targets.append(node.args[0].value)
+    assert not any("offline_v2_corpus_audit" in target for target in patched_targets)
+    assert not any("v2_readiness_state" in target for target in patched_targets)
+
+
+def test_canonical_completed_correction_sets_recovery_executed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _correction_ns, view = _build_complete_corrected_audit_fixture(tmp_path, monkeypatch)
+    assert derive_correction_recovery_executed(view) is True
+    audit = offline_v2_corpus_audit(view)
+    assert audit["UNRESOLVED_CORRECTION_CLOB_IDENTITY_COUNT"] == 0
+    assert audit["TRACK_A_ELIGIBLE_COUNT"] > 0
+    assert audit["PHASE35B_V2_DATASET_READY"] == "YES"
+    assert audit["PHASE35B_V2_FROZEN"] == "NO"
+
+
+def test_nonterminal_correction_recovery_executed_false(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, view = _build_complete_corrected_audit_fixture(tmp_path, monkeypatch)
+    progress_path = correction_ns / "progress.json"
+    progress = json.loads(progress_path.read_text(encoding="utf-8"))
+    progress["stage"] = "EXECUTING"
+    progress["terminal"] = False
+    _write_readiness_json(progress_path, progress)
+    assert derive_correction_recovery_executed(view) is False
+    audit = offline_v2_corpus_audit(view)
+    assert audit["PHASE35B_V2_DATASET_READY"] == "NOT_YET_ESTABLISHED"
+
+
+def test_wrong_correction_namespace_recovery_executed_false(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, _view = _build_complete_corrected_audit_fixture(tmp_path, monkeypatch)
+    copied = tmp_path / "copied-unrelated" / correction_ns.name
+    copied_view = _clone_correction_tree(correction_ns, copied)
+    assert derive_correction_recovery_executed(copied_view) is False
+    assert offline_v2_corpus_audit(copied_view)["PHASE35B_V2_DATASET_READY"] == (
+        "NOT_YET_ESTABLISHED"
+    )
+
+
+def test_tampered_manifest_receipt_lineage_recovery_executed_false(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source_ns, _view = _build_complete_corrected_audit_fixture(tmp_path, monkeypatch)
+    correction_id = source_ns.name
+
+    def _canonical_clone(label: str) -> tuple[Path, Path]:
+        root = tmp_path / label
+        root.mkdir()
+        monkeypatch.chdir(root)
+        cloned = root / _CANONICAL_CORRECTION_ROOT / correction_id
+        view = _clone_correction_tree(source_ns, cloned)
+        return cloned, view
+
+    manifest_ns, manifest_view = _canonical_clone("manifest-tamper")
+    manifest_path = manifest_ns / "correction-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["CORRECTION_CODE_COMMIT"] = "tampered-" + ("a" * 40)
+    _write_readiness_json(manifest_path, manifest)
+    assert derive_correction_recovery_executed(manifest_view) is False
+
+    receipt_ns, receipt_view = _canonical_clone("receipt-tamper")
+    receipt_path = receipt_ns / "correction-authorization.json"
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    receipt["CORRECTION_MANIFEST_SHA256"] = "0" * 64
+    _write_readiness_json(receipt_path, receipt)
+    assert derive_correction_recovery_executed(receipt_view) is False
+
+    lineage_ns, lineage_view = _canonical_clone("lineage-tamper")
+    lineage_path = lineage_ns / "correction_lineage.json"
+    lineage = json.loads(lineage_path.read_text(encoding="utf-8"))
+    lineage["CORRECTION_MANIFEST_SHA256"] = "f" * 64
+    _write_readiness_json(lineage_path, lineage)
+    assert derive_correction_recovery_executed(lineage_view) is False
+
+
+def test_clean_corrected_audit_final_v2_audit_passed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _correction_ns, view = _build_complete_corrected_audit_fixture(tmp_path, monkeypatch)
+    audit = offline_v2_corpus_audit(view)
+    assert derive_final_v2_audit_passed(
+        correction_recovery_executed=True,
+        actual_selected_future_price_count=int(audit["ACTUAL_SELECTED_FUTURE_PRICE_COUNT"]),
+        unresolved_correction_clob_identity_count=int(
+            audit["UNRESOLVED_CORRECTION_CLOB_IDENTITY_COUNT"]
+        ),
+        unresolved_correction_required_cell_count=int(
+            audit["UNRESOLVED_CORRECTION_REQUIRED_CELL_COUNT"]
+        ),
+        token_ownership_violation_count=int(audit["TOKEN_OWNERSHIP_VIOLATION_COUNT"]),
+        cross_assigned_family_count=int(audit["CROSS_ASSIGNED_FAMILY_COUNT"]),
+    )
+    assert audit["PHASE35B_V2_DATASET_READY"] == "YES"
+    second = offline_v2_corpus_audit(view)
+    assert second == audit
+
+
+def test_final_v2_audit_passed_fails_closed_on_each_integrity_violation() -> None:
+    assert (
+        derive_final_v2_audit_passed(
+            correction_recovery_executed=True,
+            actual_selected_future_price_count=0,
+            unresolved_correction_clob_identity_count=0,
+            unresolved_correction_required_cell_count=0,
+            token_ownership_violation_count=0,
+            cross_assigned_family_count=0,
+        )
+        is True
+    )
+    assert (
+        derive_final_v2_audit_passed(
+            correction_recovery_executed=False,
+            actual_selected_future_price_count=0,
+            unresolved_correction_clob_identity_count=0,
+            unresolved_correction_required_cell_count=0,
+            token_ownership_violation_count=0,
+            cross_assigned_family_count=0,
+        )
+        is False
+    )
+    assert (
+        derive_final_v2_audit_passed(
+            correction_recovery_executed=True,
+            actual_selected_future_price_count=1,
+            unresolved_correction_clob_identity_count=0,
+            unresolved_correction_required_cell_count=0,
+            token_ownership_violation_count=0,
+            cross_assigned_family_count=0,
+        )
+        is False
+    )
+    assert (
+        derive_final_v2_audit_passed(
+            correction_recovery_executed=True,
+            actual_selected_future_price_count=0,
+            unresolved_correction_clob_identity_count=1,
+            unresolved_correction_required_cell_count=0,
+            token_ownership_violation_count=0,
+            cross_assigned_family_count=0,
+        )
+        is False
+    )
+    assert (
+        derive_final_v2_audit_passed(
+            correction_recovery_executed=True,
+            actual_selected_future_price_count=0,
+            unresolved_correction_clob_identity_count=0,
+            unresolved_correction_required_cell_count=1,
+            token_ownership_violation_count=0,
+            cross_assigned_family_count=0,
+        )
+        is False
+    )
+    assert (
+        derive_final_v2_audit_passed(
+            correction_recovery_executed=True,
+            actual_selected_future_price_count=0,
+            unresolved_correction_clob_identity_count=0,
+            unresolved_correction_required_cell_count=0,
+            token_ownership_violation_count=1,
+            cross_assigned_family_count=0,
+        )
+        is False
+    )
+    assert (
+        derive_final_v2_audit_passed(
+            correction_recovery_executed=True,
+            actual_selected_future_price_count=0,
+            unresolved_correction_clob_identity_count=0,
+            unresolved_correction_required_cell_count=0,
+            token_ownership_violation_count=0,
+            cross_assigned_family_count=1,
+        )
+        is False
+    )
+
+
+def test_real_corrected_view_readiness_wiring_is_evidence_derived() -> None:
+    """Real corrected view must derive recovery/final from parent evidence (no mocks)."""
+
+    view = _REAL_CORRECTION / _CORRECTED_AUDIT_VIEW_NAME
+    if not view.is_dir():
+        pytest.skip("real corrected audit view unavailable")
+    before = {
+        path: hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(view.parent.rglob("*"))
+        if path.is_file()
+    }
+    assert derive_correction_recovery_executed(view) is True
+    audit = offline_v2_corpus_audit(view)
+    assert audit["UNRESOLVED_CORRECTION_CLOB_IDENTITY_COUNT"] == 0
+    assert audit["ACTUAL_SELECTED_FUTURE_PRICE_COUNT"] == 0
+    assert audit["TOKEN_OWNERSHIP_VIOLATION_COUNT"] == 0
+    assert audit["CROSS_ASSIGNED_FAMILY_COUNT"] == 0
+    assert audit["UNRESOLVED_CORRECTION_REQUIRED_CELL_COUNT"] == 0
+    assert audit["TRACK_A_ELIGIBLE_COUNT"] > 0
+    assert audit["PHASE35B_V2_DATASET_READY"] == "YES"
+    assert audit["PHASE35B_V2_FROZEN"] == "NO"
+    after = {
+        path: hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(view.parent.rglob("*"))
+        if path.is_file()
+    }
+    assert after == before

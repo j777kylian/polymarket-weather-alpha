@@ -26,7 +26,11 @@ from weather_alpha.phase35.full_collection.ledger import (
     AppendOnlyLedger,
     LedgerRecord,
 )
-from weather_alpha.phase35.full_collection.policy import CLOB_FIDELITY_MINUTES
+from weather_alpha.phase35.full_collection.manifest import payload_sha256
+from weather_alpha.phase35.full_collection.policy import (
+    CLOB_FIDELITY_MINUTES,
+    V2_CORRECTION_TARGET_COUNT,
+)
 from weather_alpha.research.prices import PricePoint, select_price_at_or_before
 
 LEFT_CENSOR_SECONDS = 3600
@@ -566,6 +570,153 @@ def v2_readiness_state(
     )
 
 
+def derive_final_v2_audit_passed(
+    *,
+    correction_recovery_executed: bool,
+    actual_selected_future_price_count: int,
+    unresolved_correction_clob_identity_count: int,
+    unresolved_correction_required_cell_count: int,
+    token_ownership_violation_count: int,
+    cross_assigned_family_count: int,
+) -> bool:
+    """Fail-closed final V2 audit pass from explicit integrity invariants."""
+
+    if not correction_recovery_executed:
+        return False
+    return (
+        actual_selected_future_price_count == 0
+        and unresolved_correction_clob_identity_count == 0
+        and unresolved_correction_required_cell_count == 0
+        and token_ownership_violation_count == 0
+        and cross_assigned_family_count == 0
+    )
+
+
+def derive_correction_recovery_executed(collection_namespace: Path) -> bool:
+    """Derive recovery execution from parent correction namespace evidence.
+
+    Fail closed: requires the audited path to be the canonical
+    ``corrected_audit_view`` under a coherent completed V2 correction namespace.
+    File presence alone is insufficient.
+    """
+
+    try:
+        return _derive_correction_recovery_executed(collection_namespace)
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        json.JSONDecodeError,
+        KeyError,
+        AttributeError,
+    ):
+        return False
+
+
+def _derive_correction_recovery_executed(collection_namespace: Path) -> bool:
+    # Lazy imports: freeze/correction_recovery import this module at load time.
+    from weather_alpha.phase35.full_collection.correction_recovery import (
+        CorrectionAuthorizationError,
+        load_authorized_correction_manifest,
+    )
+    from weather_alpha.phase35.full_collection.freeze import (
+        CORRECTED_AUDIT_VIEW_NAME,
+        is_phase35b_v2_production_freeze_namespace,
+    )
+
+    if collection_namespace.name != CORRECTED_AUDIT_VIEW_NAME:
+        return False
+    parent = collection_namespace.parent
+    if not parent.is_dir():
+        return False
+    if collection_namespace.resolve().parent != parent.resolve():
+        return False
+    if not is_phase35b_v2_production_freeze_namespace(parent):
+        return False
+
+    progress = _load_json_object(parent / "progress.json")
+    if not progress:
+        return False
+    stage = str(progress.get("stage") or "")
+    if stage != "COMPLETE" or progress.get("terminal") is not True:
+        return False
+
+    correction_id = parent.name
+    progress_id = str(progress.get("correction_id") or progress.get("collection_id") or "")
+    if progress_id != correction_id:
+        return False
+
+    manifest_path = parent / "correction-manifest.json"
+    receipt_path = parent / "correction-authorization.json"
+    lineage_path = parent / "correction_lineage.json"
+    if not manifest_path.is_file() or not receipt_path.is_file() or not lineage_path.is_file():
+        return False
+
+    receipt_preview = _load_json_object(receipt_path)
+    code_commit = str(receipt_preview.get("CORRECTION_CODE_COMMIT") or "")
+    if not code_commit:
+        return False
+    try:
+        authorized = load_authorized_correction_manifest(
+            manifest_path,
+            expected_code_commit=code_commit,
+            authorization_path=receipt_path,
+        )
+    except CorrectionAuthorizationError:
+        return False
+
+    if authorized.correction_id != correction_id:
+        return False
+    if len(authorized.correction_identities) != V2_CORRECTION_TARGET_COUNT:
+        return False
+    if int(authorized.payload.get("CLOB_CORRECTION_IDENTITIES") or -1) != (
+        V2_CORRECTION_TARGET_COUNT
+    ):
+        return False
+
+    lineage = _load_json_object(lineage_path)
+    if not lineage:
+        return False
+    if str(lineage.get("CORRECTION_ID") or "") != correction_id:
+        return False
+    if str(lineage.get("CORRECTION_MANIFEST_SHA256") or "") != authorized.manifest_sha256:
+        return False
+    if str(lineage.get("CORRECTION_CODE_COMMIT") or "") != authorized.code_commit:
+        return False
+    if str(lineage.get("CORRECTION_NAMESPACE") or "") != authorized.correction_namespace:
+        return False
+    if str(lineage.get("V2_CORRECTION_AUDIT_SOURCE") or "") != (
+        authorized.v2_correction_audit_source
+    ):
+        return False
+    if str(lineage.get("CORRECTION_SCOPE") or "") != str(
+        authorized.payload.get("CORRECTION_SCOPE") or ""
+    ):
+        return False
+    first_recovery_id = str(lineage.get("FIRST_RECOVERY_COLLECTION_ID") or "")
+    if not first_recovery_id:
+        return False
+
+    if str(progress.get("manifest_sha256") or "") != authorized.manifest_sha256:
+        return False
+    if str(progress.get("correction_code_commit") or "") != authorized.code_commit:
+        return False
+    if str(progress.get("correction_namespace") or "") != authorized.correction_namespace:
+        return False
+    if str(progress.get("v2_correction_audit_source") or "") != (
+        authorized.v2_correction_audit_source
+    ):
+        return False
+    if str(progress.get("first_recovery_collection_id") or "") != first_recovery_id:
+        return False
+
+    # Recompute canonical hashes; refuse placeholder/mismatched digests.
+    if payload_sha256(authorized.payload) != authorized.manifest_sha256:
+        return False
+    receipt_obj = _load_json_object(receipt_path)
+    return str(receipt_obj.get("CORRECTION_MANIFEST_SHA256") or "") == authorized.manifest_sha256
+
+
 def _parse_price_points(row: dict[str, Any]) -> list[PricePoint]:
     points: list[PricePoint] = []
     for item in row.get("points") or []:
@@ -819,11 +970,22 @@ def offline_v2_corpus_audit(collection_namespace: Path) -> dict[str, Any]:
         if axis.t0_uncensored:
             t0_uncensored += 1
 
+    correction_recovery_executed = derive_correction_recovery_executed(collection_namespace)
+    future_count = pit_counts[PitClassification.ACTUAL_FUTURE_LEAKAGE.value]
+    final_v2_audit_passed = derive_final_v2_audit_passed(
+        correction_recovery_executed=correction_recovery_executed,
+        actual_selected_future_price_count=future_count,
+        unresolved_correction_clob_identity_count=correction.correction_clob_identity_count,
+        unresolved_correction_required_cell_count=unresolved_cells,
+        token_ownership_violation_count=correction.token_ownership_violation_count,
+        cross_assigned_family_count=correction.cross_assigned_family_count,
+    )
+
     readiness = v2_readiness_state(
         v1_ready="NO",
         v2_implemented=True,
-        correction_recovery_executed=False,
-        final_v2_audit_passed=False,
+        correction_recovery_executed=correction_recovery_executed,
+        final_v2_audit_passed=final_v2_audit_passed,
         frozen=False,
         unresolved_correction_count=correction.correction_clob_identity_count,
         track_a_support=track_a > 0,
