@@ -11,10 +11,12 @@ import ast
 import hashlib
 import inspect
 import json
+import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import pytest
 from click.testing import CliRunner
 
 from weather_alpha.cli import main
@@ -27,14 +29,20 @@ from weather_alpha.phase35.full_collection.correction_recovery import (
 from weather_alpha.phase35.full_collection.freeze import (
     DatasetFreezeStatus,
     build_production_v2_dataset_freeze,
+    is_phase35b_v2_production_freeze_namespace,
 )
 from weather_alpha.phase35.full_collection.manifest import payload_sha256
+from weather_alpha.phase35.full_collection.policy import CORRECTION_RAW_STORAGE_NAMESPACE
 from weather_alpha.phase35.full_collection.v2_protocol import offline_v2_corpus_audit
 
-REAL_CORRECTION = Path("data/phase35/historical/corrections/phase35-clob-correction-738f3d48dd0f")
+_REPO_ROOT = Path(__file__).resolve().parents[1]
+REAL_CORRECTION = (
+    _REPO_ROOT / "data/phase35/historical/corrections/phase35-clob-correction-738f3d48dd0f"
+)
 CORRECTION_COMMIT = "v2-freeze-test-commit-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 CORRECTED_AUDIT_VIEW_NAME = "corrected_audit_view"
 V2_FREEZE_NAME = "phase35_v2_dataset_freeze.json"
+CANONICAL_CORRECTION_ROOT = Path(CORRECTION_RAW_STORAGE_NAMESPACE.rstrip("/"))
 
 
 def _fingerprint(root: Path) -> dict[str, str]:
@@ -193,9 +201,12 @@ def _seed_correction_overlay(
     )
 
 
-def _build_complete_correction_fixture(tmp_path: Path) -> tuple[Path, Path, dict[str, str]]:
-    """Temp correction namespace + corrected audit view (real NOT_YET audit)."""
+def _build_complete_correction_fixture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Path, Path, dict[str, str]]:
+    """Temp correction under canonical Phase35 correction root (real NOT_YET audit)."""
 
+    monkeypatch.chdir(tmp_path)
     first = _write_synthetic_first_recovery(tmp_path)
     start_ts = 1_748_000_000
     end_ts = 1_748_100_000
@@ -220,7 +231,7 @@ def _build_complete_correction_fixture(tmp_path: Path) -> tuple[Path, Path, dict
     )
     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
     correction_id = created.correction_id
-    correction_ns = tmp_path / "corrections" / correction_id
+    correction_ns = tmp_path / CANONICAL_CORRECTION_ROOT / correction_id
     correction_ns.mkdir(parents=True)
     manifest_dest = correction_ns / "correction-manifest.json"
     receipt_dest = correction_ns / "correction-authorization.json"
@@ -284,6 +295,10 @@ def _build_complete_correction_fixture(tmp_path: Path) -> tuple[Path, Path, dict
         ),
         "ledger_file": _file_sha256(correction_ns / "ledger.jsonl"),
     }
+    assert lineage["CORRECTION_NAMESPACE"] == f"{CORRECTION_RAW_STORAGE_NAMESPACE}{correction_id}"
+    assert (
+        correction_ns.resolve() == (tmp_path / CANONICAL_CORRECTION_ROOT / correction_id).resolve()
+    )
     return correction_ns, view, hashes
 
 
@@ -322,9 +337,11 @@ def test_no_fabricated_readiness_helpers_or_audit_mocks_in_module() -> None:
     assert not any("offline_v2_corpus_audit" in target for target in patched_targets)
 
 
-def test_matching_not_yet_established_v2_audit_refuses(tmp_path: Path) -> None:
+def test_matching_not_yet_established_v2_audit_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     before_real = _fingerprint(REAL_CORRECTION) if REAL_CORRECTION.is_dir() else {}
-    correction_ns, view, _hashes = _build_complete_correction_fixture(tmp_path)
+    correction_ns, view, _hashes = _build_complete_correction_fixture(tmp_path, monkeypatch)
     audit = json.loads(
         (correction_ns / "reports" / "phase35_v2_audit.json").read_text(encoding="utf-8")
     )
@@ -346,8 +363,10 @@ def test_v2_adapter_rejects_caller_selected_corrected_audit_view_param() -> None
     assert "correction_namespace" in params
 
 
-def test_external_corrected_audit_view_cannot_redirect_inspection(tmp_path: Path) -> None:
-    correction_ns, view, _hashes = _build_complete_correction_fixture(tmp_path)
+def test_external_corrected_audit_view_cannot_redirect_inspection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, view, _hashes = _build_complete_correction_fixture(tmp_path, monkeypatch)
     external = tmp_path / "external_unrelated_view"
     external.mkdir(parents=True)
     (external / "correction_overlay").mkdir(parents=True)
@@ -377,8 +396,10 @@ def test_external_corrected_audit_view_cannot_redirect_inspection(tmp_path: Path
     assert not (correction_ns / "reports" / V2_FREEZE_NAME).exists()
 
 
-def test_tampered_correction_lineage_fails_closed(tmp_path: Path) -> None:
-    correction_ns, _view, _hashes = _build_complete_correction_fixture(tmp_path)
+def test_tampered_correction_lineage_fails_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, _view, _hashes = _build_complete_correction_fixture(tmp_path, monkeypatch)
     lineage_path = correction_ns / "correction_lineage.json"
     lineage = json.loads(lineage_path.read_text(encoding="utf-8"))
     lineage["CORRECTION_CODE_COMMIT"] = "tampered-commit-" + ("c" * 40)
@@ -391,8 +412,8 @@ def test_tampered_correction_lineage_fails_closed(tmp_path: Path) -> None:
     assert not (correction_ns / "reports" / V2_FREEZE_NAME).exists()
 
 
-def test_tampered_v2_audit_fails_closed(tmp_path: Path) -> None:
-    correction_ns, view, _hashes = _build_complete_correction_fixture(tmp_path)
+def test_tampered_v2_audit_fails_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    correction_ns, view, _hashes = _build_complete_correction_fixture(tmp_path, monkeypatch)
     audit_path = correction_ns / "reports" / "phase35_v2_audit.json"
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
     audit["UNRESOLVED_CORRECTION_CLOB_IDENTITY_COUNT"] = 99
@@ -406,8 +427,10 @@ def test_tampered_v2_audit_fails_closed(tmp_path: Path) -> None:
     assert not (correction_ns / "reports" / V2_FREEZE_NAME).exists()
 
 
-def test_v2_freeze_makes_zero_network_calls_on_not_ready_refuse(tmp_path: Path) -> None:
-    correction_ns, _view, _hashes = _build_complete_correction_fixture(tmp_path)
+def test_v2_freeze_makes_zero_network_calls_on_not_ready_refuse(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, _view, _hashes = _build_complete_correction_fixture(tmp_path, monkeypatch)
     result = build_production_v2_dataset_freeze(correction_namespace=correction_ns)
     assert result.status is DatasetFreezeStatus.REFUSED
     assert result.dataset_freeze_created is False
@@ -438,9 +461,11 @@ def test_build_production_v2_dataset_freeze_has_no_readiness_override_params() -
         assert forbidden not in params
 
 
-def test_cli_phase35_freeze_dataset_routes_v2_and_refuses_not_ready(tmp_path: Path) -> None:
+def test_cli_phase35_freeze_dataset_routes_v2_and_refuses_not_ready(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     before_real = _fingerprint(REAL_CORRECTION) if REAL_CORRECTION.is_dir() else {}
-    correction_ns, _view, _hashes = _build_complete_correction_fixture(tmp_path)
+    correction_ns, _view, _hashes = _build_complete_correction_fixture(tmp_path, monkeypatch)
     collection_root = correction_ns.parent
     collection_id = correction_ns.name
     runner = CliRunner()
@@ -467,3 +492,113 @@ def test_cli_phase35_freeze_dataset_routes_v2_and_refuses_not_ready(tmp_path: Pa
     assert not (correction_ns / "reports" / "phase35_dataset_freeze.json").exists()
     if REAL_CORRECTION.is_dir():
         assert _fingerprint(REAL_CORRECTION) == before_real
+
+
+def test_classifier_rejects_arbitrary_directory_with_matching_filenames(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    decoy = tmp_path / "arbitrary-not-corrections" / "looks-like-correction"
+    decoy.mkdir(parents=True)
+    _write_json(decoy / "correction-manifest.json", {"CORRECTION_ID": "looks-like-correction"})
+    _write_json(decoy / "correction_lineage.json", {"CORRECTION_ID": "looks-like-correction"})
+    assert (decoy / "correction-manifest.json").is_file()
+    assert (decoy / "correction_lineage.json").is_file()
+    assert is_phase35b_v2_production_freeze_namespace(decoy) is False
+
+
+def test_classifier_rejects_legacy_non_v2_namespace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    legacy = tmp_path / "collections" / "phase35-legacy-collection"
+    legacy.mkdir(parents=True)
+    _write_json(legacy / "correction-manifest.json", {"note": "filename bait"})
+    _write_json(legacy / "correction_lineage.json", {"note": "filename bait"})
+    (legacy / "progress.json").write_text("{}\n", encoding="utf-8")
+    assert is_phase35b_v2_production_freeze_namespace(legacy) is False
+
+    runner = CliRunner()
+    # Legacy path must not enter V2 adapter (no CORRECTION_ID V2 refusal payload).
+    invoked = runner.invoke(
+        main,
+        [
+            "phase35-freeze-dataset",
+            "--collection-id",
+            legacy.name,
+            "--collection-root",
+            str(legacy.parent),
+        ],
+    )
+    assert invoked.exit_code == 2, invoked.output
+    payload = json.loads(invoked.output[invoked.output.find("{") :])
+    assert "CORRECTION_ID" not in payload
+    assert payload.get("DATASET_ID") == f"phase35-dataset-{legacy.name}"
+
+
+def test_classifier_accepts_valid_synthetic_canonical_correction_namespace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, _view, _hashes = _build_complete_correction_fixture(tmp_path, monkeypatch)
+    assert is_phase35b_v2_production_freeze_namespace(correction_ns) is True
+    # Dispatch is V2 but must only refuse (no freeze write).
+    result = build_production_v2_dataset_freeze(correction_namespace=correction_ns)
+    assert result.status is DatasetFreezeStatus.REFUSED
+    assert result.reason == "v2_dataset_not_ready"
+    assert not (correction_ns / "reports" / V2_FREEZE_NAME).exists()
+
+
+def test_adapter_rejects_copied_valid_files_in_alternate_namespace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, _view, _hashes = _build_complete_correction_fixture(tmp_path, monkeypatch)
+    alternate = tmp_path / "stolen-copy" / correction_ns.name
+    shutil.copytree(correction_ns, alternate)
+    assert (alternate / "correction-manifest.json").is_file()
+    assert (alternate / "correction_lineage.json").is_file()
+
+    result = build_production_v2_dataset_freeze(correction_namespace=alternate)
+    assert result.status is DatasetFreezeStatus.REFUSED
+    assert result.dataset_freeze_created is False
+    assert result.reason == "namespace_mismatch"
+    assert not (alternate / "reports" / V2_FREEZE_NAME).exists()
+    assert not (correction_ns / "reports" / V2_FREEZE_NAME).exists()
+    assert is_phase35b_v2_production_freeze_namespace(alternate) is False
+
+
+def test_adapter_rejects_tampered_correction_namespace_provenance(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, _view, _hashes = _build_complete_correction_fixture(tmp_path, monkeypatch)
+    tampered_ns = f"{CORRECTION_RAW_STORAGE_NAMESPACE}attacker-other-id"
+    for name in (
+        "correction_lineage.json",
+        "correction-authorization.json",
+        "progress.json",
+    ):
+        path = correction_ns / name
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if "CORRECTION_NAMESPACE" in payload:
+            payload["CORRECTION_NAMESPACE"] = tampered_ns
+        if "correction_namespace" in payload:
+            payload["correction_namespace"] = tampered_ns
+        _write_json(path, payload)
+
+    result = build_production_v2_dataset_freeze(correction_namespace=correction_ns)
+    assert result.status is DatasetFreezeStatus.REFUSED
+    assert result.dataset_freeze_created is False
+    assert result.reason == "namespace_mismatch"
+    assert not (correction_ns / "reports" / V2_FREEZE_NAME).exists()
+
+
+def test_canonical_physical_namespace_passes_provenance_validation_then_not_ready(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, _view, _hashes = _build_complete_correction_fixture(tmp_path, monkeypatch)
+    assert is_phase35b_v2_production_freeze_namespace(correction_ns) is True
+    result = build_production_v2_dataset_freeze(correction_namespace=correction_ns)
+    # Provenance/physical coherence accepted; authoritative readiness still NOT_YET.
+    assert result.status is DatasetFreezeStatus.REFUSED
+    assert result.reason == "v2_dataset_not_ready"
+    assert result.dataset_freeze_created is False
+    assert not (correction_ns / "reports" / V2_FREEZE_NAME).exists()

@@ -31,6 +31,8 @@ from weather_alpha.phase35.full_collection.corpus import FullCollectionCorpusAss
 from weather_alpha.phase35.full_collection.ledger import AppendOnlyLedger
 from weather_alpha.phase35.full_collection.manifest import payload_sha256, resolve_code_commit
 from weather_alpha.phase35.full_collection.policy import (
+    CORRECTION_RAW_STORAGE_NAMESPACE,
+    CORRECTION_SCHEMA_VERSION,
     CORRECTION_SCOPE_CLOB_V2,
     END_DATE,
     START_DATE,
@@ -53,14 +55,112 @@ V2_AUDIT_ARTIFACT_RELATIVE = f"reports/{V2_AUDIT_JSON}"
 PLACEHOLDER_HASHES = frozenset({"", "none", "uncollected", "0" * 64})
 CORRECTED_AUDIT_VIEW_NAME = "corrected_audit_view"
 WRONG_EVIDENCE_RELATIVE = "correction_overlay/wrong_evidence_preserved.json"
+_V2_CORRECTION_ID_PREFIX = "phase35-clob-correction-"
+
+
+def _phase35_correction_storage_root() -> Path:
+    return Path(CORRECTION_RAW_STORAGE_NAMESPACE.rstrip("/"))
+
+
+def _canonical_physical_correction_namespace(namespace: Path) -> str | None:
+    """Derive canonical relative CORRECTION_NAMESPACE from physical path.
+
+    Fail closed when the candidate is outside the defined correction root,
+    escapes via ``..``, or is not exactly one correction-id segment under root.
+    """
+
+    try:
+        root = _phase35_correction_storage_root().resolve()
+        physical = namespace.resolve()
+    except OSError:
+        return None
+    try:
+        relative = physical.relative_to(root)
+    except ValueError:
+        return None
+    if len(relative.parts) != 1:
+        return None
+    correction_id = relative.parts[0]
+    if not correction_id or correction_id in {".", ".."} or "/" in correction_id:
+        return None
+    if physical.name != correction_id:
+        return None
+    return f"{CORRECTION_RAW_STORAGE_NAMESPACE}{correction_id}"
+
+
+def _load_json_object(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    return payload
 
 
 def is_phase35b_v2_production_freeze_namespace(namespace: Path) -> bool:
-    """True when namespace is a Phase35B V2 correction freeze target."""
+    """True when namespace is a Phase35B V2 correction freeze target.
 
-    return (namespace / "correction-manifest.json").is_file() and (
-        namespace / "correction_lineage.json"
-    ).is_file()
+    Fail closed: filename presence alone is insufficient. Requires a physical
+    candidate under the canonical Phase35 correction root with coherent
+    manifest/receipt/lineage/progress V2 correction identity and provenance.
+    """
+
+    try:
+        return _is_phase35b_v2_production_freeze_namespace(namespace)
+    except (OSError, ValueError, TypeError, json.JSONDecodeError, KeyError):
+        return False
+
+
+def _is_phase35b_v2_production_freeze_namespace(namespace: Path) -> bool:
+    if not namespace.is_dir():
+        return False
+    canonical_namespace = _canonical_physical_correction_namespace(namespace)
+    if canonical_namespace is None:
+        return False
+    correction_id = namespace.name
+    if not correction_id.startswith(_V2_CORRECTION_ID_PREFIX):
+        return False
+
+    manifest = _load_json_object(namespace / "correction-manifest.json")
+    receipt = _load_json_object(namespace / "correction-authorization.json")
+    lineage = _load_json_object(namespace / "correction_lineage.json")
+    progress = _load_json_object(namespace / "progress.json")
+    if manifest is None or receipt is None or lineage is None or progress is None:
+        return False
+
+    if str(manifest.get("CORRECTION_SCHEMA_VERSION") or "") != CORRECTION_SCHEMA_VERSION:
+        return False
+    if str(manifest.get("CORRECTION_SCOPE") or "") != CORRECTION_SCOPE_CLOB_V2:
+        return False
+    if str(manifest.get("RAW_STORAGE_NAMESPACE") or "") != CORRECTION_RAW_STORAGE_NAMESPACE:
+        return False
+    if str(manifest.get("CORRECTION_ID") or "") != correction_id:
+        return False
+    if str(receipt.get("CORRECTION_ID") or "") != correction_id:
+        return False
+    if str(lineage.get("CORRECTION_ID") or "") != correction_id:
+        return False
+    progress_id = str(progress.get("correction_id") or progress.get("collection_id") or "")
+    if progress_id != correction_id:
+        return False
+
+    if str(receipt.get("CORRECTION_NAMESPACE") or "") != canonical_namespace:
+        return False
+    if str(lineage.get("CORRECTION_NAMESPACE") or "") != canonical_namespace:
+        return False
+    if str(progress.get("correction_namespace") or "") != canonical_namespace:
+        return False
+    if "CORRECTION_NAMESPACE" in manifest and str(manifest["CORRECTION_NAMESPACE"]) != (
+        canonical_namespace
+    ):
+        return False
+
+    if str(lineage.get("CORRECTION_SCOPE") or "") != CORRECTION_SCOPE_CLOB_V2:
+        return False
+    return not Path(canonical_namespace).is_absolute()
 
 
 class DatasetFreezeStatus(StrEnum):
@@ -522,6 +622,14 @@ def _build_v2_or_refuse(
     corrected_audit_view: Path,
     correction_id: str,
 ) -> ProductionV2DatasetFreezeResult:
+    canonical_physical = _canonical_physical_correction_namespace(correction_namespace)
+    if canonical_physical is None:
+        return _v2_refused(correction_id, "namespace_mismatch")
+    if Path(canonical_physical).name != correction_id:
+        return _v2_refused(correction_id, "namespace_mismatch")
+    if Path(canonical_physical).is_absolute():
+        return _v2_refused(correction_id, "namespace_mismatch")
+
     progress = _load_progress(correction_namespace)
     if progress is None:
         return _v2_refused(correction_id, "missing_progress")
@@ -577,16 +685,17 @@ def _build_v2_or_refuse(
     if code_commit != str(progress.get("correction_code_commit") or ""):
         return _v2_refused(correction_id, "provenance_mismatch")
 
-    relative_namespace = str(lineage.get("CORRECTION_NAMESPACE") or "")
-    if not relative_namespace or Path(relative_namespace).is_absolute():
+    # Serialized provenance must identify exactly this canonical physical namespace.
+    relative_namespace = canonical_physical
+    if str(lineage.get("CORRECTION_NAMESPACE") or "") != relative_namespace:
         return _v2_refused(correction_id, "namespace_mismatch")
-    if relative_namespace != str(receipt.get("CORRECTION_NAMESPACE") or ""):
-        return _v2_refused(correction_id, "provenance_mismatch")
+    if str(receipt.get("CORRECTION_NAMESPACE") or "") != relative_namespace:
+        return _v2_refused(correction_id, "namespace_mismatch")
     if "CORRECTION_NAMESPACE" in manifest and str(manifest["CORRECTION_NAMESPACE"]) != (
         relative_namespace
     ):
         return _v2_refused(correction_id, "namespace_mismatch")
-    if relative_namespace != str(progress.get("correction_namespace") or ""):
+    if str(progress.get("correction_namespace") or "") != relative_namespace:
         return _v2_refused(correction_id, "namespace_mismatch")
 
     scope = str(lineage.get("CORRECTION_SCOPE") or "")
@@ -684,6 +793,7 @@ def _build_v2_or_refuse(
     raw_overlay_index_file_sha256 = _file_sha256_path(ledger_path)
     wrong_evidence_file_sha256 = preservation_evidence_hash
 
+    # Emit relative paths only from the verified physical canonical namespace.
     corrected_audit_relative = f"{relative_namespace}/{V2_AUDIT_ARTIFACT_RELATIVE}"
     overlay_relative = f"{relative_namespace}/{CORRECTED_AUDIT_VIEW_NAME}"
     wrong_relative = f"{overlay_relative}/{WRONG_EVIDENCE_RELATIVE}"
