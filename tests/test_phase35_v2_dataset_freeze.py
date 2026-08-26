@@ -32,7 +32,11 @@ from weather_alpha.phase35.full_collection.freeze import (
     is_phase35b_v2_production_freeze_namespace,
 )
 from weather_alpha.phase35.full_collection.manifest import payload_sha256
-from weather_alpha.phase35.full_collection.policy import CORRECTION_RAW_STORAGE_NAMESPACE
+from weather_alpha.phase35.full_collection.policy import (
+    CORRECTION_RAW_STORAGE_NAMESPACE,
+    RECOVERY_RAW_STORAGE_NAMESPACE,
+)
+from weather_alpha.phase35.full_collection.provenance import persist_raw_atomically
 from weather_alpha.phase35.full_collection.v2_protocol import offline_v2_corpus_audit
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +47,8 @@ CORRECTION_COMMIT = "v2-freeze-test-commit-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 CORRECTED_AUDIT_VIEW_NAME = "corrected_audit_view"
 V2_FREEZE_NAME = "phase35_v2_dataset_freeze.json"
 CANONICAL_CORRECTION_ROOT = Path(CORRECTION_RAW_STORAGE_NAMESPACE.rstrip("/"))
+PARENT_COLLECTION_ID = "synthetic-parent-collection"
+FIRST_RECOVERY_ID = "synthetic-first-recovery"
 
 
 def _fingerprint(root: Path) -> dict[str, str]:
@@ -77,6 +83,8 @@ def _ledger_line(
     end_ts: int,
     classification: str,
     collection_id: str,
+    content_sha256: str | None = None,
+    stable_raw_provenance_path: str | None = None,
 ) -> str:
     row = {
         "attempt_number": 1,
@@ -84,7 +92,7 @@ def _ledger_line(
         "canonical_request_identity": identity,
         "collection_id": collection_id,
         "collection_status": None,
-        "content_sha256": None,
+        "content_sha256": content_sha256,
         "endpoint": "https://clob.polymarket.com/prices-history",
         "error_class": None,
         "error_detail": None,
@@ -102,9 +110,18 @@ def _ledger_line(
         "provider": "polymarket_clob",
         "result_classification": classification,
         "retry_after_seconds": None,
-        "stable_raw_provenance_path": None,
+        "stable_raw_provenance_path": stable_raw_provenance_path,
     }
     return json.dumps(row, sort_keys=True, separators=(",", ":"))
+
+
+def _write_synthetic_parent_collection(root: Path) -> Path:
+    namespace = root / "data/phase35/historical/collections" / PARENT_COLLECTION_ID
+    namespace.mkdir(parents=True)
+    _write_json(namespace / "parsed" / "ecmwf.json", [])
+    _write_json(namespace / "plans" / "ecmwf_cell_map.json", {})
+    (namespace / "ledger.jsonl").write_text("", encoding="utf-8")
+    return namespace
 
 
 def _write_synthetic_first_recovery(root: Path) -> Path:
@@ -115,7 +132,7 @@ def _write_synthetic_first_recovery(root: Path) -> Path:
     wrong_identity = canonical_clob_identity(
         market=wrong_token, start_ts=start_ts, end_ts=end_ts, fidelity=60
     )
-    namespace = root / "synthetic-first-recovery"
+    namespace = root / RECOVERY_RAW_STORAGE_NAMESPACE / FIRST_RECOVERY_ID
     (namespace / "events").mkdir(parents=True)
     (namespace / "plans").mkdir(parents=True)
     (namespace / "parsed").mkdir(parents=True)
@@ -132,7 +149,18 @@ def _write_synthetic_first_recovery(root: Path) -> Path:
     ]
     _write_json(namespace / "events" / "accepted.json", families)
     _write_json(namespace / "expected_cells.json", [])
-    cell_map = {wrong_identity: [{"event_family_id": "fam-a", "checkpoint": 24, "city": "london"}]}
+    cell_map = {
+        wrong_identity: [
+            {
+                "event_family_id": "fam-a",
+                "checkpoint": 24,
+                "city": "london",
+                "date": "2026-05-19",
+                "station": "EGLC",
+                "month": "2026-05",
+            }
+        ]
+    }
     _write_json(namespace / "plans" / "clob_cell_map.json", cell_map)
     parsed = [
         {
@@ -150,10 +178,20 @@ def _write_synthetic_first_recovery(root: Path) -> Path:
             start_ts=start_ts,
             end_ts=end_ts,
             classification="SUCCESS",
-            collection_id="synthetic-first-recovery",
+            collection_id=FIRST_RECOVERY_ID,
         )
         + "\n",
         encoding="utf-8",
+    )
+    _write_json(
+        namespace / "recovery_lineage.json",
+        {
+            "CLOB_WINDOW_RULE_VERSION": "phase35-clob-window-rule-v1",
+            "PARENT_COLLECTION_ID": PARENT_COLLECTION_ID,
+            "PARENT_MANIFEST_SHA256": "b" * 64,
+            "RECOVERY_ID": FIRST_RECOVERY_ID,
+            "RECOVERY_SCOPE": "CLOB_ONLY",
+        },
     )
     return namespace
 
@@ -170,9 +208,25 @@ def _seed_correction_overlay(
     (namespace / "plans").mkdir(parents=True)
     (namespace / "parsed").mkdir(parents=True)
     cell_map = {
-        corrected_identity: [{"event_family_id": family_id, "checkpoint": 24, "city": "london"}]
+        corrected_identity: [
+            {
+                "event_family_id": family_id,
+                "checkpoint": 24,
+                "city": "london",
+                "date": "2026-05-19",
+                "station": "EGLC",
+                "month": "2026-05",
+            }
+        ]
     }
     _write_json(namespace / "plans" / "clob_cell_map.json", cell_map)
+    points = [{"observed_at": "2026-05-18T10:00:00+00:00", "price": 0.55}]
+    raw = persist_raw_atomically(
+        namespace,
+        provider="polymarket_clob_prices_history",
+        day="2026-05-19",
+        payload={"history": [{"t": 1_747_546_800, "p": 0.55}]},
+    )
     parsed = [
         {
             "identity": corrected_identity,
@@ -182,8 +236,11 @@ def _seed_correction_overlay(
                 "endTs": end_ts,
                 "fidelity": 60,
             },
-            "points": [{"observed_at": "2026-05-18T10:00:00+00:00", "price": 0.55}],
+            "points": points,
             "classification": "SUCCESS",
+            "schema_status": "ok",
+            "stable_raw_provenance_path": raw.stable_path,
+            "content_sha256": raw.content_sha256,
         }
     ]
     _write_json(namespace / "parsed" / "clob.json", parsed)
@@ -195,6 +252,8 @@ def _seed_correction_overlay(
             end_ts=end_ts,
             classification="SUCCESS",
             collection_id=namespace.name,
+            content_sha256=raw.content_sha256,
+            stable_raw_provenance_path=raw.stable_path,
         )
         + "\n",
         encoding="utf-8",
@@ -207,6 +266,7 @@ def _build_complete_correction_fixture(
     """Temp correction under canonical Phase35 correction root (real NOT_YET audit)."""
 
     monkeypatch.chdir(tmp_path)
+    _write_synthetic_parent_collection(tmp_path)
     first = _write_synthetic_first_recovery(tmp_path)
     start_ts = 1_748_000_000
     end_ts = 1_748_100_000
@@ -246,23 +306,23 @@ def _build_complete_correction_fixture(
         start_ts=start_ts,
         end_ts=end_ts,
     )
-    view = correction_ns / CORRECTED_AUDIT_VIEW_NAME
-    CorrectionOverlayService(
-        first_recovery_namespace=first,
-        correction_namespace=correction_ns,
-    ).materialize_corrected_audit_view(destination=view)
-
     lineage = {
         "CORRECTION_CODE_COMMIT": CORRECTION_COMMIT,
         "CORRECTION_ID": correction_id,
         "CORRECTION_MANIFEST_SHA256": created.manifest_sha256,
         "CORRECTION_NAMESPACE": str(receipt["CORRECTION_NAMESPACE"]),
         "CORRECTION_SCOPE": "CLOB_CORRECTION_V2",
-        "FIRST_RECOVERY_COLLECTION_ID": "synthetic-first-recovery",
+        "FIRST_RECOVERY_COLLECTION_ID": FIRST_RECOVERY_ID,
         "REQUEST_POLICY_VERSION": "phase35-full-collection-request-policy-v2",
         "V2_CORRECTION_AUDIT_SOURCE": str(receipt["V2_CORRECTION_AUDIT_SOURCE"]),
     }
     _write_json(correction_ns / "correction_lineage.json", lineage)
+    view = correction_ns / CORRECTED_AUDIT_VIEW_NAME
+    CorrectionOverlayService(
+        first_recovery_namespace=first,
+        correction_namespace=correction_ns,
+    ).materialize_corrected_audit_view(destination=view)
+
     progress = {
         "collection_id": correction_id,
         "correction_code_commit": CORRECTION_COMMIT,

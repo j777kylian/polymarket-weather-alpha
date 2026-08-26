@@ -10,14 +10,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
 from weather_alpha.http.readonly import ReadOnlyHttpClient
 from weather_alpha.models.timeutil import utc_now
+from weather_alpha.phase35.full_collection.audit import ExpectedCell
 from weather_alpha.phase35.full_collection.budget import (
     BudgetEnforcement,
     BudgetEstimate,
@@ -43,6 +46,7 @@ from weather_alpha.phase35.full_collection.manifest import (
 )
 from weather_alpha.phase35.full_collection.orchestrator import (
     CollectionStage,
+    assemble_dataset_observations,
     execute_until_terminal,
     parse_clob_collection_row,
     plan_to_dict,
@@ -65,6 +69,7 @@ from weather_alpha.phase35.full_collection.policy import (
     PARSER_SCHEMA_VERSION,
     PREFLIGHT_OK,
     PRICE_PROVIDER,
+    RECOVERY_RAW_STORAGE_NAMESPACE,
     REQUEST_BUDGET_REDESIGN_REQUIRED,
     REQUEST_POLICY_VERSION,
     RETRY_AFTER_CAP_SECONDS,
@@ -79,6 +84,7 @@ from weather_alpha.phase35.full_collection.policy import (
     YES_PENDING_FINAL_REVIEW,
 )
 from weather_alpha.phase35.full_collection.provenance import (
+    assert_canonical_path_safe,
     assert_text_has_no_machine_roots,
     atomic_write_json,
     probe_raw,
@@ -564,6 +570,15 @@ class CorrectionOverlayService:
             raise ValueError("corrected audit view must not overwrite the first-recovery namespace")
         if destination.exists():
             raise ValueError(f"corrected audit view destination already exists: {destination}")
+        parent_ecmwf_ns = _bind_parent_ecmwf_namespace(
+            correction_namespace=self.correction_namespace,
+            first_recovery_namespace=self.first_recovery_namespace,
+        )
+        _assert_observation_source_files(
+            parent_ecmwf_namespace=parent_ecmwf_ns,
+            correction_namespace=self.correction_namespace,
+            first_recovery_namespace=self.first_recovery_namespace,
+        )
         destination.mkdir(parents=True)
         _copy_tree_file(
             self.first_recovery_namespace / "events" / "accepted.json",
@@ -640,20 +655,19 @@ class CorrectionOverlayService:
         )
 
         merged_ledger = destination / "ledger.jsonl"
-        chunks: list[str] = []
-        first_ledger = self.first_recovery_namespace / "ledger.jsonl"
-        if first_ledger.is_file():
-            chunks.append(first_ledger.read_text(encoding="utf-8").rstrip("\n"))
-        overlay_ledger = self.correction_namespace / "ledger.jsonl"
-        if overlay_ledger.is_file():
-            chunks.append(overlay_ledger.read_text(encoding="utf-8").rstrip("\n"))
-        merged_ledger.write_text(
-            "\n".join(part for part in chunks if part) + "\n", encoding="utf-8"
-        )
+        if merged_ledger.is_file():
+            merged_ledger.unlink()
 
         _persist_json(
             destination / "correction_overlay" / "original_parsed_clob_snapshot.json",
             base_parsed,
+        )
+        _materialize_corrected_observations(
+            destination=destination,
+            parent_ecmwf_namespace=parent_ecmwf_ns,
+            first_recovery_namespace=self.first_recovery_namespace,
+            correction_namespace=self.correction_namespace,
+            overlay_identities=overlay_identities,
         )
         return destination
 
@@ -1210,3 +1224,393 @@ def _copy_tree_file(source: Path, destination: Path) -> None:
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source, destination)
+
+
+def _bind_parent_ecmwf_namespace(
+    *,
+    correction_namespace: Path,
+    first_recovery_namespace: Path,
+) -> Path:
+    """Resolve immutable parent ECMWF namespace from correction→recovery lineage only."""
+
+    lineage_path = correction_namespace / "correction_lineage.json"
+    if not lineage_path.is_file():
+        raise ValueError("correction_lineage.json required to bind parent ECMWF namespace")
+    lineage = _require_object(lineage_path)
+    correction_id = correction_namespace.name
+    if str(lineage.get("CORRECTION_ID") or "") != correction_id:
+        raise ValueError("correction lineage CORRECTION_ID does not match correction namespace")
+    expected_ns = _deterministic_correction_namespace(correction_id)
+    if str(lineage.get("CORRECTION_NAMESPACE") or "") != expected_ns:
+        raise ValueError("correction lineage CORRECTION_NAMESPACE mismatch")
+    canonical_correction = Path(CORRECTION_RAW_STORAGE_NAMESPACE) / correction_id
+    if correction_namespace.resolve() != canonical_correction.resolve():
+        raise ValueError("correction namespace is outside the canonical correction root")
+    first_id = str(lineage.get("FIRST_RECOVERY_COLLECTION_ID") or "")
+    if not first_id:
+        raise ValueError("correction lineage missing FIRST_RECOVERY_COLLECTION_ID")
+    bound_first = Path(RECOVERY_RAW_STORAGE_NAMESPACE) / first_id
+    if first_recovery_namespace.resolve() != bound_first.resolve():
+        raise ValueError("first_recovery_namespace does not match lineage-bound recovery path")
+    recovery_lineage_path = bound_first / "recovery_lineage.json"
+    if not recovery_lineage_path.is_file():
+        raise ValueError("recovery_lineage.json required to bind parent ECMWF namespace")
+    recovery_lineage = _require_object(recovery_lineage_path)
+    if str(recovery_lineage.get("RECOVERY_ID") or "") != first_id:
+        raise ValueError("recovery lineage RECOVERY_ID does not match first-recovery namespace")
+    parent_id = str(recovery_lineage.get("PARENT_COLLECTION_ID") or "")
+    if not parent_id:
+        raise ValueError("recovery lineage missing PARENT_COLLECTION_ID")
+    # External lineage ID → exactly one direct child under the collections root
+    # (same direct-child fail-closed pattern as freeze canonical physical binding).
+    collections_root = Path(RECOVERY_RAW_STORAGE_NAMESPACE).parent / "collections"
+    try:
+        assert_canonical_path_safe(parent_id)
+    except ValueError as exc:
+        raise ValueError(
+            f"PARENT_COLLECTION_ID is not a canonical collection id: {parent_id!r}"
+        ) from exc
+    parent_path = Path(parent_id)
+    if (
+        parent_id in {".", ".."}
+        or "/" in parent_id
+        or "\\" in parent_id
+        or parent_path.is_absolute()
+        or len(parent_path.parts) != 1
+        or parent_path.name != parent_id
+    ):
+        raise ValueError(f"PARENT_COLLECTION_ID is not a canonical collection id: {parent_id!r}")
+    parent_ns = collections_root / parent_id
+    try:
+        root = collections_root.resolve()
+        physical = parent_ns.resolve()
+    except OSError as exc:
+        raise ValueError(
+            f"PARENT_COLLECTION_ID is not a canonical collection id: {parent_id!r}"
+        ) from exc
+    try:
+        relative = physical.relative_to(root)
+    except ValueError as exc:
+        raise ValueError(f"PARENT_COLLECTION_ID escapes collections root: {parent_id!r}") from exc
+    if len(relative.parts) != 1 or relative.parts[0] != parent_id or physical.name != parent_id:
+        raise ValueError(f"PARENT_COLLECTION_ID is not a canonical collection id: {parent_id!r}")
+    if not physical.is_dir():
+        raise ValueError(f"parent collection namespace missing for ECMWF binding: {parent_id}")
+    return parent_ns
+
+
+def _assert_observation_source_files(
+    *,
+    parent_ecmwf_namespace: Path,
+    correction_namespace: Path,
+    first_recovery_namespace: Path,
+) -> None:
+    required_parent = (
+        parent_ecmwf_namespace / "parsed" / "ecmwf.json",
+        parent_ecmwf_namespace / "plans" / "ecmwf_cell_map.json",
+        parent_ecmwf_namespace / "ledger.jsonl",
+    )
+    for path in required_parent:
+        if not path.is_file():
+            raise ValueError(f"required parent ECMWF source missing: {path.name}")
+    required_correction = (
+        correction_namespace / "parsed" / "clob.json",
+        correction_namespace / "plans" / "clob_cell_map.json",
+        correction_namespace / "ledger.jsonl",
+        first_recovery_namespace / "events" / "accepted.json",
+        first_recovery_namespace / "expected_cells.json",
+    )
+    for path in required_correction:
+        if not path.is_file():
+            raise ValueError(f"required corrected-view source missing: {path.name}")
+
+
+def _materialize_corrected_observations(
+    *,
+    destination: Path,
+    parent_ecmwf_namespace: Path,
+    first_recovery_namespace: Path,
+    correction_namespace: Path,
+    overlay_identities: set[str],
+) -> None:
+    expected_payload = _require_list(destination / "expected_cells.json")
+    expected = tuple(
+        ExpectedCell.from_dict(row) for row in expected_payload if isinstance(row, dict)
+    )
+    families = _require_object_list(destination / "events" / "accepted.json")
+    ecmwf_parsed = _require_object_list(parent_ecmwf_namespace / "parsed" / "ecmwf.json")
+    ecmwf_map = _require_object(parent_ecmwf_namespace / "plans" / "ecmwf_cell_map.json")
+    clob_parsed = _require_object_list(destination / "parsed" / "clob.json")
+    clob_map = _require_object(destination / "plans" / "clob_cell_map.json")
+    ecmwf_ledger = AppendOnlyLedger(parent_ecmwf_namespace / "ledger.jsonl")
+    ecmwf_ids = {str(row.get("identity") or "") for row in ecmwf_parsed if row.get("identity")}
+    _assert_namespace_raw_digests(
+        namespace=parent_ecmwf_namespace,
+        ledger=ecmwf_ledger,
+        identities=ecmwf_ids,
+        label="parent ECMWF",
+    )
+    clob_bindings = _resolve_and_validate_merged_clob_provenance(
+        clob_parsed=clob_parsed,
+        clob_map=clob_map,
+        overlay_identities=overlay_identities,
+        first_recovery_namespace=first_recovery_namespace,
+        correction_namespace=correction_namespace,
+    )
+    clob_ledger = _write_validated_merged_clob_ledger(destination, clob_bindings)
+    _link_validated_raw_into_destination(destination, clob_bindings)
+    observations = assemble_dataset_observations(
+        expected=expected,
+        families=families,
+        ecmwf_parsed=ecmwf_parsed,
+        ecmwf_map={str(key): value for key, value in ecmwf_map.items() if isinstance(value, list)},
+        clob_parsed=clob_parsed,
+        clob_map={str(key): value for key, value in clob_map.items() if isinstance(value, list)},
+        ecmwf_namespace=parent_ecmwf_namespace,
+        clob_namespace=destination,
+        ecmwf_ledger=ecmwf_ledger,
+        clob_ledger=clob_ledger,
+    )
+    _persist_json(destination / "observations.json", [row.as_dict() for row in observations])
+
+
+class _ClobIdentitySourceKind(StrEnum):
+    BASE_RECOVERY = "BASE_RECOVERY"
+    CORRECTION_OVERLAY = "CORRECTION_OVERLAY"
+
+
+@dataclass(frozen=True, slots=True)
+class _ClobIdentityProvenanceBinding:
+    identity: str
+    source_kind: _ClobIdentitySourceKind
+    namespace: Path
+    ledger: AppendOnlyLedger
+
+
+def _assert_merged_clob_identity_coherence(
+    *,
+    clob_parsed: list[dict[str, Any]],
+    clob_map: dict[str, Any],
+) -> set[str]:
+    parsed_ids = {str(row.get("identity") or "") for row in clob_parsed if row.get("identity")}
+    map_ids = {
+        str(key)
+        for key, value in clob_map.items()
+        if isinstance(value, list) and value and str(key)
+    }
+    if parsed_ids != map_ids:
+        raise ValueError("merged CLOB parsed/map identity coherence failure")
+    return parsed_ids
+
+
+def _load_correction_overlay_authorization(
+    correction_namespace: Path,
+) -> AuthorizedCorrectionManifest:
+    manifest_path = correction_namespace / "correction-manifest.json"
+    receipt_path = correction_namespace / "correction-authorization.json"
+    if not manifest_path.is_file() or not receipt_path.is_file():
+        raise ValueError("correction overlay authorization missing")
+    lineage = _require_object(correction_namespace / "correction_lineage.json")
+    code_commit = str(lineage.get("CORRECTION_CODE_COMMIT") or "")
+    if not code_commit:
+        raise ValueError("correction overlay authorization missing")
+    return load_authorized_correction_manifest(
+        manifest_path,
+        authorization_path=receipt_path,
+        expected_code_commit=code_commit,
+    )
+
+
+def _ledger_digest_rows(ledger: AppendOnlyLedger, identity: str) -> tuple[Any, ...]:
+    return tuple(
+        row
+        for row in ledger.records_for(identity)
+        if row.content_sha256 and row.stable_raw_provenance_path
+    )
+
+
+def _resolve_and_validate_merged_clob_provenance(
+    *,
+    clob_parsed: list[dict[str, Any]],
+    clob_map: dict[str, Any],
+    overlay_identities: set[str],
+    first_recovery_namespace: Path,
+    correction_namespace: Path,
+) -> dict[str, _ClobIdentityProvenanceBinding]:
+    merged_identities = _assert_merged_clob_identity_coherence(
+        clob_parsed=clob_parsed,
+        clob_map=clob_map,
+    )
+    authorized_overlay = frozenset[str]()
+    if overlay_identities:
+        authorized = _load_correction_overlay_authorization(correction_namespace)
+        authorized_overlay = frozenset(authorized.correction_identities)
+        lineage = _require_object(correction_namespace / "correction_lineage.json")
+        if str(lineage.get("CORRECTION_ID") or "") != correction_namespace.name:
+            raise ValueError("correction lineage CORRECTION_ID does not match correction namespace")
+        expected_ns = _deterministic_correction_namespace(correction_namespace.name)
+        if str(lineage.get("CORRECTION_NAMESPACE") or "") != expected_ns:
+            raise ValueError("correction lineage CORRECTION_NAMESPACE mismatch")
+        first_id = str(lineage.get("FIRST_RECOVERY_COLLECTION_ID") or "")
+        bound_first = Path(RECOVERY_RAW_STORAGE_NAMESPACE) / first_id
+        if first_recovery_namespace.resolve() != bound_first.resolve():
+            raise ValueError("first_recovery_namespace does not match lineage-bound recovery path")
+
+    first_ledger = AppendOnlyLedger(first_recovery_namespace / "ledger.jsonl")
+    correction_ledger = AppendOnlyLedger(correction_namespace / "ledger.jsonl")
+    bindings: dict[str, _ClobIdentityProvenanceBinding] = {}
+
+    for identity in sorted(merged_identities):
+        in_overlay_view = identity in overlay_identities
+        in_authorized = identity in authorized_overlay
+        base_rows = _ledger_digest_rows(first_ledger, identity)
+        overlay_rows = _ledger_digest_rows(correction_ledger, identity)
+
+        if in_overlay_view and base_rows and not in_authorized:
+            raise ValueError("ambiguous CLOB identity source classification")
+        if in_overlay_view and in_authorized:
+            if overlay_rows and base_rows:
+                raise ValueError("ambiguous CLOB identity source classification")
+            kind = _ClobIdentitySourceKind.CORRECTION_OVERLAY
+            namespace = correction_namespace
+            ledger = correction_ledger
+            label = "correction overlay"
+        elif not in_overlay_view:
+            if in_authorized:
+                raise ValueError(
+                    f"authorized overlay identity {identity} missing from merged overlay view"
+                )
+            if overlay_rows:
+                raise ValueError("ambiguous CLOB identity source classification")
+            kind = _ClobIdentitySourceKind.BASE_RECOVERY
+            namespace = first_recovery_namespace
+            ledger = first_ledger
+            label = "base recovery"
+        else:
+            raise ValueError(f"overlay identity {identity} not in authorized correction scope")
+
+        parsed_rows = [row for row in clob_parsed if str(row.get("identity") or "") == identity]
+        if len(parsed_rows) != 1:
+            raise ValueError("merged CLOB parsed/map identity coherence failure")
+        parsed_identity = str(parsed_rows[0].get("identity") or "")
+        if parsed_identity != identity or identity not in clob_map:
+            raise ValueError("merged CLOB parsed/map identity coherence failure")
+
+        _assert_namespace_raw_digests(
+            namespace=namespace,
+            ledger=ledger,
+            identities={identity},
+            label=label,
+        )
+        bindings[identity] = _ClobIdentityProvenanceBinding(
+            identity=identity,
+            source_kind=kind,
+            namespace=namespace,
+            ledger=ledger,
+        )
+    return bindings
+
+
+def _write_validated_merged_clob_ledger(
+    destination: Path,
+    bindings: dict[str, _ClobIdentityProvenanceBinding],
+) -> AppendOnlyLedger:
+    lines: list[str] = []
+    for identity in sorted(bindings):
+        binding = bindings[identity]
+        rows = _ledger_digest_rows(binding.ledger, identity)
+        if not rows:
+            label = (
+                "correction overlay"
+                if binding.source_kind is _ClobIdentitySourceKind.CORRECTION_OVERLAY
+                else "base recovery"
+            )
+            raise ValueError(f"{label} ledger provenance missing for identity {identity}")
+        latest = rows[-1]
+        lines.append(json.dumps(latest.as_dict(), sort_keys=True, separators=(",", ":")))
+    ledger_path = destination / "ledger.jsonl"
+    ledger_path.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+    return AppendOnlyLedger(ledger_path)
+
+
+def _link_validated_raw_into_destination(
+    destination: Path,
+    bindings: dict[str, _ClobIdentityProvenanceBinding],
+) -> None:
+    linked: set[str] = set()
+    for binding in bindings.values():
+        rows = _ledger_digest_rows(binding.ledger, binding.identity)
+        latest = rows[-1]
+        stable = latest.stable_raw_provenance_path
+        digest = latest.content_sha256
+        if not stable or not digest:
+            continue
+        if stable in linked:
+            continue
+        src = binding.namespace / Path(stable)
+        dst = destination / Path(stable)
+        if dst.exists():
+            probe = probe_raw(dst, digest)
+            if not probe.hash_matches:
+                raise ValueError("conflicting raw provenance path across CLOB sources")
+        else:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            os.symlink(src.resolve(), dst)
+        linked.add(stable)
+
+
+def _assert_namespace_raw_digests(
+    *,
+    namespace: Path,
+    ledger: AppendOnlyLedger,
+    identities: set[str],
+    label: str,
+) -> None:
+    root = namespace.resolve()
+    for identity in sorted(identities):
+        if not identity:
+            continue
+        rows = [
+            row
+            for row in ledger.records_for(identity)
+            if row.content_sha256 and row.stable_raw_provenance_path
+        ]
+        if not rows:
+            raise ValueError(f"{label} ledger provenance missing for identity {identity}")
+        latest = rows[-1]
+        assert latest.stable_raw_provenance_path is not None
+        assert latest.content_sha256 is not None
+        stable = latest.stable_raw_provenance_path
+        assert_canonical_path_safe(stable)
+        runtime = namespace / Path(stable)
+        try:
+            resolved = runtime.resolve()
+        except OSError as exc:
+            raise ValueError(f"{label} raw provenance path is not resolvable") from exc
+        if root not in resolved.parents and resolved != root:
+            raise ValueError(f"{label} raw provenance escapes canonical namespace")
+        probe = probe_raw(runtime, latest.content_sha256)
+        if not probe.exists or not probe.hash_matches:
+            raise ValueError(f"{label} physical payload digest mismatch for {identity}")
+
+
+def _require_object(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        raise ValueError(f"required JSON object missing: {path.name}")
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError(f"{path.name} must be a JSON object")
+    return payload
+
+
+def _require_list(path: Path) -> list[Any]:
+    if not path.is_file():
+        raise ValueError(f"required JSON list missing: {path.name}")
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, list):
+        raise ValueError(f"{path.name} must be a JSON list")
+    return payload
+
+
+def _require_object_list(path: Path) -> list[dict[str, Any]]:
+    return [row for row in _require_list(path) if isinstance(row, dict)]

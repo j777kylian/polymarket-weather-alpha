@@ -9,6 +9,8 @@ from __future__ import annotations
 import hashlib
 import inspect
 import json
+import os
+import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -18,10 +20,12 @@ import pytest
 from tests.fakes import RecordingGetTransport
 from weather_alpha.http.readonly import ReadOnlyHttpClient, ReadOnlyTransport
 from weather_alpha.phase35.full_collection.clob_contract import canonical_clob_identity
+from weather_alpha.phase35.full_collection.corpus import FullCollectionCorpusAssembler
 from weather_alpha.phase35.full_collection.correction_recovery import (
     CorrectionAuthorizationError,
     CorrectionOverlayService,
     CorrectionRecoveryService,
+    _bind_parent_ecmwf_namespace,
     create_correction_authorization_receipt,
     create_correction_recovery_manifest,
     derive_v2_correction_targets,
@@ -32,9 +36,11 @@ from weather_alpha.phase35.full_collection.policy import (
     CORRECTION_RAW_STORAGE_NAMESPACE,
     CORRECTION_REASON_MISSING_CANONICAL_FAMILY_OWNED_HISTORY,
     FIRST_RECOVERY_COLLECTION_ID,
+    RECOVERY_RAW_STORAGE_NAMESPACE,
     V2_CORRECTION_PROVENANCE_COUNT,
     V2_CORRECTION_TARGET_COUNT,
 )
+from weather_alpha.phase35.full_collection.provenance import persist_raw_atomically
 from weather_alpha.phase35.full_collection.v2_protocol import offline_v2_corpus_audit
 
 REAL_FIRST_RECOVERY = Path("data/phase35/historical/recoveries") / FIRST_RECOVERY_COLLECTION_ID
@@ -411,62 +417,35 @@ def test_correction_namespace_tamper_refuses_authorization_fail_closed(tmp_path:
 
 def test_first_recovery_artifacts_remain_immutable_through_manifest_and_overlay(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    namespace = _write_synthetic_first_recovery(tmp_path)
-    before = _fingerprint(namespace)
-    manifest_path = tmp_path / "correction-manifest.json"
-    created = create_correction_recovery_manifest(
-        destination=manifest_path,
-        first_recovery_namespace=namespace,
-        code_commit=CORRECTION_COMMIT,
-        created_at=datetime(2026, 8, 20, 12, 0, tzinfo=UTC),
-    )
-    overlay_root = tmp_path / "overlays"
-    correction_id = created.correction_id
-    assert correction_id is not None
-    correction_ns = overlay_root / correction_id
-    _seed_fake_correction_overlay(
-        correction_ns,
-        corrected_identity=created.identities[0],
-        family_id="fam-a",
-        token="tok-family",
-        start_ts=1_748_000_000,
-        end_ts=1_748_100_000,
-    )
-    view_root = tmp_path / "corrected-view"
+    first_ns, correction_ns, parent_ns = _build_observation_fixture(tmp_path, monkeypatch)
+    before_first = _fingerprint(first_ns)
+    before_parent = _fingerprint(parent_ns)
+    view_root = correction_ns / "corrected_audit_view"
     CorrectionOverlayService(
-        first_recovery_namespace=namespace,
+        first_recovery_namespace=first_ns,
         correction_namespace=correction_ns,
     ).materialize_corrected_audit_view(destination=view_root)
-    after = _fingerprint(namespace)
-    assert after == before
-    assert view_root.resolve() != namespace.resolve()
+    assert _fingerprint(first_ns) == before_first
+    assert _fingerprint(parent_ns) == before_parent
+    assert view_root.resolve() != first_ns.resolve()
 
 
-def test_overlay_precedence_feeds_corrected_v2_audit_view(tmp_path: Path) -> None:
-    namespace = _write_synthetic_first_recovery(tmp_path)
-    start_ts = 1_748_000_000
-    end_ts = 1_748_100_000
+def test_overlay_precedence_feeds_corrected_v2_audit_view(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent_ns = _build_observation_fixture(tmp_path, monkeypatch)
     correct_identity = canonical_clob_identity(
-        market="tok-family", start_ts=start_ts, end_ts=end_ts, fidelity=60
+        market=CORRECT_TOKEN, start_ts=START_TS, end_ts=END_TS, fidelity=60
     )
-    overlay_ns = tmp_path / "correction-overlay"
-    _seed_fake_correction_overlay(
-        overlay_ns,
-        corrected_identity=correct_identity,
-        family_id="fam-a",
-        token="tok-family",
-        start_ts=start_ts,
-        end_ts=end_ts,
-    )
-    view_root = tmp_path / "corrected-view"
+    view_root = correction_ns / "corrected_audit_view"
     CorrectionOverlayService(
-        first_recovery_namespace=namespace,
-        correction_namespace=overlay_ns,
+        first_recovery_namespace=first_ns,
+        correction_namespace=correction_ns,
     ).materialize_corrected_audit_view(destination=view_root)
 
-    # Wrong evidence remains available under the first-recovery corpus path only.
-    first_parsed = json.loads((namespace / "parsed" / "clob.json").read_text(encoding="utf-8"))
+    first_parsed = json.loads((first_ns / "parsed" / "clob.json").read_text(encoding="utf-8"))
     assert any(row["identity"] != correct_identity for row in first_parsed)
 
     audit = offline_v2_corpus_audit(view_root)
@@ -505,84 +484,19 @@ def test_execution_refused_without_receipt_and_no_network(tmp_path: Path) -> Non
         assert forbidden not in params
 
 
-def test_plan_audit_overlay_paths_have_no_network_methods(tmp_path: Path) -> None:
-    namespace = _write_synthetic_first_recovery(tmp_path)
+def test_plan_audit_overlay_paths_have_no_network_methods(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent_ns = _build_observation_fixture(tmp_path, monkeypatch)
     http = MagicMock()
-    derive_v2_correction_targets(namespace)
-    create_correction_recovery_manifest(
-        destination=tmp_path / "m.json",
-        first_recovery_namespace=namespace,
-        code_commit=CORRECTION_COMMIT,
-        created_at=datetime(2026, 8, 20, 12, 0, tzinfo=UTC),
-    )
-    overlay_ns = tmp_path / "overlay"
-    start_ts = 1_748_000_000
-    end_ts = 1_748_100_000
-    identity = canonical_clob_identity(
-        market="tok-family", start_ts=start_ts, end_ts=end_ts, fidelity=60
-    )
-    _seed_fake_correction_overlay(
-        overlay_ns,
-        corrected_identity=identity,
-        family_id="fam-a",
-        token="tok-family",
-        start_ts=start_ts,
-        end_ts=end_ts,
-    )
+    derive_v2_correction_targets(first_ns)
     CorrectionOverlayService(
-        first_recovery_namespace=namespace,
-        correction_namespace=overlay_ns,
-    ).materialize_corrected_audit_view(destination=tmp_path / "view")
-    offline_v2_corpus_audit(tmp_path / "view")
+        first_recovery_namespace=first_ns,
+        correction_namespace=correction_ns,
+    ).materialize_corrected_audit_view(destination=correction_ns / "corrected_audit_view")
+    offline_v2_corpus_audit(correction_ns / "corrected_audit_view")
     http.get.assert_not_called()
     http.request.assert_not_called()
-
-
-def _seed_fake_correction_overlay(
-    namespace: Path,
-    *,
-    corrected_identity: str,
-    family_id: str,
-    token: str,
-    start_ts: int,
-    end_ts: int,
-) -> None:
-    (namespace / "plans").mkdir(parents=True)
-    (namespace / "parsed").mkdir(parents=True)
-    cell_map = {
-        corrected_identity: [{"event_family_id": family_id, "checkpoint": 24, "city": "london"}]
-    }
-    (namespace / "plans" / "clob_cell_map.json").write_text(
-        json.dumps(cell_map, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    parsed = [
-        {
-            "identity": corrected_identity,
-            "params": {
-                "market": token,
-                "startTs": start_ts,
-                "endTs": end_ts,
-                "fidelity": 60,
-            },
-            "points": [{"observed_at": "2026-05-18T10:00:00+00:00", "price": 0.55}],
-            "classification": "SUCCESS",
-        }
-    ]
-    (namespace / "parsed" / "clob.json").write_text(
-        json.dumps(parsed, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
-    (namespace / "ledger.jsonl").write_text(
-        _ledger_line(
-            identity=corrected_identity,
-            market=token,
-            start_ts=start_ts,
-            end_ts=end_ts,
-            classification="SUCCESS",
-            collection_id=namespace.name,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
 
 
 def test_real_five_identity_manifest_shape_offline(tmp_path: Path) -> None:
@@ -737,3 +651,826 @@ def test_execution_refuses_preexisting_correction_execution_artifacts(tmp_path: 
         service.run()
     assert caught.value.code == "preexisting_execution"
     assert transport.calls == []
+
+
+PARENT_COLLECTION_ID = "synthetic-parent-collection"
+FIRST_RECOVERY_ID = "synthetic-first-recovery"
+EVENT_DATE = "2026-05-19"
+START_TS = 1_748_000_000
+END_TS = 1_748_100_000
+CORRECT_TOKEN = "tok-family"
+
+
+def _write_json(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _ecmwf_payload_for_event(event_date: str) -> dict[str, object]:
+    times = [f"{event_date}T{hour:02d}:00" for hour in range(24)]
+    temps = [12.0 + hour * 0.1 for hour in range(24)]
+    return {
+        "hourly": {"temperature_2m": temps, "time": times},
+        "hourly_units": {"temperature_2m": "°C"},
+        "timezone": "UTC",
+        "utc_offset_seconds": 0,
+    }
+
+
+def _ledger_line_with_raw(
+    *,
+    identity: str,
+    market: str | None,
+    start_ts: int | None,
+    end_ts: int | None,
+    classification: str,
+    collection_id: str,
+    content_sha256: str | None,
+    stable_raw_provenance_path: str | None,
+    provider: str = "polymarket_clob",
+    endpoint: str = "https://clob.polymarket.com/prices-history",
+) -> str:
+    params: dict[str, object] = {}
+    if market is not None:
+        params = {
+            "fidelity": 60,
+            "market": market,
+            "startTs": start_ts,
+            "endTs": end_ts,
+        }
+    row = {
+        "attempt_number": 1,
+        "attempt_timestamp_utc": "2026-05-17T12:00:00+00:00",
+        "canonical_request_identity": identity,
+        "collection_id": collection_id,
+        "collection_status": None,
+        "content_sha256": content_sha256,
+        "endpoint": endpoint,
+        "error_class": None,
+        "error_detail": None,
+        "hash_algorithm": "sha256",
+        "http_method": "GET",
+        "http_status": 200,
+        "latency_ms": 1.0,
+        "normalized_request_parameters": params,
+        "parser_schema_version": "phase35-full-collection-parser-v1",
+        "provider": provider,
+        "result_classification": classification,
+        "retry_after_seconds": None,
+        "stable_raw_provenance_path": stable_raw_provenance_path,
+    }
+    return json.dumps(row, sort_keys=True, separators=(",", ":"))
+
+
+def _build_observation_fixture(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    clob_points: list[dict[str, object]] | None = None,
+    clob_classification: str = "SUCCESS",
+    include_base_clob_identity: bool = False,
+    with_correction_authorization: bool = True,
+) -> tuple[Path, Path, Path]:
+    """Canonical parent ECMWF + first recovery + correction overlay under chdir root."""
+
+    monkeypatch.chdir(tmp_path)
+    parent_ns = tmp_path / "data/phase35/historical/collections" / PARENT_COLLECTION_ID
+    first_ns = tmp_path / RECOVERY_RAW_STORAGE_NAMESPACE / FIRST_RECOVERY_ID
+    correction_id = "phase35-clob-correction-obsfixture"
+    correction_ns = tmp_path / CORRECTION_RAW_STORAGE_NAMESPACE / correction_id
+
+    family = {
+        "event_family_id": "fam-a",
+        "date": EVENT_DATE,
+        "city": "london",
+        "station": "EGLC",
+        "timezone_name": "UTC",
+        "yes_token_ids": [CORRECT_TOKEN],
+        "has_settlement": True,
+    }
+    base_family = {
+        "event_family_id": "fam-b",
+        "date": EVENT_DATE,
+        "city": "paris",
+        "station": "LFPG",
+        "timezone_name": "UTC",
+        "yes_token_ids": ["tok-base-family"],
+        "has_settlement": True,
+    }
+    expected_cell = {
+        "date": EVENT_DATE,
+        "city": "london",
+        "station": "EGLC",
+        "checkpoint": 24,
+        "event_family_id": "fam-a",
+        "month": "2026-05",
+        "ecmwf_run_cycle": "2026-05-17T12:00",
+    }
+    base_expected_cell = {
+        "date": EVENT_DATE,
+        "city": "paris",
+        "station": "LFPG",
+        "checkpoint": 24,
+        "event_family_id": "fam-b",
+        "month": "2026-05",
+        "ecmwf_run_cycle": "2026-05-17T12:00",
+    }
+    ecmwf_identity = "ecmwf:EGLC:2026-05-17T12:00"
+    ecmwf_payload = _ecmwf_payload_for_event(EVENT_DATE)
+    ecmwf_raw = persist_raw_atomically(
+        parent_ns,
+        provider="open_meteo_single_runs",
+        day=EVENT_DATE,
+        payload=ecmwf_payload,
+    )
+    parent_families = [family, base_family] if include_base_clob_identity else [family]
+    parent_expected = (
+        [expected_cell, base_expected_cell] if include_base_clob_identity else [expected_cell]
+    )
+    _write_json(parent_ns / "events" / "accepted.json", parent_families)
+    _write_json(parent_ns / "expected_cells.json", parent_expected)
+    _write_json(
+        parent_ns / "parsed" / "ecmwf.json",
+        [
+            {
+                "identity": ecmwf_identity,
+                "kind": "ecmwf",
+                "classification": "SUCCESS",
+                "schema_status": "ok",
+                "issued_at": "2026-05-17T12:00:00+00:00",
+                "available_at": "2026-05-17T18:00:00+00:00",
+                "run_param": "2026-05-17T12:00",
+                "stable_raw_provenance_path": ecmwf_raw.stable_path,
+                "content_sha256": ecmwf_raw.content_sha256,
+            }
+        ],
+    )
+    ecmwf_map: dict[str, list[dict[str, object]]] = {ecmwf_identity: [expected_cell]}
+    if include_base_clob_identity:
+        ecmwf_map[ecmwf_identity] = [expected_cell, base_expected_cell]
+    _write_json(parent_ns / "plans" / "ecmwf_cell_map.json", ecmwf_map)
+    (parent_ns / "ledger.jsonl").write_text(
+        _ledger_line_with_raw(
+            identity=ecmwf_identity,
+            market=None,
+            start_ts=None,
+            end_ts=None,
+            classification="SUCCESS",
+            collection_id=PARENT_COLLECTION_ID,
+            content_sha256=ecmwf_raw.content_sha256,
+            stable_raw_provenance_path=ecmwf_raw.stable_path,
+            provider="open_meteo_single_runs",
+            endpoint="https://customer-api.open-meteo.com/v1/forecast",
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    wrong_identity = canonical_clob_identity(
+        market="tok-wrong", start_ts=START_TS, end_ts=END_TS, fidelity=60
+    )
+    correct_identity = canonical_clob_identity(
+        market=CORRECT_TOKEN, start_ts=START_TS, end_ts=END_TS, fidelity=60
+    )
+    base_start_ts = START_TS + 1_000
+    base_end_ts = END_TS + 1_000
+    base_identity = canonical_clob_identity(
+        market="tok-base-family",
+        start_ts=base_start_ts,
+        end_ts=base_end_ts,
+        fidelity=60,
+    )
+    first_ns.mkdir(parents=True)
+    _write_json(
+        first_ns / "events" / "accepted.json",
+        [family, base_family] if include_base_clob_identity else [family],
+    )
+    _write_json(
+        first_ns / "expected_cells.json",
+        [expected_cell, base_expected_cell] if include_base_clob_identity else [expected_cell],
+    )
+    first_map: dict[str, list[dict[str, object]]] = {wrong_identity: [expected_cell]}
+    first_parsed: list[dict[str, object]] = [
+        {
+            "identity": wrong_identity,
+            "params": {
+                "market": "tok-wrong",
+                "startTs": START_TS,
+                "endTs": END_TS,
+                "fidelity": 60,
+            },
+            "points": [{"observed_at": "2026-05-17T10:00:00+00:00", "price": 0.4}],
+            "classification": "SUCCESS",
+        }
+    ]
+    first_ledger_lines = [
+        _ledger_line(
+            identity=wrong_identity,
+            market="tok-wrong",
+            start_ts=START_TS,
+            end_ts=END_TS,
+            classification="SUCCESS",
+            collection_id=FIRST_RECOVERY_ID,
+        )
+    ]
+    if include_base_clob_identity:
+        base_raw = persist_raw_atomically(
+            first_ns,
+            provider="polymarket_clob_prices_history",
+            day=EVENT_DATE,
+            payload={"history": [{"t": base_start_ts + 3600, "p": 0.31}]},
+        )
+        base_cell = dict(base_expected_cell)
+        first_map[base_identity] = [base_cell]
+        first_parsed.append(
+            {
+                "identity": base_identity,
+                "params": {
+                    "market": "tok-base-family",
+                    "startTs": base_start_ts,
+                    "endTs": base_end_ts,
+                    "fidelity": 60,
+                },
+                "points": [{"observed_at": "2026-05-17T11:00:00+00:00", "price": 0.31}],
+                "classification": "SUCCESS",
+                "schema_status": "ok",
+                "stable_raw_provenance_path": base_raw.stable_path,
+                "content_sha256": base_raw.content_sha256,
+            }
+        )
+        first_ledger_lines.append(
+            _ledger_line_with_raw(
+                identity=base_identity,
+                market="tok-base-family",
+                start_ts=base_start_ts,
+                end_ts=base_end_ts,
+                classification="SUCCESS",
+                collection_id=FIRST_RECOVERY_ID,
+                content_sha256=base_raw.content_sha256,
+                stable_raw_provenance_path=base_raw.stable_path,
+            )
+        )
+    _write_json(first_ns / "plans" / "clob_cell_map.json", first_map)
+    _write_json(first_ns / "parsed" / "clob.json", first_parsed)
+    (first_ns / "ledger.jsonl").write_text("\n".join(first_ledger_lines) + "\n", encoding="utf-8")
+    _write_json(
+        first_ns / "progress.json",
+        {
+            "collection_id": FIRST_RECOVERY_ID,
+            "manifest_sha256": "a" * 64,
+            "stage": "COMPLETE",
+            "terminal": True,
+        },
+    )
+    _write_json(
+        first_ns / "recovery_lineage.json",
+        {
+            "CLOB_WINDOW_RULE_VERSION": "phase35-clob-window-rule-v1",
+            "PARENT_COLLECTION_ID": PARENT_COLLECTION_ID,
+            "PARENT_MANIFEST_SHA256": "b" * 64,
+            "RECOVERY_ID": FIRST_RECOVERY_ID,
+            "RECOVERY_SCOPE": "CLOB_ONLY",
+        },
+    )
+
+    points = clob_points
+    if points is None:
+        points = [{"observed_at": "2026-05-17T10:00:00+00:00", "price": 0.55}]
+    clob_body: dict[str, object]
+    if clob_classification == "VALID_EMPTY":
+        clob_body = {"history": []}
+    else:
+        clob_body = {
+            "history": [
+                {
+                    "t": int(datetime.fromisoformat(str(point["observed_at"])).timestamp()),
+                    "p": point["price"],
+                }
+                for point in points
+                if isinstance(point, dict)
+            ]
+        }
+    correction_ns.mkdir(parents=True)
+    clob_raw = persist_raw_atomically(
+        correction_ns,
+        provider="polymarket_clob_prices_history",
+        day=EVENT_DATE,
+        payload=clob_body,
+    )
+    cell = {
+        "event_family_id": "fam-a",
+        "checkpoint": 24,
+        "city": "london",
+        "date": EVENT_DATE,
+        "station": "EGLC",
+        "month": "2026-05",
+    }
+    _write_json(
+        correction_ns / "plans" / "clob_cell_map.json",
+        {correct_identity: [cell]},
+    )
+    parsed_row = {
+        "identity": correct_identity,
+        "params": {
+            "market": CORRECT_TOKEN,
+            "startTs": START_TS,
+            "endTs": END_TS,
+            "fidelity": 60,
+        },
+        "points": points,
+        "classification": clob_classification,
+        "schema_status": "empty" if clob_classification == "VALID_EMPTY" else "ok",
+        "stable_raw_provenance_path": clob_raw.stable_path,
+        "content_sha256": clob_raw.content_sha256,
+    }
+    _write_json(correction_ns / "parsed" / "clob.json", [parsed_row])
+    (correction_ns / "ledger.jsonl").write_text(
+        _ledger_line_with_raw(
+            identity=correct_identity,
+            market=CORRECT_TOKEN,
+            start_ts=START_TS,
+            end_ts=END_TS,
+            classification=clob_classification,
+            collection_id=correction_id,
+            content_sha256=clob_raw.content_sha256,
+            stable_raw_provenance_path=clob_raw.stable_path,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    lineage_payload = {
+        "CORRECTION_CODE_COMMIT": CORRECTION_COMMIT,
+        "CORRECTION_ID": correction_id,
+        "CORRECTION_MANIFEST_SHA256": "c" * 64,
+        "CORRECTION_NAMESPACE": f"{CORRECTION_RAW_STORAGE_NAMESPACE}{correction_id}",
+        "CORRECTION_SCOPE": "CLOB_CORRECTION_V2",
+        "FIRST_RECOVERY_COLLECTION_ID": FIRST_RECOVERY_ID,
+        "REQUEST_POLICY_VERSION": "phase35-full-collection-request-policy-v2",
+        "V2_CORRECTION_AUDIT_SOURCE": FIRST_RECOVERY_ID,
+    }
+    if with_correction_authorization:
+        manifest_path = tmp_path / f"{correction_id}-manifest.json"
+        created = create_correction_recovery_manifest(
+            destination=manifest_path,
+            first_recovery_namespace=first_ns,
+            code_commit=CORRECTION_COMMIT,
+            created_at=datetime(2026, 8, 20, 12, 0, tzinfo=UTC),
+        )
+        receipt_path = tmp_path / f"{correction_id}-authorization.json"
+        create_correction_authorization_receipt(
+            manifest_path=manifest_path,
+            destination=receipt_path,
+            expected_code_commit=CORRECTION_COMMIT,
+            authorized_at=datetime(2026, 8, 20, 12, 1, tzinfo=UTC),
+        )
+        shutil.copy2(manifest_path, correction_ns / "correction-manifest.json")
+        shutil.copy2(receipt_path, correction_ns / "correction-authorization.json")
+        assert created.manifest_sha256 is not None
+        lineage_payload["CORRECTION_MANIFEST_SHA256"] = created.manifest_sha256
+    _write_json(correction_ns / "correction_lineage.json", lineage_payload)
+    return first_ns, correction_ns, parent_ns
+
+
+def _set_parent_collection_id(first_ns: Path, parent_id: str) -> None:
+    path = first_ns / "recovery_lineage.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["PARENT_COLLECTION_ID"] = parent_id
+    _write_json(path, payload)
+
+
+def test_bind_parent_ecmwf_namespace_accepts_canonical_collection_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, parent_ns = _build_observation_fixture(tmp_path, monkeypatch)
+    bound = _bind_parent_ecmwf_namespace(
+        correction_namespace=correction_ns,
+        first_recovery_namespace=first_ns,
+    )
+    assert bound.resolve() == parent_ns.resolve()
+    assert (
+        bound.as_posix()
+        == (
+            Path(RECOVERY_RAW_STORAGE_NAMESPACE).parent / "collections" / PARENT_COLLECTION_ID
+        ).as_posix()
+    )
+
+
+def test_bind_parent_ecmwf_namespace_rejects_absolute_parent_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(tmp_path, monkeypatch)
+    absolute_escape = (tmp_path / "absolute-escape-parent").resolve()
+    absolute_escape.mkdir()
+    _set_parent_collection_id(first_ns, str(absolute_escape))
+    with pytest.raises(ValueError, match="PARENT_COLLECTION_ID"):
+        _bind_parent_ecmwf_namespace(
+            correction_namespace=correction_ns,
+            first_recovery_namespace=first_ns,
+        )
+
+
+def test_bind_parent_ecmwf_namespace_rejects_dotdot_traversal_parent_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(tmp_path, monkeypatch)
+    escape_ns = tmp_path / "data/phase35/historical/traversal-escape"
+    escape_ns.mkdir(parents=True)
+    _set_parent_collection_id(first_ns, "../traversal-escape")
+    with pytest.raises(ValueError, match="PARENT_COLLECTION_ID"):
+        _bind_parent_ecmwf_namespace(
+            correction_namespace=correction_ns,
+            first_recovery_namespace=first_ns,
+        )
+
+
+def test_bind_parent_ecmwf_namespace_rejects_nested_path_parent_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(tmp_path, monkeypatch)
+    nested = tmp_path / "data/phase35/historical/collections" / "nested-parent" / "child"
+    nested.mkdir(parents=True)
+    _set_parent_collection_id(first_ns, "nested-parent/child")
+    with pytest.raises(ValueError, match="PARENT_COLLECTION_ID"):
+        _bind_parent_ecmwf_namespace(
+            correction_namespace=correction_ns,
+            first_recovery_namespace=first_ns,
+        )
+
+
+@pytest.mark.parametrize("parent_id", [".", ".."])
+def test_bind_parent_ecmwf_namespace_rejects_dot_and_dotdot_parent_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, parent_id: str
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(tmp_path, monkeypatch)
+    _set_parent_collection_id(first_ns, parent_id)
+    with pytest.raises(ValueError, match="PARENT_COLLECTION_ID"):
+        _bind_parent_ecmwf_namespace(
+            correction_namespace=correction_ns,
+            first_recovery_namespace=first_ns,
+        )
+
+
+def test_bind_parent_ecmwf_namespace_rejects_root_escape_parent_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(tmp_path, monkeypatch)
+    # From collections/, ../../ lands at data/phase35/ — outside the collections root.
+    outside = tmp_path / "data/phase35/outside-collections-root"
+    outside.mkdir()
+    _set_parent_collection_id(first_ns, "../../outside-collections-root")
+    with pytest.raises(ValueError, match="PARENT_COLLECTION_ID"):
+        _bind_parent_ecmwf_namespace(
+            correction_namespace=correction_ns,
+            first_recovery_namespace=first_ns,
+        )
+
+
+def test_bind_parent_ecmwf_namespace_rejects_symlink_escape_parent_id(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(tmp_path, monkeypatch)
+    outside = tmp_path / "symlink-escape-target"
+    outside.mkdir()
+    collections_root = tmp_path / "data/phase35/historical/collections"
+    link_id = "symlink-escape-parent"
+    os.symlink(outside.resolve(), collections_root / link_id)
+    _set_parent_collection_id(first_ns, link_id)
+    with pytest.raises(ValueError, match=r"PARENT_COLLECTION_ID|escapes|canonical"):
+        _bind_parent_ecmwf_namespace(
+            correction_namespace=correction_ns,
+            first_recovery_namespace=first_ns,
+        )
+
+
+def test_materialize_refuses_missing_base_ledger_with_mixed_overlay(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Mixed merged view: base CLOB + overlay; absent base ledger must refuse before observations."""
+
+    first_ns, correction_ns, _parent = _build_observation_fixture(
+        tmp_path,
+        monkeypatch,
+        include_base_clob_identity=True,
+    )
+    base_identity = canonical_clob_identity(
+        market="tok-base-family",
+        start_ts=START_TS + 1_000,
+        end_ts=END_TS + 1_000,
+        fidelity=60,
+    )
+    lines = [
+        line
+        for line in (first_ns / "ledger.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip() and json.loads(line)["canonical_request_identity"] != base_identity
+    ]
+    (first_ns / "ledger.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    view = correction_ns / "corrected_audit_view"
+    with pytest.raises(ValueError, match="base recovery ledger provenance missing"):
+        CorrectionOverlayService(
+            first_recovery_namespace=first_ns,
+            correction_namespace=correction_ns,
+        ).materialize_corrected_audit_view(destination=view)
+    assert not (view / "observations.json").exists()
+
+
+def test_materialize_classifies_canonical_base_recovery_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(
+        tmp_path,
+        monkeypatch,
+        include_base_clob_identity=True,
+    )
+    base_identity = canonical_clob_identity(
+        market="tok-base-family",
+        start_ts=START_TS + 1_000,
+        end_ts=END_TS + 1_000,
+        fidelity=60,
+    )
+    overlay_identity = canonical_clob_identity(
+        market=CORRECT_TOKEN, start_ts=START_TS, end_ts=END_TS, fidelity=60
+    )
+    view = correction_ns / "corrected_audit_view"
+    CorrectionOverlayService(
+        first_recovery_namespace=first_ns,
+        correction_namespace=correction_ns,
+    ).materialize_corrected_audit_view(destination=view)
+    merged_parsed = json.loads((view / "parsed" / "clob.json").read_text(encoding="utf-8"))
+    merged_identities = {row["identity"] for row in merged_parsed}
+    assert base_identity in merged_identities
+    assert overlay_identity in merged_identities
+    assert (view / "observations.json").is_file()
+
+
+def test_materialize_refuses_missing_correction_ledger(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(tmp_path, monkeypatch)
+    (correction_ns / "ledger.jsonl").write_text("\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="correction overlay ledger provenance missing"):
+        CorrectionOverlayService(
+            first_recovery_namespace=first_ns,
+            correction_namespace=correction_ns,
+        ).materialize_corrected_audit_view(destination=correction_ns / "corrected_audit_view")
+
+
+def test_materialize_refuses_overlay_identity_without_authorization_scope(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(
+        tmp_path,
+        monkeypatch,
+        with_correction_authorization=False,
+    )
+    with pytest.raises(ValueError, match="correction overlay authorization missing"):
+        CorrectionOverlayService(
+            first_recovery_namespace=first_ns,
+            correction_namespace=correction_ns,
+        ).materialize_corrected_audit_view(destination=correction_ns / "corrected_audit_view")
+
+
+def test_materialize_refuses_unauthorized_overlay_identity_membership(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(tmp_path, monkeypatch)
+    overlay_identity = canonical_clob_identity(
+        market=CORRECT_TOKEN, start_ts=START_TS, end_ts=END_TS, fidelity=60
+    )
+    extra_identity = canonical_clob_identity(
+        market="tok-unauthorized", start_ts=START_TS, end_ts=END_TS, fidelity=60
+    )
+    parsed = json.loads((correction_ns / "parsed" / "clob.json").read_text(encoding="utf-8"))
+    cell_map = json.loads(
+        (correction_ns / "plans" / "clob_cell_map.json").read_text(encoding="utf-8")
+    )
+    extra_row = dict(parsed[0])
+    extra_row["identity"] = extra_identity
+    extra_row["params"] = dict(extra_row["params"])
+    extra_row["params"]["market"] = "tok-unauthorized"
+    parsed.append(extra_row)
+    cell_map[extra_identity] = list(cell_map[overlay_identity])
+    _write_json(correction_ns / "parsed" / "clob.json", parsed)
+    _write_json(correction_ns / "plans" / "clob_cell_map.json", cell_map)
+    with pytest.raises(ValueError, match="not in authorized correction scope"):
+        CorrectionOverlayService(
+            first_recovery_namespace=first_ns,
+            correction_namespace=correction_ns,
+        ).materialize_corrected_audit_view(destination=correction_ns / "corrected_audit_view")
+
+
+def test_materialize_refuses_parsed_map_identity_divergence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(tmp_path, monkeypatch)
+    parsed = json.loads((correction_ns / "parsed" / "clob.json").read_text(encoding="utf-8"))
+    parsed[0]["identity"] = "clob:range:tampered"
+    _write_json(correction_ns / "parsed" / "clob.json", parsed)
+    with pytest.raises(ValueError, match="merged CLOB parsed/map identity coherence"):
+        CorrectionOverlayService(
+            first_recovery_namespace=first_ns,
+            correction_namespace=correction_ns,
+        ).materialize_corrected_audit_view(destination=correction_ns / "corrected_audit_view")
+
+
+def test_materialize_refuses_ambiguous_overlay_and_base_classification(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(
+        tmp_path,
+        monkeypatch,
+        include_base_clob_identity=True,
+    )
+    base_identity = canonical_clob_identity(
+        market="tok-base-family",
+        start_ts=START_TS + 1_000,
+        end_ts=END_TS + 1_000,
+        fidelity=60,
+    )
+    parsed = json.loads((correction_ns / "parsed" / "clob.json").read_text(encoding="utf-8"))
+    parsed.append(
+        {
+            "identity": base_identity,
+            "params": parsed[0]["params"],
+            "points": parsed[0]["points"],
+            "classification": "SUCCESS",
+            "schema_status": "ok",
+            "stable_raw_provenance_path": parsed[0]["stable_raw_provenance_path"],
+            "content_sha256": parsed[0]["content_sha256"],
+        }
+    )
+    cell_map = json.loads(
+        (correction_ns / "plans" / "clob_cell_map.json").read_text(encoding="utf-8")
+    )
+    cell_map[base_identity] = list(cell_map[parsed[0]["identity"]])
+    _write_json(correction_ns / "parsed" / "clob.json", parsed)
+    _write_json(correction_ns / "plans" / "clob_cell_map.json", cell_map)
+    with pytest.raises(ValueError, match="ambiguous CLOB identity source classification"):
+        CorrectionOverlayService(
+            first_recovery_namespace=first_ns,
+            correction_namespace=correction_ns,
+        ).materialize_corrected_audit_view(destination=correction_ns / "corrected_audit_view")
+
+
+def test_materialize_writes_observations_from_parent_ecmwf_and_corrected_clob(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, parent_ns = _build_observation_fixture(tmp_path, monkeypatch)
+    before_parent = _fingerprint(parent_ns)
+    before_first = _fingerprint(first_ns)
+    before_correction_files = {
+        rel: digest
+        for rel, digest in _fingerprint(correction_ns).items()
+        if not rel.startswith("corrected_audit_view/")
+    }
+    view = correction_ns / "corrected_audit_view"
+
+    CorrectionOverlayService(
+        first_recovery_namespace=first_ns,
+        correction_namespace=correction_ns,
+    ).materialize_corrected_audit_view(destination=view)
+
+    obs_path = view / "observations.json"
+    assert obs_path.is_file()
+    assert not (view / "selections" / "pit.json").exists()
+    observations = json.loads(obs_path.read_text(encoding="utf-8"))
+    expected = json.loads((view / "expected_cells.json").read_text(encoding="utf-8"))
+    assert len(observations) == len(expected) == 1
+    row = observations[0]
+    assert row["has_price_history"] is True
+    assert row["future_leakage"] is False
+    assert row["retrospective_substitution"] is False
+    assert row["topology_valid"] is True
+    assert row["topology_reviewed_quarantine"] is False
+    assert row["raw_hash_ok"] is True
+    assert _fingerprint(parent_ns) == before_parent
+    assert _fingerprint(first_ns) == before_first
+    after_correction = {
+        rel: digest
+        for rel, digest in _fingerprint(correction_ns).items()
+        if not rel.startswith("corrected_audit_view/")
+    }
+    assert after_correction == before_correction_files
+
+
+def test_materialize_refuses_missing_parent_ecmwf_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, parent_ns = _build_observation_fixture(tmp_path, monkeypatch)
+    (parent_ns / "parsed" / "ecmwf.json").unlink()
+    with pytest.raises(ValueError, match="required parent ECMWF source missing"):
+        CorrectionOverlayService(
+            first_recovery_namespace=first_ns,
+            correction_namespace=correction_ns,
+        ).materialize_corrected_audit_view(destination=correction_ns / "corrected_audit_view")
+    assert not (correction_ns / "corrected_audit_view" / "observations.json").exists()
+
+
+def test_materialize_refuses_parent_ecmwf_payload_tamper(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, parent_ns = _build_observation_fixture(tmp_path, monkeypatch)
+    ecmwf_row = json.loads((parent_ns / "parsed" / "ecmwf.json").read_text(encoding="utf-8"))[0]
+    raw_path = parent_ns / Path(ecmwf_row["stable_raw_provenance_path"])
+    raw_path.write_text('{"tampered": true}\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="parent ECMWF physical payload digest mismatch"):
+        CorrectionOverlayService(
+            first_recovery_namespace=first_ns,
+            correction_namespace=correction_ns,
+        ).materialize_corrected_audit_view(destination=correction_ns / "corrected_audit_view")
+    assert not (correction_ns / "corrected_audit_view" / "observations.json").exists()
+
+
+def test_materialize_refuses_corrected_clob_provenance_tamper(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent_ns = _build_observation_fixture(tmp_path, monkeypatch)
+    clob_row = json.loads((correction_ns / "parsed" / "clob.json").read_text(encoding="utf-8"))[0]
+    raw_path = correction_ns / Path(clob_row["stable_raw_provenance_path"])
+    raw_path.write_text('{"history": [{"t": 1, "p": 0.99}]}\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="correction overlay physical payload digest mismatch"):
+        CorrectionOverlayService(
+            first_recovery_namespace=first_ns,
+            correction_namespace=correction_ns,
+        ).materialize_corrected_audit_view(destination=correction_ns / "corrected_audit_view")
+    assert not (correction_ns / "corrected_audit_view" / "observations.json").exists()
+
+
+def test_materialize_valid_empty_keeps_has_price_history_false(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(
+        tmp_path,
+        monkeypatch,
+        clob_points=[],
+        clob_classification="VALID_EMPTY",
+    )
+    view = correction_ns / "corrected_audit_view"
+    CorrectionOverlayService(
+        first_recovery_namespace=first_ns,
+        correction_namespace=correction_ns,
+    ).materialize_corrected_audit_view(destination=view)
+    empty_obs = json.loads((view / "observations.json").read_text(encoding="utf-8"))
+    assert len(empty_obs) == 1
+    assert empty_obs[0]["has_price_history"] is False
+    assert "PRICE_HISTORY_EMPTY" in empty_obs[0]["missing_reasons"]
+
+
+def test_materialize_no_pre_decision_keeps_has_price_history_false(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(
+        tmp_path,
+        monkeypatch,
+        clob_points=[{"observed_at": "2026-05-18T10:00:00+00:00", "price": 0.55}],
+    )
+    view = correction_ns / "corrected_audit_view"
+    CorrectionOverlayService(
+        first_recovery_namespace=first_ns,
+        correction_namespace=correction_ns,
+    ).materialize_corrected_audit_view(destination=view)
+    post_obs = json.loads((view / "observations.json").read_text(encoding="utf-8"))
+    assert len(post_obs) == 1
+    assert post_obs[0]["has_price_history"] is False
+    assert "NO_PRE_DECISION_PRICE" in post_obs[0]["missing_reasons"]
+    assert post_obs[0]["future_leakage"] is False
+
+
+def test_materialize_observations_match_expected_and_preserve_invariants(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(tmp_path, monkeypatch)
+    view = correction_ns / "corrected_audit_view"
+    CorrectionOverlayService(
+        first_recovery_namespace=first_ns,
+        correction_namespace=correction_ns,
+    ).materialize_corrected_audit_view(destination=view)
+    expected = json.loads((view / "expected_cells.json").read_text(encoding="utf-8"))
+    first = json.loads((view / "observations.json").read_text(encoding="utf-8"))
+    second = json.loads((view / "observations.json").read_text(encoding="utf-8"))
+    assert len(first) == len(expected)
+    assert first == second
+    for row in first:
+        assert row["retrospective_substitution"] is False
+        assert row["future_leakage"] is False
+        assert row["topology_valid"] is True
+        assert row["topology_reviewed_quarantine"] is False
+
+
+def test_full_collection_corpus_assembler_consumes_observations_canonical_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first_ns, correction_ns, _parent = _build_observation_fixture(tmp_path, monkeypatch)
+    view = correction_ns / "corrected_audit_view"
+    CorrectionOverlayService(
+        first_recovery_namespace=first_ns,
+        correction_namespace=correction_ns,
+    ).materialize_corrected_audit_view(destination=view)
+    corpus = FullCollectionCorpusAssembler(
+        collection_root=view.parent,
+        collection_id=view.name,
+    ).assemble()
+    assert len(corpus.observations) == len(corpus.expected) == 1
+    assert corpus.observations[0].has_price_history is True
+    assert corpus.observations[0].retrospective_substitution is False
+    assert corpus.observations[0].topology_valid is True
+    assert corpus.observations[0].topology_reviewed_quarantine is False
