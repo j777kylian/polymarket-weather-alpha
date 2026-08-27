@@ -1,0 +1,2 @@
+basis,decision,evidence_limitation,market_only_not_forecast_market_signal_evidence,no_execution,not_a_claim_forecasts_have_no_value,research_only
+No frozen probabilistic forecast evidence exists to evaluate the primary incremental forecast-vs-market/disagreement hypothesis (FORECAST_BUCKET_PROBABILITY_UNAVAILABLE_ECMWF_TEMPERATURE_ONLY).,NO_RELIABLE_SIGNAL,true,true,true,true,true

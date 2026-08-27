@@ -1,0 +1,28 @@
+{
+  "hypotheses": [
+    {
+      "hypothesis_id": "H1_market_calibration_by_checkpoint",
+      "primary_track": "TRACK_B_FIXED_TIME_MARKET_ALPHA",
+      "stage": "exploratory",
+      "statement": "Descriptive market probabilities at fixed event-relative checkpoints are calibrated to settlement outcomes within coarse ECE bins."
+    },
+    {
+      "hypothesis_id": "H2_disagreement_bins_associate_with_outcomes",
+      "primary_track": "TRACK_B_FIXED_TIME_MARKET_ALPHA",
+      "stage": "validation",
+      "statement": "When a scientifically grounded forecast probability later becomes available, coarse forecast-minus-market disagreement bins associate with settlement outcomes on the validation stage."
+    },
+    {
+      "hypothesis_id": "H3_heldout_checkpoint_ranking",
+      "primary_track": "TRACK_B_FIXED_TIME_MARKET_ALPHA",
+      "stage": "test",
+      "statement": "Prespecified checkpoint-level ranking of descriptive market probabilities versus settlement is evaluated only on the test stage."
+    },
+    {
+      "hypothesis_id": "H4_t0_horizons_if_supported",
+      "primary_track": "TRACK_C_EARLY_MARKET_ALPHA",
+      "stage": "validation",
+      "statement": "Market-relative T0 horizons are analyzed separately from event timing and only when uncensored Track-C support exists in the frozen corpus."
+    }
+  ]
+}

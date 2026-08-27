@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "avg_predicted": 0.014820819112627979,
+      "bin": "[0.0,0.1)",
+      "outcome_rate": 0.017064846416382253,
+      "sample_count": 293,
+      "wilson_high": 0.039318580311891546,
+      "wilson_low": 0.007310549175896755
+    },
+    {
+      "avg_predicted": 0.14209000000000002,
+      "bin": "[0.1,0.2)",
+      "outcome_rate": 0.2,
+      "sample_count": 50,
+      "wilson_high": 0.3303710593222542,
+      "wilson_low": 0.1124375001577611
+    },
+    {
+      "avg_predicted": 0.2412272727272727,
+      "bin": "[0.2,0.3)",
+      "outcome_rate": 0.12121212121212122,
+      "sample_count": 33,
+      "wilson_high": 0.2732550517107524,
+      "wilson_low": 0.04816161309413555
+    },
+    {
+      "avg_predicted": 0.3479,
+      "bin": "[0.3,0.4)",
+      "outcome_rate": 0.3,
+      "sample_count": 40,
+      "wilson_high": 0.45430018818144935,
+      "wilson_low": 0.18074845229746528
+    },
+    {
+      "avg_predicted": 0.44659523809523816,
+      "bin": "[0.4,0.5)",
+      "outcome_rate": 0.3333333333333333,
+      "sample_count": 21,
+      "wilson_high": 0.5462654802574476,
+      "wilson_low": 0.17194752605083477
+    },
+    {
+      "avg_predicted": 0.5365,
+      "bin": "[0.5,0.6)",
+      "outcome_rate": 0.4,
+      "sample_count": 10,
+      "wilson_high": 0.6873262302663417,
+      "wilson_low": 0.16818032970623614
+    },
+    {
+      "avg_predicted": 0.65,
+      "bin": "[0.6,0.7)",
+      "outcome_rate": 1.0,
+      "sample_count": 3,
+      "wilson_high": 1.0,
+      "wilson_low": 0.4385029682449546
+    },
+    {
+      "avg_predicted": null,
+      "bin": "[0.7,0.8)",
+      "outcome_rate": null,
+      "sample_count": 0,
+      "wilson_high": null,
+      "wilson_low": null
+    },
+    {
+      "avg_predicted": null,
+      "bin": "[0.8,0.9)",
+      "outcome_rate": null,
+      "sample_count": 0,
+      "wilson_high": null,
+      "wilson_low": null
+    },
+    {
+      "avg_predicted": null,
+      "bin": "[0.9,1.0]",
+      "outcome_rate": null,
+      "sample_count": 0,
+      "wilson_high": null,
+      "wilson_low": null
+    }
+  ]
+}

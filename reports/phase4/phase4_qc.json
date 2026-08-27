@@ -1,0 +1,127 @@
+{
+  "baseline": {
+    "AUTHORITATIVE_PUBLICATION_FILE_SHA256": "98a2eec7e496c3aa4b2f144a20ffbcbd775cdc8af198144ed0a757695c040950",
+    "CANONICAL_CORRECTION_NAMESPACE": "data/phase35/historical/corrections/phase35-clob-correction-738f3d48dd0f",
+    "CORRECTION_LINEAGE_FILE_SHA256": "4b7bb8222618411661a3d427ccc595a4d67d99848e3e5883ca0a8540f9b0ee46",
+    "CORRECTION_MANIFEST_FILE_SHA256": "eee34234de07da0a7a88f0d027a9e6fcf13489ebb520bee06677b1c87f63e553",
+    "CORRECTION_PROGRESS_FILE_SHA256": "0e6c18170c389edd77e518588a5f93f3f833ccd542645f11b88ad9ccab734c49",
+    "CORRECTION_RECEIPT_FILE_SHA256": "fc94c36caccfad12ecd48e6e4f751cd5448bf2c25e93fbc5a2842d1f85649e3b",
+    "FREEZE_FILE_SHA256": "e04e11acc23e52d90c6ea506ec435d7bdc56ccb13fa9782160a9ac016d16266d",
+    "PARENT_ECMWF_NAMESPACE": "data/phase35/historical/collections/phase35-hist-2026-03-01-2026-05-29-56d17239452a",
+    "V2_CANONICAL_SHA256": "839ab6dc94d797a8e865429757c30479dcf74bf2971dcbd8183266e9874533ca"
+  },
+  "qc": {
+    "accepted_event_family_count": 440,
+    "censoring_counts": {
+      "t0_left_censored": 48,
+      "t0_uncensored": 2538,
+      "track_c_left_censored_cohort": 48
+    },
+    "checkpoint_distribution": {
+      "1": 440,
+      "12": 440,
+      "24": 440,
+      "3": 440,
+      "48": 440,
+      "6": 440
+    },
+    "city_distribution": {
+      "amsterdam": 348,
+      "london": 534,
+      "milan": 444,
+      "munich": 504,
+      "new york": 534,
+      "paris": 276
+    },
+    "corpus_row_count": 2640,
+    "disagreement_by_checkpoint": {
+      "reason": "FORECAST_BUCKET_PROBABILITY_UNAVAILABLE_ECMWF_TEMPERATURE_ONLY",
+      "status": "UNAVAILABLE",
+      "value": null
+    },
+    "disagreement_by_city": {
+      "reason": "FORECAST_BUCKET_PROBABILITY_UNAVAILABLE_ECMWF_TEMPERATURE_ONLY",
+      "status": "UNAVAILABLE",
+      "value": null
+    },
+    "disagreement_distribution": {
+      "reason": "FORECAST_BUCKET_PROBABILITY_UNAVAILABLE_ECMWF_TEMPERATURE_ONLY",
+      "status": "UNAVAILABLE",
+      "value": null
+    },
+    "forecast_probability_distribution": {
+      "reason": "FORECAST_BUCKET_PROBABILITY_UNAVAILABLE_ECMWF_TEMPERATURE_ONLY",
+      "status": "UNAVAILABLE",
+      "value": null
+    },
+    "forecast_probability_scored_rows": 0,
+    "market_history_missing_taxonomy": {
+      "ACTUAL_FUTURE_LEAKAGE": 0,
+      "NO_PRE_DECISION_PRICE": 348,
+      "PRICE_HISTORY_EMPTY": 54,
+      "PROVIDER_FAILURE": 0,
+      "SCHEMA_FAILURE": 0,
+      "VALID_EMPTY": 54,
+      "history_present_selected_price": 2238,
+      "other": {},
+      "priced_rows": 2238
+    },
+    "market_observable_rows": 2238,
+    "market_probability_distribution": {
+      "[0.0,0.1)": 1504,
+      "[0.1,0.2)": 240,
+      "[0.2,0.3)": 180,
+      "[0.3,0.4)": 183,
+      "[0.4,0.5)": 95,
+      "[0.5,0.6)": 17,
+      "[0.6,0.7)": 4,
+      "[0.7,0.8)": 3,
+      "[0.8,0.9)": 5,
+      "[0.9,1.0]": 7
+    },
+    "market_scorable_rows": 2238,
+    "month_distribution": {
+      "2026-03": 744,
+      "2026-04": 996,
+      "2026-05": 900
+    },
+    "pit_taxonomy": {
+      "ACTUAL_FUTURE_LEAKAGE": 0,
+      "NO_PRE_DECISION_PRICE": 348,
+      "PIT_VALID": 2238,
+      "PRICE_HISTORY_EMPTY": 54,
+      "PROVIDER_FAILURE": 0,
+      "SCHEMA_FAILURE": 0,
+      "UNRESOLVED_CORRECTION_REQUIRED": 0
+    },
+    "reconciliation": {
+      "checkpoint_sum": 2640,
+      "city_sum": 2640,
+      "corpus_row_count": 2640,
+      "forecast_probability_scored_rows": 0,
+      "market_observable_rows": 2238,
+      "market_scorable_rows": 2238,
+      "missing_plus_priced": 2640,
+      "month_sum": 2640,
+      "ok": true,
+      "pit_taxonomy_sum": 2640,
+      "row_count": 2640,
+      "settlement_labelled_rows": 2640,
+      "settlement_sum": 2640
+    },
+    "row_count": 2640,
+    "settlement_labelled_rows": 2640,
+    "settlement_outcome_balance": {
+      "No": 2352,
+      "Yes": 288
+    },
+    "token_count": 440,
+    "track_counts": {
+      "track_a_forecast_calibration": 2640,
+      "track_b_fixed_time_market_alpha": 2238,
+      "track_c_early_market_alpha_primary": 2190,
+      "track_c_left_censored_cohort": 48
+    },
+    "usable_analytical_rows": 2238
+  }
+}

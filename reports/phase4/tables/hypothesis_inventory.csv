@@ -1,0 +1,5 @@
+hypothesis_id,primary_track,stage,statement
+H1_market_calibration_by_checkpoint,TRACK_B_FIXED_TIME_MARKET_ALPHA,exploratory,Descriptive market probabilities at fixed event-relative checkpoints are calibrated to settlement outcomes within coarse ECE bins.
+H2_disagreement_bins_associate_with_outcomes,TRACK_B_FIXED_TIME_MARKET_ALPHA,validation,"When a scientifically grounded forecast probability later becomes available, coarse forecast-minus-market disagreement bins associate with settlement outcomes on the validation stage."
+H3_heldout_checkpoint_ranking,TRACK_B_FIXED_TIME_MARKET_ALPHA,test,Prespecified checkpoint-level ranking of descriptive market probabilities versus settlement is evaluated only on the test stage.
+H4_t0_horizons_if_supported,TRACK_C_EARLY_MARKET_ALPHA,validation,Market-relative T0 horizons are analyzed separately from event timing and only when uncensored Track-C support exists in the frozen corpus.

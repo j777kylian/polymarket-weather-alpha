@@ -1,0 +1,214 @@
+{
+  "by_city": {
+    "amsterdam": {
+      "auc": {
+        "status": "OK",
+        "value": 0.7841935483870968
+      },
+      "brier": 0.19739772413793094,
+      "ece": 0.1704942528735632,
+      "log_loss": 0.5803896679883046,
+      "sample_count": 87
+    },
+    "london": {
+      "auc": {
+        "status": "OK",
+        "value": 0.9537037037037037
+      },
+      "brier": 0.0874745143678161,
+      "ece": 0.0988103448275862,
+      "log_loss": 0.26096477268943874,
+      "sample_count": 87
+    },
+    "milan": {
+      "auc": {
+        "status": "OK",
+        "value": 0.75
+      },
+      "brier": 0.11234589655172404,
+      "ece": 0.12108045977011496,
+      "log_loss": 0.501961081042595,
+      "sample_count": 87
+    },
+    "munich": {
+      "auc": {
+        "status": "OK",
+        "value": 0.937037037037037
+      },
+      "brier": 0.07362528448275861,
+      "ece": 0.04921264367816091,
+      "log_loss": 0.22312479703776675,
+      "sample_count": 87
+    },
+    "new york": {
+      "auc": {
+        "status": "OK",
+        "value": 0.9256410256410257
+      },
+      "brier": 0.07664587215909092,
+      "ece": 0.05826704545454546,
+      "log_loss": 0.2362143375298203,
+      "sample_count": 88
+    }
+  },
+  "by_month": {
+    "2026-05": {
+      "auc": {
+        "status": "OK",
+        "value": 0.8587254213483146
+      },
+      "brier": 0.1094225097477064,
+      "ece": 0.07056766055045874,
+      "log_loss": 0.360245801455457,
+      "sample_count": 436
+    }
+  },
+  "left_censored_exclusion": {
+    "excluded_left_censored": {
+      "auc": {
+        "status": "OK",
+        "value": 0.8587254213483146
+      },
+      "brier": 0.1094225097477064,
+      "ece": 0.07056766055045874,
+      "log_loss": 0.360245801455457,
+      "sample_count": 436
+    },
+    "excluded_row_count": 0,
+    "included_all": {
+      "auc": {
+        "status": "OK",
+        "value": 0.8587254213483146
+      },
+      "brier": 0.1094225097477064,
+      "ece": 0.07056766055045874,
+      "log_loss": 0.360245801455457,
+      "sample_count": 436
+    },
+    "retained_row_count": 570,
+    "retained_scored_count": 436
+  },
+  "market_only_not_forecast_market_evidence": true,
+  "no_p_hacking": true,
+  "no_threshold_selection": true,
+  "predeclared_min_bin_samples": 5,
+  "probability_bins_min_samples": [
+    {
+      "avg_predicted": 0.01857446808510636,
+      "bin": "[0.0,0.1)",
+      "outcome_rate": 0.05673758865248227,
+      "sample_count": 282,
+      "status": "OK",
+      "wilson_high": 0.09016695011375796,
+      "wilson_low": 0.03522234424741154
+    },
+    {
+      "avg_predicted": 0.13848913043478261,
+      "bin": "[0.1,0.2)",
+      "outcome_rate": 0.10869565217391304,
+      "sample_count": 46,
+      "status": "OK",
+      "wilson_high": 0.2303782864425083,
+      "wilson_low": 0.04733145858098943
+    },
+    {
+      "avg_predicted": 0.2575925925925926,
+      "bin": "[0.2,0.3)",
+      "outcome_rate": 0.48148148148148145,
+      "sample_count": 27,
+      "status": "OK",
+      "wilson_high": 0.6601438424504771,
+      "wilson_low": 0.3074322697621846
+    },
+    {
+      "avg_predicted": 0.3498837209302326,
+      "bin": "[0.3,0.4)",
+      "outcome_rate": 0.5581395348837209,
+      "sample_count": 43,
+      "status": "OK",
+      "wilson_high": 0.6956669016082949,
+      "wilson_low": 0.41107614452824104
+    },
+    {
+      "avg_predicted": 0.43683333333333335,
+      "bin": "[0.4,0.5)",
+      "outcome_rate": 0.4666666666666667,
+      "sample_count": 30,
+      "status": "OK",
+      "wilson_high": 0.638577003801267,
+      "wilson_low": 0.30232388907699753
+    },
+    {
+      "avg_predicted": 0.505,
+      "bin": "[0.5,0.6)",
+      "outcome_rate": 1.0,
+      "reason": "below_predeclared_min_bin_samples",
+      "sample_count": 3,
+      "status": "UNAVAILABLE",
+      "wilson_high": 1.0,
+      "wilson_low": 0.4385029682449546
+    },
+    {
+      "avg_predicted": 0.68,
+      "bin": "[0.6,0.7)",
+      "outcome_rate": 1.0,
+      "reason": "below_predeclared_min_bin_samples",
+      "sample_count": 1,
+      "status": "UNAVAILABLE",
+      "wilson_high": 1.0,
+      "wilson_low": 0.20654931437723745
+    },
+    {
+      "avg_predicted": 0.7224999999999999,
+      "bin": "[0.7,0.8)",
+      "outcome_rate": 1.0,
+      "reason": "below_predeclared_min_bin_samples",
+      "sample_count": 2,
+      "status": "UNAVAILABLE",
+      "wilson_high": 1.0,
+      "wilson_low": 0.34238022750665303
+    },
+    {
+      "avg_predicted": 0.81,
+      "bin": "[0.8,0.9)",
+      "outcome_rate": 1.0,
+      "reason": "below_predeclared_min_bin_samples",
+      "sample_count": 2,
+      "status": "UNAVAILABLE",
+      "wilson_high": 1.0,
+      "wilson_low": 0.34238022750665303
+    },
+    {
+      "avg_predicted": null,
+      "bin": "[0.9,1.0]",
+      "outcome_rate": null,
+      "reason": "below_predeclared_min_bin_samples",
+      "sample_count": 0,
+      "status": "UNAVAILABLE",
+      "wilson_high": null,
+      "wilson_low": null
+    }
+  ],
+  "track_b_vs_track_c": {
+    "track_b_fixed_time_market_alpha": {
+      "auc": {
+        "status": "OK",
+        "value": 0.8587254213483146
+      },
+      "brier": 0.1094225097477064,
+      "ece": 0.07056766055045874,
+      "log_loss": 0.360245801455457,
+      "sample_count": 436
+    },
+    "track_c_early_market_alpha_primary": {
+      "auc": {
+        "status": "OK",
+        "value": 0.8587254213483146
+      },
+      "brier": 0.1094225097477064,
+      "ece": 0.07056766055045874,
+      "log_loss": 0.360245801455457,
+      "sample_count": 436
+    }
+  }
+}

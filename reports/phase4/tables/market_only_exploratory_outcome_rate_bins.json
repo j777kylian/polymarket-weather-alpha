@@ -1,0 +1,84 @@
+{
+  "rows": [
+    {
+      "avg_predicted": 0.01911248654467173,
+      "bin": "[0.0,0.1)",
+      "outcome_rate": 0.005382131324004306,
+      "sample_count": 929,
+      "wilson_high": 0.01253690357298565,
+      "wilson_low": 0.002301050604343275
+    },
+    {
+      "avg_predicted": 0.14105555555555557,
+      "bin": "[0.1,0.2)",
+      "outcome_rate": 0.1527777777777778,
+      "sample_count": 144,
+      "wilson_high": 0.22049088868645247,
+      "wilson_low": 0.1031088593295453
+    },
+    {
+      "avg_predicted": 0.24375000000000008,
+      "bin": "[0.2,0.3)",
+      "outcome_rate": 0.26666666666666666,
+      "sample_count": 120,
+      "wilson_high": 0.352124393861476,
+      "wilson_low": 0.19568455046725244
+    },
+    {
+      "avg_predicted": 0.3417499999999999,
+      "bin": "[0.3,0.4)",
+      "outcome_rate": 0.31,
+      "sample_count": 100,
+      "wilson_high": 0.40626055719489407,
+      "wilson_low": 0.22779697212376038
+    },
+    {
+      "avg_predicted": 0.43363636363636354,
+      "bin": "[0.4,0.5)",
+      "outcome_rate": 0.3409090909090909,
+      "sample_count": 44,
+      "wilson_high": 0.48860858782061756,
+      "wilson_low": 0.21875819519344444
+    },
+    {
+      "avg_predicted": 0.52,
+      "bin": "[0.5,0.6)",
+      "outcome_rate": 0.25,
+      "sample_count": 4,
+      "wilson_high": 0.6993581574175981,
+      "wilson_low": 0.04558726080970055
+    },
+    {
+      "avg_predicted": null,
+      "bin": "[0.6,0.7)",
+      "outcome_rate": null,
+      "sample_count": 0,
+      "wilson_high": null,
+      "wilson_low": null
+    },
+    {
+      "avg_predicted": 0.755,
+      "bin": "[0.7,0.8)",
+      "outcome_rate": 1.0,
+      "sample_count": 1,
+      "wilson_high": 1.0,
+      "wilson_low": 0.20654931437723745
+    },
+    {
+      "avg_predicted": 0.8450000000000001,
+      "bin": "[0.8,0.9)",
+      "outcome_rate": 1.0,
+      "sample_count": 3,
+      "wilson_high": 1.0,
+      "wilson_low": 0.4385029682449546
+    },
+    {
+      "avg_predicted": 0.9340714285714286,
+      "bin": "[0.9,1.0]",
+      "outcome_rate": 1.0,
+      "sample_count": 7,
+      "wilson_high": 1.0,
+      "wilson_low": 0.6456695649333126
+    }
+  ]
+}
