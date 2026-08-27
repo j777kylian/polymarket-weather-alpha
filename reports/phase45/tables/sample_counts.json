@@ -1,0 +1,8 @@
+{
+  "scored_output_rows": 2070,
+  "total_input_rows": 2070,
+  "train_eligible": 1530,
+  "train_scored": 1530,
+  "validation_eligible": 540,
+  "validation_scored": 540
+}

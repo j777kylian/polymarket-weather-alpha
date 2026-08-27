@@ -1,0 +1,157 @@
+{
+  "by_city": {
+    "amsterdam": {
+      "delta_brier_market_minus_market_forecast": 0.006071442220419193,
+      "sample_count": 87,
+      "status": "OK"
+    },
+    "london": {
+      "delta_brier_market_minus_market_forecast": -0.007863117074097023,
+      "sample_count": 87,
+      "status": "OK"
+    },
+    "milan": {
+      "delta_brier_market_minus_market_forecast": -0.009367882333857686,
+      "sample_count": 87,
+      "status": "OK"
+    },
+    "munich": {
+      "delta_brier_market_minus_market_forecast": -0.001933487552744348,
+      "sample_count": 87,
+      "status": "OK"
+    },
+    "new york": {
+      "delta_brier_market_minus_market_forecast": 0.006460553801774682,
+      "sample_count": 88,
+      "status": "OK"
+    }
+  },
+  "by_lead": {
+    "1": {
+      "delta_brier_market_minus_market_forecast": -0.001273568661569205,
+      "sample_count": 90,
+      "status": "OK"
+    },
+    "12": {
+      "delta_brier_market_minus_market_forecast": 0.0010388594022961717,
+      "sample_count": 85,
+      "status": "OK"
+    },
+    "24": {
+      "delta_brier_market_minus_market_forecast": -0.007855223022526572,
+      "sample_count": 85,
+      "status": "OK"
+    },
+    "3": {
+      "delta_brier_market_minus_market_forecast": -0.0010576692575659657,
+      "sample_count": 90,
+      "status": "OK"
+    },
+    "6": {
+      "delta_brier_market_minus_market_forecast": 0.0025422809603904833,
+      "sample_count": 86,
+      "status": "OK"
+    }
+  },
+  "by_month": {
+    "2026-05": {
+      "delta_brier_market_minus_market_forecast": -0.0013086379767160428,
+      "sample_count": 436,
+      "status": "OK"
+    }
+  },
+  "leave_one_city_out": {
+    "cities": {
+      "amsterdam": {
+        "reason": "no_comparable_heldout_rows_for_city",
+        "status": "UNAVAILABLE",
+        "value": null
+      },
+      "london": {
+        "reason": "no_comparable_heldout_rows_for_city",
+        "status": "UNAVAILABLE",
+        "value": null
+      },
+      "milan": {
+        "reason": "no_comparable_heldout_rows_for_city",
+        "status": "UNAVAILABLE",
+        "value": null
+      },
+      "munich": {
+        "reason": "no_comparable_heldout_rows_for_city",
+        "status": "UNAVAILABLE",
+        "value": null
+      },
+      "new york": {
+        "reason": "no_comparable_heldout_rows_for_city",
+        "status": "UNAVAILABLE",
+        "value": null
+      },
+      "paris": {
+        "reason": "no_comparable_heldout_rows_for_city",
+        "status": "UNAVAILABLE",
+        "value": null
+      }
+    },
+    "status": "OK"
+  },
+  "left_censored_exclusion": {
+    "excluded_row_count": 0,
+    "included_all_delta_brier": -0.0013086379767160428,
+    "retained_delta_brier": -0.0013086379767160428,
+    "retained_row_count": 436
+  },
+  "missing_price_conditional": {
+    "counts_by_reason": {
+      "NO_PRE_DECISION_PRICE": 104,
+      "VALID_EMPTY": 30
+    },
+    "sample_count": 134
+  },
+  "missing_probability_conditional": {
+    "counts_by_reason": {},
+    "sample_count": 0
+  },
+  "no_p_hacking": true,
+  "no_threshold_selection": true,
+  "predeclared_min_bin_samples": 5,
+  "selected_pooling_policy": {
+    "selected_candidate": "city",
+    "source": "FROZEN_FROM_TRAIN_VALIDATION"
+  },
+  "temporal_heldout": {
+    "event_date_count": 18,
+    "event_dates": [
+      "2026-05-12",
+      "2026-05-13",
+      "2026-05-14",
+      "2026-05-15",
+      "2026-05-16",
+      "2026-05-17",
+      "2026-05-18",
+      "2026-05-19",
+      "2026-05-20",
+      "2026-05-21",
+      "2026-05-22",
+      "2026-05-23",
+      "2026-05-24",
+      "2026-05-25",
+      "2026-05-26",
+      "2026-05-27",
+      "2026-05-28",
+      "2026-05-29"
+    ],
+    "sample_count": 436,
+    "status": "OK"
+  },
+  "track_b_vs_track_c": {
+    "track_b_fixed_time_market_alpha": {
+      "delta_brier_market_minus_market_forecast": -0.0013086379767160428,
+      "sample_count": 436
+    },
+    "track_c_early_market_alpha_primary": {
+      "delta_brier_market_minus_market_forecast": -0.0013086379767160428,
+      "sample_count": 436
+    }
+  }
+}

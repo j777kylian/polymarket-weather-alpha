@@ -1,0 +1,49 @@
+{
+  "rows": [
+    {
+      "bin": "[-inf,-0.2)",
+      "outcome_rate": 0.6363636363636364,
+      "reason": null,
+      "sample_count": 66,
+      "status": "OK",
+      "wilson_high": 0.7419301690522909,
+      "wilson_low": 0.5157964063076522
+    },
+    {
+      "bin": "[-0.2,-0.05)",
+      "outcome_rate": 0.2545454545454545,
+      "reason": null,
+      "sample_count": 55,
+      "status": "OK",
+      "wilson_high": 0.38301871281765865,
+      "wilson_low": 0.15812114773072913
+    },
+    {
+      "bin": "[-0.05,0.05)",
+      "outcome_rate": 0.07909604519774012,
+      "reason": null,
+      "sample_count": 177,
+      "status": "OK",
+      "wilson_high": 0.1283756834367182,
+      "wilson_low": 0.04769820486488638
+    },
+    {
+      "bin": "[0.05,0.2)",
+      "outcome_rate": 0.024193548387096774,
+      "reason": null,
+      "sample_count": 124,
+      "status": "OK",
+      "wilson_high": 0.0687201281845915,
+      "wilson_low": 0.00826161867185984
+    },
+    {
+      "bin": "[0.2,+inf]",
+      "outcome_rate": 0.5,
+      "reason": null,
+      "sample_count": 14,
+      "status": "OK",
+      "wilson_high": 0.7320079754758637,
+      "wilson_low": 0.26799202452413634
+    }
+  ]
+}

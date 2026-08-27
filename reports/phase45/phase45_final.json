@@ -1,0 +1,781 @@
+{
+  "epsilon": 1e-12,
+  "final_conclusion": {
+    "basis": "Valid model-derived forecast probabilities exist, but no reliable incremental forecast-market signal survives held-out evaluation.",
+    "capability_c_caveat": "Capability C: probabilities are MODEL_DERIVED_FORECAST_BUCKET_PROBABILITY from a grid-to-station bridge (PIT ECMWF grid local-day hourly max \u2192 Wunderground station bucket settlement). Research-only; no execution.",
+    "criteria": {
+      "agree_frac": 0.4,
+      "comparable_labelled_priced_count": 436,
+      "delta_brier_market_minus_market_forecast": -0.0013086379767160428,
+      "delta_log_loss_market_minus_market_forecast": -0.003581489624383094,
+      "forecast_brier": 0.15370471399125663,
+      "forecast_log_loss": 1.0320364036629468,
+      "incremental_strong_brier_threshold": 0.005,
+      "incremental_weak_brier_threshold": 1e-06,
+      "robust_agree_frac_threshold": 0.6,
+      "robust_min_strata": 3,
+      "strata_count": 10
+    },
+    "decision": "D_NO_RELIABLE_INCREMENTAL_SIGNAL",
+    "no_execution": true,
+    "research_only": true
+  },
+  "forecast_market_analysis": {
+    "comparable_labelled_priced_count": 436,
+    "disagreement": {
+      "absolute": {
+        "mean": 0.1132983442056578,
+        "sample_count": 436
+      },
+      "forecast_over_market": {
+        "count": 270,
+        "rate": 0.6192660550458715
+      },
+      "forecast_residual": -0.08406766595236385,
+      "market_over_forecast": {
+        "count": 166,
+        "rate": 0.38073394495412843
+      },
+      "market_residual": -0.06428096330275232,
+      "outcome_rate_by_abs_bin": [
+        {
+          "bin": "[-inf,-0.2)",
+          "outcome_rate": null,
+          "reason": "empty_bin",
+          "sample_count": 0,
+          "status": "UNAVAILABLE",
+          "wilson_high": null,
+          "wilson_low": null
+        },
+        {
+          "bin": "[-0.2,-0.05)",
+          "outcome_rate": null,
+          "reason": "empty_bin",
+          "sample_count": 0,
+          "status": "UNAVAILABLE",
+          "wilson_high": null,
+          "wilson_low": null
+        },
+        {
+          "bin": "[-0.05,0.05)",
+          "outcome_rate": 0.07909604519774012,
+          "reason": null,
+          "sample_count": 177,
+          "status": "OK",
+          "wilson_high": 0.1283756834367182,
+          "wilson_low": 0.04769820486488638
+        },
+        {
+          "bin": "[0.05,0.2)",
+          "outcome_rate": 0.09497206703910614,
+          "reason": null,
+          "sample_count": 179,
+          "status": "OK",
+          "wilson_high": 0.14682042949210666,
+          "wilson_low": 0.060142800099076195
+        },
+        {
+          "bin": "[0.2,+inf]",
+          "outcome_rate": 0.6125,
+          "reason": null,
+          "sample_count": 80,
+          "status": "OK",
+          "wilson_high": 0.7117543487469493,
+          "wilson_low": 0.5029365721075572
+        }
+      ],
+      "outcome_rate_by_signed_bin": [
+        {
+          "bin": "[-inf,-0.2)",
+          "outcome_rate": 0.6363636363636364,
+          "reason": null,
+          "sample_count": 66,
+          "status": "OK",
+          "wilson_high": 0.7419301690522909,
+          "wilson_low": 0.5157964063076522
+        },
+        {
+          "bin": "[-0.2,-0.05)",
+          "outcome_rate": 0.2545454545454545,
+          "reason": null,
+          "sample_count": 55,
+          "status": "OK",
+          "wilson_high": 0.38301871281765865,
+          "wilson_low": 0.15812114773072913
+        },
+        {
+          "bin": "[-0.05,0.05)",
+          "outcome_rate": 0.07909604519774012,
+          "reason": null,
+          "sample_count": 177,
+          "status": "OK",
+          "wilson_high": 0.1283756834367182,
+          "wilson_low": 0.04769820486488638
+        },
+        {
+          "bin": "[0.05,0.2)",
+          "outcome_rate": 0.024193548387096774,
+          "reason": null,
+          "sample_count": 124,
+          "status": "OK",
+          "wilson_high": 0.0687201281845915,
+          "wilson_low": 0.00826161867185984
+        },
+        {
+          "bin": "[0.2,+inf]",
+          "outcome_rate": 0.5,
+          "reason": null,
+          "sample_count": 14,
+          "status": "OK",
+          "wilson_high": 0.7320079754758637,
+          "wilson_low": 0.26799202452413634
+        }
+      ],
+      "signed": {
+        "mean": -0.019786702649611576,
+        "sample_count": 436
+      },
+      "tied_count": 0
+    },
+    "forecast_only": {
+      "auc": {
+        "status": "OK",
+        "value": 0.5162043539325842
+      },
+      "brier": 0.15370471399125663,
+      "calibration": [
+        {
+          "avg_predicted": 0.045173787151238855,
+          "bin": "[0.0,0.1)",
+          "outcome_rate": 0.15960912052117263,
+          "sample_count": 307,
+          "wilson_high": 0.20474690743444413,
+          "wilson_low": 0.12288460995410459
+        },
+        {
+          "avg_predicted": 0.1529850746268657,
+          "bin": "[0.1,0.2)",
+          "outcome_rate": 0.16279069767441862,
+          "sample_count": 86,
+          "wilson_high": 0.25489700862979064,
+          "wilson_low": 0.09952131046989598
+        },
+        {
+          "avg_predicted": 0.25,
+          "bin": "[0.2,0.3)",
+          "outcome_rate": 0.0,
+          "sample_count": 10,
+          "wilson_high": 0.2775327998628892,
+          "wilson_low": 0.0
+        },
+        {
+          "avg_predicted": 0.375,
+          "bin": "[0.3,0.4)",
+          "outcome_rate": 0.6666666666666666,
+          "sample_count": 6,
+          "wilson_high": 0.9032285888942195,
+          "wilson_low": 0.299993315138392
+        },
+        {
+          "avg_predicted": 0.4285714285714287,
+          "bin": "[0.4,0.5)",
+          "outcome_rate": 0.48148148148148145,
+          "sample_count": 27,
+          "wilson_high": 0.6601438424504771,
+          "wilson_low": 0.3074322697621846
+        },
+        {
+          "avg_predicted": null,
+          "bin": "[0.5,0.6)",
+          "outcome_rate": null,
+          "sample_count": 0,
+          "wilson_high": null,
+          "wilson_low": null
+        },
+        {
+          "avg_predicted": null,
+          "bin": "[0.6,0.7)",
+          "outcome_rate": null,
+          "sample_count": 0,
+          "wilson_high": null,
+          "wilson_low": null
+        },
+        {
+          "avg_predicted": null,
+          "bin": "[0.7,0.8)",
+          "outcome_rate": null,
+          "sample_count": 0,
+          "wilson_high": null,
+          "wilson_low": null
+        },
+        {
+          "avg_predicted": null,
+          "bin": "[0.8,0.9)",
+          "outcome_rate": null,
+          "sample_count": 0,
+          "wilson_high": null,
+          "wilson_low": null
+        },
+        {
+          "avg_predicted": null,
+          "bin": "[0.9,1.0]",
+          "outcome_rate": null,
+          "sample_count": 0,
+          "wilson_high": null,
+          "wilson_low": null
+        }
+      ],
+      "ece": 0.09553555586062076,
+      "log_loss": 1.0320364036629468,
+      "sample_count": 436
+    },
+    "incremental": {
+      "coefficients_fit_stage": "train",
+      "deltas": {
+        "delta_brier_market_minus_market_disagreement": -0.0013086379767158346,
+        "delta_brier_market_minus_market_forecast": -0.0013086379767160428,
+        "delta_log_loss_market_minus_market_disagreement": -0.003581489624382095,
+        "delta_log_loss_market_minus_market_forecast": -0.003581489624383094
+      },
+      "market_only_baseline": {
+        "coefficients": {
+          "coefficients": [
+            -0.010817707078451519,
+            0.993542771945159
+          ],
+          "feature_names": [
+            "intercept",
+            "market_probability"
+          ],
+          "reason": null,
+          "status": "OK",
+          "train_sample_count": 1352
+        },
+        "heldout_brier": 0.11096169862017392,
+        "heldout_log_loss": 0.6137861011626528,
+        "reason": null,
+        "sample_count": 436,
+        "status": "OK"
+      },
+      "market_plus_disagreement": {
+        "coefficients": {
+          "coefficients": [
+            -0.05204817403114314,
+            1.4558404133248766,
+            0.5241899068310893
+          ],
+          "feature_names": [
+            "intercept",
+            "market_probability",
+            "signed_disagreement"
+          ],
+          "reason": null,
+          "status": "OK",
+          "train_sample_count": 1352
+        },
+        "heldout_brier": 0.11227033659688976,
+        "heldout_log_loss": 0.6173675907870348,
+        "reason": null,
+        "sample_count": 436,
+        "status": "OK"
+      },
+      "market_plus_forecast": {
+        "coefficients": {
+          "coefficients": [
+            -0.052048174031145686,
+            0.9316505064937856,
+            0.5241899068311163
+          ],
+          "feature_names": [
+            "intercept",
+            "market_probability",
+            "forecast_probability"
+          ],
+          "reason": null,
+          "status": "OK",
+          "train_sample_count": 1352
+        },
+        "heldout_brier": 0.11227033659688997,
+        "heldout_log_loss": 0.6173675907870358,
+        "reason": null,
+        "sample_count": 436,
+        "status": "OK"
+      }
+    },
+    "market_only": {
+      "auc": {
+        "status": "OK",
+        "value": 0.8587254213483146
+      },
+      "brier": 0.1094225097477064,
+      "calibration": [
+        {
+          "avg_predicted": 0.01857446808510636,
+          "bin": "[0.0,0.1)",
+          "outcome_rate": 0.05673758865248227,
+          "sample_count": 282,
+          "wilson_high": 0.09016695011375796,
+          "wilson_low": 0.03522234424741154
+        },
+        {
+          "avg_predicted": 0.13848913043478261,
+          "bin": "[0.1,0.2)",
+          "outcome_rate": 0.10869565217391304,
+          "sample_count": 46,
+          "wilson_high": 0.2303782864425083,
+          "wilson_low": 0.04733145858098943
+        },
+        {
+          "avg_predicted": 0.2575925925925926,
+          "bin": "[0.2,0.3)",
+          "outcome_rate": 0.48148148148148145,
+          "sample_count": 27,
+          "wilson_high": 0.6601438424504771,
+          "wilson_low": 0.3074322697621846
+        },
+        {
+          "avg_predicted": 0.3498837209302326,
+          "bin": "[0.3,0.4)",
+          "outcome_rate": 0.5581395348837209,
+          "sample_count": 43,
+          "wilson_high": 0.6956669016082949,
+          "wilson_low": 0.41107614452824104
+        },
+        {
+          "avg_predicted": 0.43683333333333335,
+          "bin": "[0.4,0.5)",
+          "outcome_rate": 0.4666666666666667,
+          "sample_count": 30,
+          "wilson_high": 0.638577003801267,
+          "wilson_low": 0.30232388907699753
+        },
+        {
+          "avg_predicted": 0.505,
+          "bin": "[0.5,0.6)",
+          "outcome_rate": 1.0,
+          "sample_count": 3,
+          "wilson_high": 1.0,
+          "wilson_low": 0.4385029682449546
+        },
+        {
+          "avg_predicted": 0.68,
+          "bin": "[0.6,0.7)",
+          "outcome_rate": 1.0,
+          "sample_count": 1,
+          "wilson_high": 1.0,
+          "wilson_low": 0.20654931437723745
+        },
+        {
+          "avg_predicted": 0.7224999999999999,
+          "bin": "[0.7,0.8)",
+          "outcome_rate": 1.0,
+          "sample_count": 2,
+          "wilson_high": 1.0,
+          "wilson_low": 0.34238022750665303
+        },
+        {
+          "avg_predicted": 0.81,
+          "bin": "[0.8,0.9)",
+          "outcome_rate": 1.0,
+          "sample_count": 2,
+          "wilson_high": 1.0,
+          "wilson_low": 0.34238022750665303
+        },
+        {
+          "avg_predicted": null,
+          "bin": "[0.9,1.0]",
+          "outcome_rate": null,
+          "sample_count": 0,
+          "wilson_high": null,
+          "wilson_low": null
+        }
+      ],
+      "ece": 0.07056766055045874,
+      "log_loss": 0.360245801455457,
+      "sample_count": 436
+    },
+    "stage": "test"
+  },
+  "held_out_event_date_count": 18,
+  "held_out_expected_cell_count": 570,
+  "held_out_policy_reselection_attempted": false,
+  "held_out_row_count": 570,
+  "held_out_scored_probability_count": 570,
+  "held_out_test_evaluated": true,
+  "hypothesis_inventory": [
+    {
+      "hypothesis_id": "H45_1_train_derived_bucket_probs_calibration",
+      "primary_track": "PHASE45_C_BUCKET_OUTCOME_CALIBRATION",
+      "stage": "validation",
+      "statement": "TRAIN-only model-derived bucket probabilities from PIT_ECMWF_GRID_LOCAL_DAY_HOURLY_MAX map to WUNDERGROUND_STATION_LOCAL_DAY_HIGHEST_TEMP_BUCKET settlement with coarse ECE calibration on the validation stage."
+    },
+    {
+      "hypothesis_id": "H45_2_model_vs_market_disagreement_validation",
+      "primary_track": "PHASE45_C_BUCKET_OUTCOME_CALIBRATION",
+      "stage": "validation",
+      "statement": "MODEL_DERIVED_FORECAST_BUCKET_PROBABILITY minus descriptive market probability disagreement bins associate with settlement on validation; market prices are evaluation-only and never model inputs."
+    },
+    {
+      "hypothesis_id": "H45_3_heldout_test_ranking",
+      "primary_track": "PHASE45_C_BUCKET_OUTCOME_CALIBRATION",
+      "stage": "test",
+      "statement": "Prespecified ranking of model-derived forecast-vs-market disagreement versus settlement is evaluated only on the test stage with no posttest tuning."
+    },
+    {
+      "hypothesis_id": "H45_0_exploratory_train_fit_diagnostics",
+      "primary_track": "PHASE45_C_BUCKET_OUTCOME_CALIBRATION",
+      "stage": "exploratory",
+      "statement": "Exploratory TRAIN-fit diagnostics for hierarchical pooling and min-sample fallback are inspected only on the exploratory stage before validation."
+    }
+  ],
+  "model_refit_on_heldout": false,
+  "robustness": {
+    "by_city": {
+      "amsterdam": {
+        "delta_brier_market_minus_market_forecast": 0.006071442220419193,
+        "sample_count": 87,
+        "status": "OK"
+      },
+      "london": {
+        "delta_brier_market_minus_market_forecast": -0.007863117074097023,
+        "sample_count": 87,
+        "status": "OK"
+      },
+      "milan": {
+        "delta_brier_market_minus_market_forecast": -0.009367882333857686,
+        "sample_count": 87,
+        "status": "OK"
+      },
+      "munich": {
+        "delta_brier_market_minus_market_forecast": -0.001933487552744348,
+        "sample_count": 87,
+        "status": "OK"
+      },
+      "new york": {
+        "delta_brier_market_minus_market_forecast": 0.006460553801774682,
+        "sample_count": 88,
+        "status": "OK"
+      }
+    },
+    "by_lead": {
+      "1": {
+        "delta_brier_market_minus_market_forecast": -0.001273568661569205,
+        "sample_count": 90,
+        "status": "OK"
+      },
+      "12": {
+        "delta_brier_market_minus_market_forecast": 0.0010388594022961717,
+        "sample_count": 85,
+        "status": "OK"
+      },
+      "24": {
+        "delta_brier_market_minus_market_forecast": -0.007855223022526572,
+        "sample_count": 85,
+        "status": "OK"
+      },
+      "3": {
+        "delta_brier_market_minus_market_forecast": -0.0010576692575659657,
+        "sample_count": 90,
+        "status": "OK"
+      },
+      "6": {
+        "delta_brier_market_minus_market_forecast": 0.0025422809603904833,
+        "sample_count": 86,
+        "status": "OK"
+      }
+    },
+    "by_month": {
+      "2026-05": {
+        "delta_brier_market_minus_market_forecast": -0.0013086379767160428,
+        "sample_count": 436,
+        "status": "OK"
+      }
+    },
+    "leave_one_city_out": {
+      "cities": {
+        "amsterdam": {
+          "reason": "no_comparable_heldout_rows_for_city",
+          "status": "UNAVAILABLE",
+          "value": null
+        },
+        "london": {
+          "reason": "no_comparable_heldout_rows_for_city",
+          "status": "UNAVAILABLE",
+          "value": null
+        },
+        "milan": {
+          "reason": "no_comparable_heldout_rows_for_city",
+          "status": "UNAVAILABLE",
+          "value": null
+        },
+        "munich": {
+          "reason": "no_comparable_heldout_rows_for_city",
+          "status": "UNAVAILABLE",
+          "value": null
+        },
+        "new york": {
+          "reason": "no_comparable_heldout_rows_for_city",
+          "status": "UNAVAILABLE",
+          "value": null
+        },
+        "paris": {
+          "reason": "no_comparable_heldout_rows_for_city",
+          "status": "UNAVAILABLE",
+          "value": null
+        }
+      },
+      "status": "OK"
+    },
+    "left_censored_exclusion": {
+      "excluded_row_count": 0,
+      "included_all_delta_brier": -0.0013086379767160428,
+      "retained_delta_brier": -0.0013086379767160428,
+      "retained_row_count": 436
+    },
+    "missing_price_conditional": {
+      "counts_by_reason": {
+        "NO_PRE_DECISION_PRICE": 104,
+        "VALID_EMPTY": 30
+      },
+      "sample_count": 134
+    },
+    "missing_probability_conditional": {
+      "counts_by_reason": {},
+      "sample_count": 0
+    },
+    "no_p_hacking": true,
+    "no_threshold_selection": true,
+    "predeclared_min_bin_samples": 5,
+    "selected_pooling_policy": {
+      "selected_candidate": "city",
+      "source": "FROZEN_FROM_TRAIN_VALIDATION"
+    },
+    "temporal_heldout": {
+      "event_date_count": 18,
+      "event_dates": [
+        "2026-05-12",
+        "2026-05-13",
+        "2026-05-14",
+        "2026-05-15",
+        "2026-05-16",
+        "2026-05-17",
+        "2026-05-18",
+        "2026-05-19",
+        "2026-05-20",
+        "2026-05-21",
+        "2026-05-22",
+        "2026-05-23",
+        "2026-05-24",
+        "2026-05-25",
+        "2026-05-26",
+        "2026-05-27",
+        "2026-05-28",
+        "2026-05-29"
+      ],
+      "sample_count": 436,
+      "status": "OK"
+    },
+    "track_b_vs_track_c": {
+      "track_b_fixed_time_market_alpha": {
+        "delta_brier_market_minus_market_forecast": -0.0013086379767160428,
+        "sample_count": 436
+      },
+      "track_c_early_market_alpha_primary": {
+        "delta_brier_market_minus_market_forecast": -0.0013086379767160428,
+        "sample_count": 436
+      }
+    }
+  },
+  "selected_candidate": "city",
+  "selected_candidate_source": "FROZEN_FROM_TRAIN_VALIDATION",
+  "source_binding": {
+    "AUTHORITATIVE_PUBLICATION_FILE_SHA256": "98a2eec7e496c3aa4b2f144a20ffbcbd775cdc8af198144ed0a757695c040950",
+    "CANONICAL_CORRECTION_NAMESPACE": "data/phase35/historical/corrections/phase35-clob-correction-738f3d48dd0f",
+    "CORRECTION_LINEAGE_FILE_SHA256": "4b7bb8222618411661a3d427ccc595a4d67d99848e3e5883ca0a8540f9b0ee46",
+    "CORRECTION_MANIFEST_FILE_SHA256": "eee34234de07da0a7a88f0d027a9e6fcf13489ebb520bee06677b1c87f63e553",
+    "CORRECTION_PROGRESS_FILE_SHA256": "0e6c18170c389edd77e518588a5f93f3f833ccd542645f11b88ad9ccab734c49",
+    "CORRECTION_RECEIPT_FILE_SHA256": "fc94c36caccfad12ecd48e6e4f751cd5448bf2c25e93fbc5a2842d1f85649e3b",
+    "FREEZE_FILE_SHA256": "e04e11acc23e52d90c6ea506ec435d7bdc56ccb13fa9782160a9ac016d16266d",
+    "PARENT_ECMWF_NAMESPACE": "data/phase35/historical/collections/phase35-hist-2026-03-01-2026-05-29-56d17239452a",
+    "V2_CANONICAL_SHA256": "839ab6dc94d797a8e865429757c30479dcf74bf2971dcbd8183266e9874533ca"
+  },
+  "stages_evaluated": [
+    "train",
+    "validation",
+    "test"
+  ],
+  "timing_analysis": {
+    "event_relative": {
+      "axis": "EVENT_RELATIVE_TIME",
+      "by_checkpoint": {
+        "-1": {
+          "abs_disagreement_mean": 0.1144246724951064,
+          "forecast_only": {
+            "auc": {
+              "status": "OK",
+              "value": 0.5206925675675675
+            },
+            "brier": 0.1486030755615529,
+            "ece": 0.09645125905180763,
+            "log_loss": 1.0551742254850478,
+            "sample_count": 90
+          },
+          "market_only": {
+            "auc": {
+              "status": "OK",
+              "value": 0.8711993243243243
+            },
+            "brier": 0.10399888888888885,
+            "ece": 0.06195555555555557,
+            "log_loss": 0.339712551987032,
+            "sample_count": 90
+          },
+          "sample_count": 90,
+          "signed_disagreement_mean": -0.025273481274029872
+        },
+        "-12": {
+          "abs_disagreement_mean": 0.11785951457600675,
+          "forecast_only": {
+            "auc": {
+              "status": "OK",
+              "value": 0.5194746376811594
+            },
+            "brier": 0.15571220011978498,
+            "ece": 0.11600547346537299,
+            "log_loss": 0.8254554069464453,
+            "sample_count": 85
+          },
+          "market_only": {
+            "auc": {
+              "status": "OK",
+              "value": 0.8546195652173914
+            },
+            "brier": 0.11065361470588231,
+            "ece": 0.09197058823529412,
+            "log_loss": 0.36661948321093585,
+            "sample_count": 85
+          },
+          "sample_count": 85,
+          "signed_disagreement_mean": -0.012608571420973142
+        },
+        "-24": {
+          "abs_disagreement_mean": 0.10671468757208828,
+          "forecast_only": {
+            "auc": {
+              "status": "OK",
+              "value": 0.4701086956521739
+            },
+            "brier": 0.17042896678607244,
+            "ece": 0.12161716933118304,
+            "log_loss": 1.1564382033031164,
+            "sample_count": 85
+          },
+          "market_only": {
+            "auc": {
+              "status": "OK",
+              "value": 0.8378623188405797
+            },
+            "brier": 0.11632231176470581,
+            "ece": 0.08848235294117647,
+            "log_loss": 0.3850549171074132,
+            "sample_count": 85
+          },
+          "sample_count": 85,
+          "signed_disagreement_mean": -0.010512967650510767
+        },
+        "-3": {
+          "abs_disagreement_mean": 0.11597234238608556,
+          "forecast_only": {
+            "auc": {
+              "status": "OK",
+              "value": 0.5206925675675675
+            },
+            "brier": 0.1486030755615529,
+            "ece": 0.09645125905180763,
+            "log_loss": 1.0551742254850478,
+            "sample_count": 90
+          },
+          "market_only": {
+            "auc": {
+              "status": "OK",
+              "value": 0.8568412162162162
+            },
+            "brier": 0.10597016666666662,
+            "ece": 0.05614444444444446,
+            "log_loss": 0.3486819835879437,
+            "sample_count": 90
+          },
+          "sample_count": 90,
+          "signed_disagreement_mean": -0.03220681460736321
+        },
+        "-48": {
+          "abs_disagreement_mean": null,
+          "forecast_only": {
+            "auc": {
+              "reason": "auc_unavailable_empty",
+              "status": "UNAVAILABLE",
+              "value": null
+            },
+            "brier": null,
+            "ece": null,
+            "log_loss": null,
+            "sample_count": 0
+          },
+          "market_only": {
+            "auc": {
+              "reason": "auc_unavailable_empty",
+              "status": "UNAVAILABLE",
+              "value": null
+            },
+            "brier": null,
+            "ece": null,
+            "log_loss": null,
+            "sample_count": 0
+          },
+          "sample_count": 0,
+          "signed_disagreement_mean": null
+        },
+        "-6": {
+          "abs_disagreement_mean": 0.11132022734617993,
+          "forecast_only": {
+            "auc": {
+              "status": "OK",
+              "value": 0.55
+            },
+            "brier": 0.14586863386174823,
+            "ece": 0.09207494075382719,
+            "log_loss": 1.0648320295177143,
+            "sample_count": 86
+          },
+          "market_only": {
+            "auc": {
+              "status": "OK",
+              "value": 0.8571428571428571
+            },
+            "brier": 0.11067494767441856,
+            "ece": 0.0659418604651163,
+            "log_loss": 0.3630155489043239,
+            "sample_count": 86
+          },
+          "sample_count": 86,
+          "signed_disagreement_mean": -0.01730749889336209
+        }
+      },
+      "event_timing_hours": [
+        -48,
+        -24,
+        -12,
+        -6,
+        -3,
+        -1
+      ]
+    },
+    "market_relative_t0": {
+      "axis": "MARKET_RELATIVE_TIME",
+      "role": "descriptive_availability_timing_only",
+      "t0_left_censored_count": 0,
+      "t0_uncensored_count": 540,
+      "track_c_left_censored_cohort_count": 0
+    }
+  }
+}

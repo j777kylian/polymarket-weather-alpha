@@ -1,0 +1,6 @@
+{
+  "delta_brier_market_minus_market_disagreement": -0.0013086379767158346,
+  "delta_brier_market_minus_market_forecast": -0.0013086379767160428,
+  "delta_log_loss_market_minus_market_disagreement": -0.003581489624382095,
+  "delta_log_loss_market_minus_market_forecast": -0.003581489624383094
+}

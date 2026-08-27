@@ -1,0 +1,3 @@
+key,value
+candidate_scores,"{'station_month': {'n': 210, 'logloss': 0.38687723269158747, 'brier': 0.1033064841372752}, 'station': {'n': 540, 'logloss': 0.3128436074831659, 'brier': 0.08597816746820854}, 'city': {'n': 540, 'logloss': 0.3128436074831659, 'brier': 0.08597816746820854}, 'global': {'n': 540, 'logloss': 0.32023041999900576, 'brier': 0.08884353741496562}}"
+selected_candidate,city

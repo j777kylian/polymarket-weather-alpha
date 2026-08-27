@@ -1,0 +1,376 @@
+{
+  "comparable_labelled_priced_count": 436,
+  "disagreement": {
+    "absolute": {
+      "mean": 0.1132983442056578,
+      "sample_count": 436
+    },
+    "forecast_over_market": {
+      "count": 270,
+      "rate": 0.6192660550458715
+    },
+    "forecast_residual": -0.08406766595236385,
+    "market_over_forecast": {
+      "count": 166,
+      "rate": 0.38073394495412843
+    },
+    "market_residual": -0.06428096330275232,
+    "outcome_rate_by_abs_bin": [
+      {
+        "bin": "[-inf,-0.2)",
+        "outcome_rate": null,
+        "reason": "empty_bin",
+        "sample_count": 0,
+        "status": "UNAVAILABLE",
+        "wilson_high": null,
+        "wilson_low": null
+      },
+      {
+        "bin": "[-0.2,-0.05)",
+        "outcome_rate": null,
+        "reason": "empty_bin",
+        "sample_count": 0,
+        "status": "UNAVAILABLE",
+        "wilson_high": null,
+        "wilson_low": null
+      },
+      {
+        "bin": "[-0.05,0.05)",
+        "outcome_rate": 0.07909604519774012,
+        "reason": null,
+        "sample_count": 177,
+        "status": "OK",
+        "wilson_high": 0.1283756834367182,
+        "wilson_low": 0.04769820486488638
+      },
+      {
+        "bin": "[0.05,0.2)",
+        "outcome_rate": 0.09497206703910614,
+        "reason": null,
+        "sample_count": 179,
+        "status": "OK",
+        "wilson_high": 0.14682042949210666,
+        "wilson_low": 0.060142800099076195
+      },
+      {
+        "bin": "[0.2,+inf]",
+        "outcome_rate": 0.6125,
+        "reason": null,
+        "sample_count": 80,
+        "status": "OK",
+        "wilson_high": 0.7117543487469493,
+        "wilson_low": 0.5029365721075572
+      }
+    ],
+    "outcome_rate_by_signed_bin": [
+      {
+        "bin": "[-inf,-0.2)",
+        "outcome_rate": 0.6363636363636364,
+        "reason": null,
+        "sample_count": 66,
+        "status": "OK",
+        "wilson_high": 0.7419301690522909,
+        "wilson_low": 0.5157964063076522
+      },
+      {
+        "bin": "[-0.2,-0.05)",
+        "outcome_rate": 0.2545454545454545,
+        "reason": null,
+        "sample_count": 55,
+        "status": "OK",
+        "wilson_high": 0.38301871281765865,
+        "wilson_low": 0.15812114773072913
+      },
+      {
+        "bin": "[-0.05,0.05)",
+        "outcome_rate": 0.07909604519774012,
+        "reason": null,
+        "sample_count": 177,
+        "status": "OK",
+        "wilson_high": 0.1283756834367182,
+        "wilson_low": 0.04769820486488638
+      },
+      {
+        "bin": "[0.05,0.2)",
+        "outcome_rate": 0.024193548387096774,
+        "reason": null,
+        "sample_count": 124,
+        "status": "OK",
+        "wilson_high": 0.0687201281845915,
+        "wilson_low": 0.00826161867185984
+      },
+      {
+        "bin": "[0.2,+inf]",
+        "outcome_rate": 0.5,
+        "reason": null,
+        "sample_count": 14,
+        "status": "OK",
+        "wilson_high": 0.7320079754758637,
+        "wilson_low": 0.26799202452413634
+      }
+    ],
+    "signed": {
+      "mean": -0.019786702649611576,
+      "sample_count": 436
+    },
+    "tied_count": 0
+  },
+  "forecast_only": {
+    "auc": {
+      "status": "OK",
+      "value": 0.5162043539325842
+    },
+    "brier": 0.15370471399125663,
+    "calibration": [
+      {
+        "avg_predicted": 0.045173787151238855,
+        "bin": "[0.0,0.1)",
+        "outcome_rate": 0.15960912052117263,
+        "sample_count": 307,
+        "wilson_high": 0.20474690743444413,
+        "wilson_low": 0.12288460995410459
+      },
+      {
+        "avg_predicted": 0.1529850746268657,
+        "bin": "[0.1,0.2)",
+        "outcome_rate": 0.16279069767441862,
+        "sample_count": 86,
+        "wilson_high": 0.25489700862979064,
+        "wilson_low": 0.09952131046989598
+      },
+      {
+        "avg_predicted": 0.25,
+        "bin": "[0.2,0.3)",
+        "outcome_rate": 0.0,
+        "sample_count": 10,
+        "wilson_high": 0.2775327998628892,
+        "wilson_low": 0.0
+      },
+      {
+        "avg_predicted": 0.375,
+        "bin": "[0.3,0.4)",
+        "outcome_rate": 0.6666666666666666,
+        "sample_count": 6,
+        "wilson_high": 0.9032285888942195,
+        "wilson_low": 0.299993315138392
+      },
+      {
+        "avg_predicted": 0.4285714285714287,
+        "bin": "[0.4,0.5)",
+        "outcome_rate": 0.48148148148148145,
+        "sample_count": 27,
+        "wilson_high": 0.6601438424504771,
+        "wilson_low": 0.3074322697621846
+      },
+      {
+        "avg_predicted": null,
+        "bin": "[0.5,0.6)",
+        "outcome_rate": null,
+        "sample_count": 0,
+        "wilson_high": null,
+        "wilson_low": null
+      },
+      {
+        "avg_predicted": null,
+        "bin": "[0.6,0.7)",
+        "outcome_rate": null,
+        "sample_count": 0,
+        "wilson_high": null,
+        "wilson_low": null
+      },
+      {
+        "avg_predicted": null,
+        "bin": "[0.7,0.8)",
+        "outcome_rate": null,
+        "sample_count": 0,
+        "wilson_high": null,
+        "wilson_low": null
+      },
+      {
+        "avg_predicted": null,
+        "bin": "[0.8,0.9)",
+        "outcome_rate": null,
+        "sample_count": 0,
+        "wilson_high": null,
+        "wilson_low": null
+      },
+      {
+        "avg_predicted": null,
+        "bin": "[0.9,1.0]",
+        "outcome_rate": null,
+        "sample_count": 0,
+        "wilson_high": null,
+        "wilson_low": null
+      }
+    ],
+    "ece": 0.09553555586062076,
+    "log_loss": 1.0320364036629468,
+    "sample_count": 436
+  },
+  "incremental": {
+    "coefficients_fit_stage": "train",
+    "deltas": {
+      "delta_brier_market_minus_market_disagreement": -0.0013086379767158346,
+      "delta_brier_market_minus_market_forecast": -0.0013086379767160428,
+      "delta_log_loss_market_minus_market_disagreement": -0.003581489624382095,
+      "delta_log_loss_market_minus_market_forecast": -0.003581489624383094
+    },
+    "market_only_baseline": {
+      "coefficients": {
+        "coefficients": [
+          -0.010817707078451519,
+          0.993542771945159
+        ],
+        "feature_names": [
+          "intercept",
+          "market_probability"
+        ],
+        "reason": null,
+        "status": "OK",
+        "train_sample_count": 1352
+      },
+      "heldout_brier": 0.11096169862017392,
+      "heldout_log_loss": 0.6137861011626528,
+      "reason": null,
+      "sample_count": 436,
+      "status": "OK"
+    },
+    "market_plus_disagreement": {
+      "coefficients": {
+        "coefficients": [
+          -0.05204817403114314,
+          1.4558404133248766,
+          0.5241899068310893
+        ],
+        "feature_names": [
+          "intercept",
+          "market_probability",
+          "signed_disagreement"
+        ],
+        "reason": null,
+        "status": "OK",
+        "train_sample_count": 1352
+      },
+      "heldout_brier": 0.11227033659688976,
+      "heldout_log_loss": 0.6173675907870348,
+      "reason": null,
+      "sample_count": 436,
+      "status": "OK"
+    },
+    "market_plus_forecast": {
+      "coefficients": {
+        "coefficients": [
+          -0.052048174031145686,
+          0.9316505064937856,
+          0.5241899068311163
+        ],
+        "feature_names": [
+          "intercept",
+          "market_probability",
+          "forecast_probability"
+        ],
+        "reason": null,
+        "status": "OK",
+        "train_sample_count": 1352
+      },
+      "heldout_brier": 0.11227033659688997,
+      "heldout_log_loss": 0.6173675907870358,
+      "reason": null,
+      "sample_count": 436,
+      "status": "OK"
+    }
+  },
+  "market_only": {
+    "auc": {
+      "status": "OK",
+      "value": 0.8587254213483146
+    },
+    "brier": 0.1094225097477064,
+    "calibration": [
+      {
+        "avg_predicted": 0.01857446808510636,
+        "bin": "[0.0,0.1)",
+        "outcome_rate": 0.05673758865248227,
+        "sample_count": 282,
+        "wilson_high": 0.09016695011375796,
+        "wilson_low": 0.03522234424741154
+      },
+      {
+        "avg_predicted": 0.13848913043478261,
+        "bin": "[0.1,0.2)",
+        "outcome_rate": 0.10869565217391304,
+        "sample_count": 46,
+        "wilson_high": 0.2303782864425083,
+        "wilson_low": 0.04733145858098943
+      },
+      {
+        "avg_predicted": 0.2575925925925926,
+        "bin": "[0.2,0.3)",
+        "outcome_rate": 0.48148148148148145,
+        "sample_count": 27,
+        "wilson_high": 0.6601438424504771,
+        "wilson_low": 0.3074322697621846
+      },
+      {
+        "avg_predicted": 0.3498837209302326,
+        "bin": "[0.3,0.4)",
+        "outcome_rate": 0.5581395348837209,
+        "sample_count": 43,
+        "wilson_high": 0.6956669016082949,
+        "wilson_low": 0.41107614452824104
+      },
+      {
+        "avg_predicted": 0.43683333333333335,
+        "bin": "[0.4,0.5)",
+        "outcome_rate": 0.4666666666666667,
+        "sample_count": 30,
+        "wilson_high": 0.638577003801267,
+        "wilson_low": 0.30232388907699753
+      },
+      {
+        "avg_predicted": 0.505,
+        "bin": "[0.5,0.6)",
+        "outcome_rate": 1.0,
+        "sample_count": 3,
+        "wilson_high": 1.0,
+        "wilson_low": 0.4385029682449546
+      },
+      {
+        "avg_predicted": 0.68,
+        "bin": "[0.6,0.7)",
+        "outcome_rate": 1.0,
+        "sample_count": 1,
+        "wilson_high": 1.0,
+        "wilson_low": 0.20654931437723745
+      },
+      {
+        "avg_predicted": 0.7224999999999999,
+        "bin": "[0.7,0.8)",
+        "outcome_rate": 1.0,
+        "sample_count": 2,
+        "wilson_high": 1.0,
+        "wilson_low": 0.34238022750665303
+      },
+      {
+        "avg_predicted": 0.81,
+        "bin": "[0.8,0.9)",
+        "outcome_rate": 1.0,
+        "sample_count": 2,
+        "wilson_high": 1.0,
+        "wilson_low": 0.34238022750665303
+      },
+      {
+        "avg_predicted": null,
+        "bin": "[0.9,1.0]",
+        "outcome_rate": null,
+        "sample_count": 0,
+        "wilson_high": null,
+        "wilson_low": null
+      }
+    ],
+    "ece": 0.07056766055045874,
+    "log_loss": 0.360245801455457,
+    "sample_count": 436
+  },
+  "stage": "test"
+}

@@ -1,0 +1,6 @@
+{
+  "basis": "Valid model-derived forecast probabilities exist, but no reliable incremental forecast-market signal survives held-out evaluation.",
+  "decision": "D_NO_RELIABLE_INCREMENTAL_SIGNAL",
+  "no_execution": true,
+  "research_only": true
+}

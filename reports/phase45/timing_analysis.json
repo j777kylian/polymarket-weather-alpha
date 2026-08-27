@@ -1,0 +1,174 @@
+{
+  "event_relative": {
+    "axis": "EVENT_RELATIVE_TIME",
+    "by_checkpoint": {
+      "-1": {
+        "abs_disagreement_mean": 0.1144246724951064,
+        "forecast_only": {
+          "auc": {
+            "status": "OK",
+            "value": 0.5206925675675675
+          },
+          "brier": 0.1486030755615529,
+          "ece": 0.09645125905180763,
+          "log_loss": 1.0551742254850478,
+          "sample_count": 90
+        },
+        "market_only": {
+          "auc": {
+            "status": "OK",
+            "value": 0.8711993243243243
+          },
+          "brier": 0.10399888888888885,
+          "ece": 0.06195555555555557,
+          "log_loss": 0.339712551987032,
+          "sample_count": 90
+        },
+        "sample_count": 90,
+        "signed_disagreement_mean": -0.025273481274029872
+      },
+      "-12": {
+        "abs_disagreement_mean": 0.11785951457600675,
+        "forecast_only": {
+          "auc": {
+            "status": "OK",
+            "value": 0.5194746376811594
+          },
+          "brier": 0.15571220011978498,
+          "ece": 0.11600547346537299,
+          "log_loss": 0.8254554069464453,
+          "sample_count": 85
+        },
+        "market_only": {
+          "auc": {
+            "status": "OK",
+            "value": 0.8546195652173914
+          },
+          "brier": 0.11065361470588231,
+          "ece": 0.09197058823529412,
+          "log_loss": 0.36661948321093585,
+          "sample_count": 85
+        },
+        "sample_count": 85,
+        "signed_disagreement_mean": -0.012608571420973142
+      },
+      "-24": {
+        "abs_disagreement_mean": 0.10671468757208828,
+        "forecast_only": {
+          "auc": {
+            "status": "OK",
+            "value": 0.4701086956521739
+          },
+          "brier": 0.17042896678607244,
+          "ece": 0.12161716933118304,
+          "log_loss": 1.1564382033031164,
+          "sample_count": 85
+        },
+        "market_only": {
+          "auc": {
+            "status": "OK",
+            "value": 0.8378623188405797
+          },
+          "brier": 0.11632231176470581,
+          "ece": 0.08848235294117647,
+          "log_loss": 0.3850549171074132,
+          "sample_count": 85
+        },
+        "sample_count": 85,
+        "signed_disagreement_mean": -0.010512967650510767
+      },
+      "-3": {
+        "abs_disagreement_mean": 0.11597234238608556,
+        "forecast_only": {
+          "auc": {
+            "status": "OK",
+            "value": 0.5206925675675675
+          },
+          "brier": 0.1486030755615529,
+          "ece": 0.09645125905180763,
+          "log_loss": 1.0551742254850478,
+          "sample_count": 90
+        },
+        "market_only": {
+          "auc": {
+            "status": "OK",
+            "value": 0.8568412162162162
+          },
+          "brier": 0.10597016666666662,
+          "ece": 0.05614444444444446,
+          "log_loss": 0.3486819835879437,
+          "sample_count": 90
+        },
+        "sample_count": 90,
+        "signed_disagreement_mean": -0.03220681460736321
+      },
+      "-48": {
+        "abs_disagreement_mean": null,
+        "forecast_only": {
+          "auc": {
+            "reason": "auc_unavailable_empty",
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "brier": null,
+          "ece": null,
+          "log_loss": null,
+          "sample_count": 0
+        },
+        "market_only": {
+          "auc": {
+            "reason": "auc_unavailable_empty",
+            "status": "UNAVAILABLE",
+            "value": null
+          },
+          "brier": null,
+          "ece": null,
+          "log_loss": null,
+          "sample_count": 0
+        },
+        "sample_count": 0,
+        "signed_disagreement_mean": null
+      },
+      "-6": {
+        "abs_disagreement_mean": 0.11132022734617993,
+        "forecast_only": {
+          "auc": {
+            "status": "OK",
+            "value": 0.55
+          },
+          "brier": 0.14586863386174823,
+          "ece": 0.09207494075382719,
+          "log_loss": 1.0648320295177143,
+          "sample_count": 86
+        },
+        "market_only": {
+          "auc": {
+            "status": "OK",
+            "value": 0.8571428571428571
+          },
+          "brier": 0.11067494767441856,
+          "ece": 0.0659418604651163,
+          "log_loss": 0.3630155489043239,
+          "sample_count": 86
+        },
+        "sample_count": 86,
+        "signed_disagreement_mean": -0.01730749889336209
+      }
+    },
+    "event_timing_hours": [
+      -48,
+      -24,
+      -12,
+      -6,
+      -3,
+      -1
+    ]
+  },
+  "market_relative_t0": {
+    "axis": "MARKET_RELATIVE_TIME",
+    "role": "descriptive_availability_timing_only",
+    "t0_left_censored_count": 0,
+    "t0_uncensored_count": 540,
+    "track_c_left_censored_cohort_count": 0
+  }
+}
