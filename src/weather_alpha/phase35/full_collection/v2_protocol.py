@@ -991,7 +991,7 @@ def offline_v2_corpus_audit(collection_namespace: Path) -> dict[str, Any]:
         track_a_support=track_a > 0,
     )
 
-    return {
+    result: dict[str, Any] = {
         "EXPECTED_CELL_COUNT": len(expected_cells),
         "FORECAST_AVAILABLE_COUNT": track_a,
         "MARKET_PRICE_HISTORY_PRESENT_COUNT": market_history_present_cells,
@@ -1060,6 +1060,32 @@ def offline_v2_corpus_audit(collection_namespace: Path) -> dict[str, Any]:
         "EARLY_MARKET_ALPHA_DATA_READY": readiness.EARLY_MARKET_ALPHA_DATA_READY,
         "PHASE35B_V2_DATASET_READY": readiness.PHASE35B_V2_DATASET_READY,
     }
+
+    # FROZEN recognition is independent of identity: evaluate against FROZEN=NO payload.
+    try:
+        from weather_alpha.phase35.full_collection.freeze import (
+            CORRECTED_AUDIT_VIEW_NAME,
+            recognize_persisted_v2_dataset_freeze,
+        )
+
+        if (
+            collection_namespace.name == CORRECTED_AUDIT_VIEW_NAME
+            and recognize_persisted_v2_dataset_freeze(
+                collection_namespace.parent,
+                recomputed_v2_audit=result,
+            )
+        ):
+            result["PHASE35B_V2_FROZEN"] = "YES"
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        json.JSONDecodeError,
+        KeyError,
+        AttributeError,
+    ):
+        pass
+    return result
 
 
 def _load_json_list(path: Path) -> list[dict[str, Any]]:

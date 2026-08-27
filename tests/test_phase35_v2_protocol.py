@@ -1073,7 +1073,7 @@ def test_real_corrected_view_readiness_wiring_is_evidence_derived() -> None:
     assert audit["UNRESOLVED_CORRECTION_REQUIRED_CELL_COUNT"] == 0
     assert audit["TRACK_A_ELIGIBLE_COUNT"] > 0
     assert audit["PHASE35B_V2_DATASET_READY"] == "YES"
-    assert audit["PHASE35B_V2_FROZEN"] == "NO"
+    assert audit["PHASE35B_V2_FROZEN"] == "YES"
     after = {
         path: hashlib.sha256(path.read_bytes()).hexdigest()
         for path in sorted(view.parent.rglob("*"))

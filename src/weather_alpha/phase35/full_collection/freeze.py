@@ -740,9 +740,9 @@ def _capture_v2_freeze_input_snapshot(
         "authoritative_audit_publication": publication_envelope_file_sha256,
         "preservation_evidence": preservation_evidence_hash,
         "progress": _file_sha256_path(progress_path) if progress_path.is_file() else "",
-        "published_v2_audit": payload_sha256(published_audit),
+        "published_v2_audit": v2_audit_identity_sha256(published_audit),
         "receipt": _file_sha256_path(correction_namespace / "correction-authorization.json"),
-        "recomputed_v2_audit": payload_sha256(recomputed_audit),
+        "recomputed_v2_audit": v2_audit_identity_sha256(recomputed_audit),
     }
     return V2FreezeInputSnapshot(values=values)
 
@@ -874,11 +874,98 @@ def _v2_refused(correction_id: str, reason: str) -> ProductionV2DatasetFreezeRes
     )
 
 
+def v2_audit_identity_payload(audit: dict[str, Any]) -> dict[str, Any]:
+    """Identity material for freeze/publication binds.
+
+    ``PHASE35B_V2_FROZEN`` is an independent post-freeze recognition fact. The
+    accepted freeze contract binds ``payload_sha256`` of the pre-freeze audit
+    (``FROZEN=NO``). Forcing NO preserves that canonical SHA without inventing
+    a second hashing scheme or mutating immutable freeze artifacts.
+    """
+
+    material = dict(audit)
+    material["PHASE35B_V2_FROZEN"] = "NO"
+    return material
+
+
+def v2_audit_identity_sha256(audit: dict[str, Any]) -> str:
+    return payload_sha256(v2_audit_identity_payload(audit))
+
+
+def recognize_persisted_v2_dataset_freeze(
+    correction_namespace: Path,
+    *,
+    recomputed_v2_audit: dict[str, Any],
+) -> bool:
+    """Read-only: canonical freeze path exact-binds to current freeze contract inputs.
+
+    Fail closed on missing/malformed/tampered/copied/alternate paths. Caller cannot
+    force recognition. Uses the same preflight assembly contract as freeze create;
+    never writes.
+    """
+
+    try:
+        return _recognize_persisted_v2_dataset_freeze(
+            correction_namespace=correction_namespace,
+            recomputed_v2_audit=recomputed_v2_audit,
+        )
+    except (
+        FileNotFoundError,
+        ValueError,
+        TypeError,
+        json.JSONDecodeError,
+        OSError,
+        KeyError,
+        AttributeError,
+    ):
+        return False
+
+
+def _recognize_persisted_v2_dataset_freeze(
+    *,
+    correction_namespace: Path,
+    recomputed_v2_audit: dict[str, Any],
+) -> bool:
+    if not is_phase35b_v2_production_freeze_namespace(correction_namespace):
+        return False
+    reports_dir = correction_namespace / "reports"
+    freeze_path = reports_dir / V2_FREEZE_ARTIFACT_NAME
+    if not freeze_path.is_file():
+        return False
+    if freeze_path.name != V2_FREEZE_ARTIFACT_NAME:
+        return False
+    if freeze_path.resolve().parent != reports_dir.resolve():
+        return False
+
+    persisted = _load_json_object(freeze_path)
+    if persisted is None:
+        return False
+
+    identity_audit = v2_audit_identity_payload(recomputed_v2_audit)
+    identity_sha = payload_sha256(identity_audit)
+    if str(persisted.get("CORRECTED_AUDIT_CANONICAL_SHA256") or "") != identity_sha:
+        return False
+    if str(persisted.get("AUTHORITATIVE_AUDIT_PUBLICATION_PAYLOAD_SHA256") or "") != (identity_sha):
+        return False
+    if str(persisted.get("V2_FREEZE_ARTIFACT") or "") != V2_FREEZE_ARTIFACT_RELATIVE:
+        return False
+
+    bundle = _preflight_v2_or_refuse(
+        correction_namespace=correction_namespace,
+        correction_id=correction_namespace.name,
+        recomputed_audit=identity_audit,
+    )
+    if isinstance(bundle, ProductionV2DatasetFreezeResult):
+        return False
+    return bundle.payload == persisted
+
+
 def _preflight_v2_or_refuse(
     *,
     correction_namespace: Path,
     correction_id: str,
     materialize_root: Path | None = None,
+    recomputed_audit: dict[str, Any] | None = None,
 ) -> _V2FreezePreflightBundle | ProductionV2DatasetFreezeResult:
     canonical_physical = canonical_physical_correction_namespace(correction_namespace)
     if canonical_physical is None:
@@ -1077,8 +1164,12 @@ def _preflight_v2_or_refuse(
             return _v2_refused(correction_id, "placeholder_hash")
 
         # Authoritative V2 audit only: fresh recompute + content-addressed publication.
-        recomputed = offline_v2_corpus_audit(corrected_audit_view)
-        audit_payload_sha256 = payload_sha256(recomputed)
+        # Identity excludes FROZEN recognition (always bind as FROZEN=NO).
+        if recomputed_audit is None:
+            recomputed = offline_v2_corpus_audit(corrected_audit_view)
+        else:
+            recomputed = recomputed_audit
+        audit_payload_sha256 = v2_audit_identity_sha256(recomputed)
 
         unresolved = int(recomputed.get("UNRESOLVED_CORRECTION_CLOB_IDENTITY_COUNT") or 0)
         ownership = int(recomputed.get("TOKEN_OWNERSHIP_VIOLATION_COUNT") or 0)
@@ -1114,7 +1205,9 @@ def _preflight_v2_or_refuse(
             reason = publication_loaded.reason or "authoritative_audit_publication_missing"
             return _v2_refused(correction_id, reason)
         published_audit = publication_loaded.audit_payload
-        if published_audit is None or payload_sha256(published_audit) != audit_payload_sha256:
+        if published_audit is None or v2_audit_identity_sha256(published_audit) != (
+            audit_payload_sha256
+        ):
             return _v2_refused(correction_id, "authoritative_audit_publication_mismatch")
         publication_dir = publication_loaded.publication_dir
         if publication_dir is None:

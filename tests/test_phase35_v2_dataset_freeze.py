@@ -29,6 +29,7 @@ from weather_alpha.phase35.full_collection.correction_recovery import (
     create_correction_recovery_manifest,
 )
 from weather_alpha.phase35.full_collection.freeze import (
+    V2_FREEZE_ARTIFACT_NAME,
     DatasetFreezeStatus,
     build_production_v2_dataset_freeze,
     derive_v2_audit_publication_bind_context,
@@ -1343,7 +1344,9 @@ def test_v2_freeze_payload_binds_executor_materialized_and_audit_identities(
     assert payload["CORRECTION_CODE_COMMIT"] != payload["FREEZE_EXECUTOR_CODE_COMMIT"]
     view = correction_ns / CORRECTED_AUDIT_VIEW_NAME
     audit = offline_v2_corpus_audit(view)
-    assert payload["CORRECTED_AUDIT_CANONICAL_SHA256"] == payload_sha256(audit)
+    identity = dict(audit)
+    identity["PHASE35B_V2_FROZEN"] = "NO"
+    assert payload["CORRECTED_AUDIT_CANONICAL_SHA256"] == payload_sha256(identity)
     assert _is_hex64(payload["GENERIC_AUDIT_SHA256"])
     assert _is_hex64(payload["MATERIALIZED_VIEW_INDEX_SHA256"])
     assert payload["MATERIALIZED_VIEW_IDENTITY"] == CORRECTED_AUDIT_VIEW_NAME
@@ -1372,15 +1375,15 @@ def test_formal_preflight_ready_produces_no_target(
     )
 
 
-def test_real_preflight_refuses_safely_without_writing_artifacts() -> None:
+def test_real_preflight_reads_ready_frozen_namespace_without_writing_artifacts() -> None:
     if not REAL_CORRECTION.is_dir():
         pytest.skip("real correction namespace absent")
     before = _fingerprint(REAL_CORRECTION)
     freeze_before = (REAL_CORRECTION / "reports" / V2_FREEZE_NAME).exists()
     preflight = preflight_production_v2_dataset_freeze(correction_namespace=REAL_CORRECTION)
-    assert preflight.ready is False
-    assert preflight.reason == "authoritative_audit_publication_missing"
-    assert not (REAL_CORRECTION / "reports" / V2_FREEZE_NAME).exists() or freeze_before
+    assert preflight.ready is True
+    assert preflight.reason is None
+    assert freeze_before is True
     assert _fingerprint(REAL_CORRECTION) == before
 
 
@@ -1437,9 +1440,195 @@ def _historical_commit_from_fixture(correction_ns: Path) -> str:
     return historical
 
 
-def _is_hex64(value: object) -> bool:
-    return (
-        isinstance(value, str)
-        and len(value) == 64
-        and all(char in "0123456789abcdef" for char in value.lower())
-    )
+_PROTECTED_V2_FREEZE = REAL_CORRECTION / "reports" / V2_FREEZE_NAME
+_PROTECTED_V2_FREEZE_SHA = "e04e11acc23e52d90c6ea506ec435d7bdc56ccb13fa9782160a9ac016d16266d"
+_CANONICAL_V2_AUDIT_SHA = "839ab6dc94d797a8e865429757c30479dcf74bf2971dcbd8183266e9874533ca"
+
+
+def _assert_protected_v2_freeze_untouched() -> None:
+    if _PROTECTED_V2_FREEZE.is_file():
+        assert _file_sha256(_PROTECTED_V2_FREEZE) == _PROTECTED_V2_FREEZE_SHA
+
+
+def _freeze_ready_view(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Path, Path, dict[str, Any]]:
+    correction_ns = _build_v2_freeze_ready_fixture(tmp_path, monkeypatch)
+    _publish_authoritative_v2_audit_for_ready_fixture(correction_ns, monkeypatch)
+    result = build_production_v2_dataset_freeze(correction_namespace=correction_ns)
+    assert result.status is DatasetFreezeStatus.SUCCESS
+    assert result.payload is not None
+    assert (correction_ns / "reports" / V2_FREEZE_NAME).is_file()
+    return correction_ns, correction_ns / CORRECTED_AUDIT_VIEW_NAME, result.payload
+
+
+def test_no_freeze_artifact_stays_not_frozen(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns = _build_v2_freeze_ready_fixture(tmp_path, monkeypatch)
+    _publish_authoritative_v2_audit_for_ready_fixture(correction_ns, monkeypatch)
+    view = correction_ns / CORRECTED_AUDIT_VIEW_NAME
+    assert not (correction_ns / "reports" / V2_FREEZE_NAME).exists()
+    audit = offline_v2_corpus_audit(view)
+    assert audit["PHASE35B_V2_DATASET_READY"] == "YES"
+    assert audit["PHASE35B_V2_FROZEN"] == "NO"
+    _assert_protected_v2_freeze_untouched()
+
+
+def test_valid_canonical_freeze_sets_frozen_yes_and_preserves_identity_sha(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _correction_ns, view, payload = _freeze_ready_view(tmp_path, monkeypatch)
+    pre_freeze_identity = payload["CORRECTED_AUDIT_CANONICAL_SHA256"]
+    audit = offline_v2_corpus_audit(view)
+    assert audit["PHASE35B_V2_FROZEN"] == "YES"
+    identity = dict(audit)
+    identity["PHASE35B_V2_FROZEN"] = "NO"
+    assert payload_sha256(identity) == pre_freeze_identity
+    assert payload_sha256(audit) != pre_freeze_identity
+    _assert_protected_v2_freeze_untouched()
+
+
+def test_real_canonical_freeze_sets_frozen_yes_preserving_identity() -> None:
+    if not REAL_CORRECTION.is_dir() or not _PROTECTED_V2_FREEZE.is_file():
+        pytest.skip("real freeze artifact absent")
+    before = _fingerprint(REAL_CORRECTION)
+    view = REAL_CORRECTION / CORRECTED_AUDIT_VIEW_NAME
+    audit = offline_v2_corpus_audit(view)
+    assert audit["PHASE35B_V2_FROZEN"] == "YES"
+    identity = dict(audit)
+    identity["PHASE35B_V2_FROZEN"] = "NO"
+    assert payload_sha256(identity) == _CANONICAL_V2_AUDIT_SHA
+    assert _fingerprint(REAL_CORRECTION) == before
+    assert _file_sha256(_PROTECTED_V2_FREEZE) == _PROTECTED_V2_FREEZE_SHA
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "CORRECTED_AUDIT_CANONICAL_SHA256",
+        "AUTHORITATIVE_AUDIT_PUBLICATION_PAYLOAD_SHA256",
+        "CORRECTION_NAMESPACE",
+        "CORRECTION_MANIFEST_SHA256",
+        "CORRECTION_MANIFEST_FILE_SHA256",
+        "CORRECTION_RECEIPT_SHA256",
+        "CORRECTION_RECEIPT_FILE_SHA256",
+        "CORRECTION_LINEAGE_SHA256",
+        "CORRECTION_LINEAGE_FILE_SHA256",
+        "CORRECTION_CODE_COMMIT",
+        "FREEZE_EXECUTOR_CODE_COMMIT",
+        "GENERIC_AUDIT_SHA256",
+        "PARENT_ECMWF_NAMESPACE",
+        "PARENT_ECMWF_COLLECTION_ID",
+    ],
+)
+def test_freeze_binding_mismatch_fails_closed_for_frozen_recognition(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    correction_ns, view, _payload = _freeze_ready_view(tmp_path, monkeypatch)
+    freeze_path = correction_ns / "reports" / V2_FREEZE_NAME
+    frozen = json.loads(freeze_path.read_text(encoding="utf-8"))
+    if field.endswith("_SHA256"):
+        frozen[field] = "0" * 64
+    elif field.endswith("_COMMIT"):
+        frozen[field] = "tampered-commit-" + ("b" * 40)
+    elif field == "CORRECTION_NAMESPACE":
+        frozen[field] = "data/phase35/historical/corrections/phase35-clob-correction-deadbeef"
+    elif field == "PARENT_ECMWF_NAMESPACE":
+        frozen[field] = "data/phase35/historical/collections/tampered-parent"
+    elif field == "PARENT_ECMWF_COLLECTION_ID":
+        frozen[field] = "tampered-parent"
+    else:
+        frozen[field] = "tampered"
+    _write_json(freeze_path, frozen)
+    assert offline_v2_corpus_audit(view)["PHASE35B_V2_FROZEN"] == "NO"
+    _assert_protected_v2_freeze_untouched()
+
+
+def test_progress_binding_mismatch_fails_closed_for_frozen_recognition(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, view, _payload = _freeze_ready_view(tmp_path, monkeypatch)
+    progress_path = correction_ns / "progress.json"
+    progress = json.loads(progress_path.read_text(encoding="utf-8"))
+    progress["manifest_sha256"] = "0" * 64
+    _write_json(progress_path, progress)
+    assert offline_v2_corpus_audit(view)["PHASE35B_V2_FROZEN"] == "NO"
+    _assert_protected_v2_freeze_untouched()
+
+
+def test_malformed_freeze_json_fails_closed_for_frozen_recognition(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, view, _payload = _freeze_ready_view(tmp_path, monkeypatch)
+    freeze_path = correction_ns / "reports" / V2_FREEZE_NAME
+    freeze_path.write_text("{not-json\n", encoding="utf-8")
+    assert offline_v2_corpus_audit(view)["PHASE35B_V2_FROZEN"] == "NO"
+    _assert_protected_v2_freeze_untouched()
+
+
+def test_tampered_freeze_shape_fails_closed_for_frozen_recognition(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, view, _payload = _freeze_ready_view(tmp_path, monkeypatch)
+    freeze_path = correction_ns / "reports" / V2_FREEZE_NAME
+    _write_json(freeze_path, {"CORRECTION_ID": correction_ns.name})
+    assert offline_v2_corpus_audit(view)["PHASE35B_V2_FROZEN"] == "NO"
+    _assert_protected_v2_freeze_untouched()
+
+
+def test_alternate_freeze_path_not_recognized(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, view, payload = _freeze_ready_view(tmp_path, monkeypatch)
+    canonical = correction_ns / "reports" / V2_FREEZE_NAME
+    alternate = correction_ns / "alternate" / V2_FREEZE_ARTIFACT_NAME
+    alternate.parent.mkdir(parents=True)
+    alternate.write_bytes(canonical.read_bytes())
+    canonical.unlink()
+    assert not canonical.exists()
+    assert alternate.is_file()
+    assert offline_v2_corpus_audit(view)["PHASE35B_V2_FROZEN"] == "NO"
+    _write_json(canonical, payload)
+    _assert_protected_v2_freeze_untouched()
+
+
+def test_copied_correction_tree_not_frozen(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    correction_ns, _view, _payload = _freeze_ready_view(tmp_path, monkeypatch)
+    copied = tmp_path / "copied-unrelated" / correction_ns.name
+    shutil.copytree(correction_ns, copied)
+    assert offline_v2_corpus_audit(copied / CORRECTED_AUDIT_VIEW_NAME)["PHASE35B_V2_FROZEN"] == "NO"
+    _assert_protected_v2_freeze_untouched()
+
+
+def test_offline_audit_caller_cannot_force_frozen() -> None:
+    params = inspect.signature(offline_v2_corpus_audit).parameters
+    assert "frozen" not in params
+    assert list(params) == ["collection_namespace"]
+
+
+def test_prefreeze_ready_stays_not_frozen(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    correction_ns = _build_v2_freeze_ready_fixture(tmp_path, monkeypatch)
+    _publish_authoritative_v2_audit_for_ready_fixture(correction_ns, monkeypatch)
+    view = correction_ns / CORRECTED_AUDIT_VIEW_NAME
+    audit = offline_v2_corpus_audit(view)
+    assert audit["PHASE35B_V2_DATASET_READY"] == "YES"
+    assert audit["PHASE35B_V2_FROZEN"] == "NO"
+    assert not (correction_ns / "reports" / V2_FREEZE_NAME).exists()
+
+
+def test_second_freeze_invocation_still_refuses_after_frozen_recognition(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    correction_ns, view, _payload = _freeze_ready_view(tmp_path, monkeypatch)
+    target = correction_ns / "reports" / V2_FREEZE_NAME
+    before = target.read_bytes()
+    before_mtime = target.stat().st_mtime_ns
+    assert offline_v2_corpus_audit(view)["PHASE35B_V2_FROZEN"] == "YES"
+    second = build_production_v2_dataset_freeze(correction_namespace=correction_ns)
+    assert second.status is DatasetFreezeStatus.REFUSED
+    assert second.reason == "freeze_target_exists"
+    assert second.dataset_freeze_created is False
+    assert target.read_bytes() == before
+    assert target.stat().st_mtime_ns == before_mtime
+    _assert_protected_v2_freeze_untouched()
