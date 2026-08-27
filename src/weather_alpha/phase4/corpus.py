@@ -509,8 +509,14 @@ def _bind_token_settlement_labels(
     parent: Path,
     families: list[dict[str, Any]],
     required_token_ids: set[str],
+    allowed_event_dates: frozenset[str] | None = None,
 ) -> dict[str, str]:
-    """Build token→settlement labels from hash-bound frozen Gamma raw evidence."""
+    """Build token→settlement labels from hash-bound frozen Gamma raw evidence.
+
+    When ``allowed_event_dates`` is set, Gamma rows outside that set are skipped
+    before raw settlement payload deserialization. Default None preserves full
+    Phase4 corpus behavior.
+    """
 
     family_by_token: dict[str, dict[str, Any]] = {}
     for family in families:
@@ -539,6 +545,10 @@ def _bind_token_settlement_labels(
         }:
             continue
         if row.get("semantic_class") not in {"schema_valid_eligible", "valid_empty"}:
+            continue
+        day = str(row.get("date") or "")
+        if allowed_event_dates is not None and day not in allowed_event_dates:
+            # Skip before hash probe / raw load so disallowed settlement is never read.
             continue
         identity = str(row.get("identity") or "")
         digest = str(row.get("content_sha256") or "")
@@ -571,7 +581,6 @@ def _bind_token_settlement_labels(
         if not isinstance(payload, dict):
             raise CorpusIntegrityError(f"gamma raw payload unreadable for {identity}")
         city = str(row["city"])
-        day = str(row["date"])
         for raw in _markets_from_search(payload):
             parsed = parse_gamma_market(
                 raw,
@@ -622,12 +631,19 @@ def _bind_token_settlement_labels(
 def load_frozen_research_corpus(
     *,
     correction_namespace: Path | None = None,
+    allowed_event_dates: frozenset[str] | None = None,
 ) -> Phase4ResearchCorpus:
     """Load Phase 4 research rows from the immutable freeze binding.
 
     Requires direct baseline SHA/provenance validation plus freeze-recorded
     corrected/materialized view index and parent source bindings.
     Refuses alternate roots. Settlement labels come only from frozen Gamma raw.
+
+    When ``allowed_event_dates`` is provided, only expected cells / families on
+    those dates are constructed, and settlement binding skips Gamma raw outside
+    the set before deserialization. ECMWF raw digest/ledger validation is also
+    constrained to run identities referenced by the scoped expected cells before
+    any digest map/list construction. Default None retains full Phase4 behavior.
     """
 
     binding = bind_frozen_baseline(correction_namespace)
@@ -644,12 +660,55 @@ def load_frozen_research_corpus(
     clob_map = _load_json_object(view / "plans" / "clob_cell_map.json")
     clob_parsed = _load_json_list(view / "parsed" / "clob.json")
 
+    if allowed_event_dates is not None:
+        allowed = frozenset(allowed_event_dates)
+        expected = [
+            cell
+            for cell in expected
+            if isinstance(cell, dict) and str(cell.get("date") or "") in allowed
+        ]
+        families = [
+            family
+            for family in families
+            if isinstance(family, dict) and str(family.get("date") or "") in allowed
+        ]
+
     if not parent.is_dir():
         raise CorpusIntegrityError(f"parent ECMWF namespace missing: {parent}")
-    ecmwf_parsed = _load_json_list(parent / "parsed" / "ecmwf.json")
-    ecmwf_map = _load_json_object(parent / "plans" / "ecmwf_cell_map.json")
+    ecmwf_parsed_all = _load_json_list(parent / "parsed" / "ecmwf.json")
+    ecmwf_map_all = _load_json_object(parent / "plans" / "ecmwf_cell_map.json")
     ecmwf_ledger = AppendOnlyLedger(parent / "ledger.jsonl")
-    ecmwf_ids = {str(row.get("identity") or "") for row in ecmwf_parsed if row.get("identity")}
+
+    # Derive scoped ECMWF run identities from expected cells/families before any
+    # digest binding, map construction, or ledger validation.
+    if allowed_event_dates is not None:
+        family_by_id_for_scope = {
+            str(row["event_family_id"]): row
+            for row in families
+            if isinstance(row, dict) and row.get("event_family_id")
+        }
+        scoped_ecmwf_ids: set[str] = set()
+        for cell in expected:
+            run_cycle = cell.get("ecmwf_run_cycle")
+            if not run_cycle:
+                continue
+            family = family_by_id_for_scope.get(str(cell.get("event_family_id") or ""))
+            station = str(cell.get("station") or (family or {}).get("station") or "")
+            scoped_ecmwf_ids.add(f"ecmwf:{station}:{run_cycle}")
+        ecmwf_parsed = [
+            row
+            for row in ecmwf_parsed_all
+            if isinstance(row, dict) and str(row.get("identity") or "") in scoped_ecmwf_ids
+        ]
+        ecmwf_ids = {str(row.get("identity") or "") for row in ecmwf_parsed if row.get("identity")}
+        ecmwf_map = {
+            key: value for key, value in ecmwf_map_all.items() if str(key) in scoped_ecmwf_ids
+        }
+    else:
+        ecmwf_parsed = ecmwf_parsed_all
+        ecmwf_map = ecmwf_map_all
+        ecmwf_ids = {str(row.get("identity") or "") for row in ecmwf_parsed if row.get("identity")}
+
     try:
         _assert_namespace_raw_digests(
             namespace=parent,
@@ -709,15 +768,34 @@ def load_frozen_research_corpus(
     except ValueError as exc:
         raise CorpusIntegrityError(str(exc)) from exc
 
-    required_tokens = {
-        str((row.get("params") or {}).get("market") or "")
-        for row in clob_parsed
-        if (row.get("params") or {}).get("market")
-    }
+    required_tokens: set[str]
+    if allowed_event_dates is None:
+        required_tokens = {
+            str((row.get("params") or {}).get("market") or "")
+            for row in clob_parsed
+            if (row.get("params") or {}).get("market")
+        }
+    else:
+        required_tokens = set()
+        for cell in expected:
+            family_id = str(cell.get("event_family_id") or "")
+            checkpoint = int(cell["checkpoint"])
+            clob_identity = cell_to_identity.get((family_id, checkpoint))
+            if clob_identity is None:
+                raise CorpusIntegrityError(
+                    f"missing clob identity for {family_id!r} checkpoint {checkpoint}"
+                )
+            clob_row = parsed_by_identity.get(clob_identity)
+            if clob_row is None:
+                raise CorpusIntegrityError(f"missing parsed clob for identity {clob_identity}")
+            token_id = str((clob_row.get("params") or {}).get("market") or "")
+            if token_id:
+                required_tokens.add(token_id)
     settlement_by_token = _bind_token_settlement_labels(
         parent=parent,
         families=families,
         required_token_ids=required_tokens,
+        allowed_event_dates=allowed_event_dates,
     )
 
     price_points_by_identity = {
