@@ -3,15 +3,20 @@
 Offline: consumes a completed collection namespace, recomputes audit, and binds
 real hashes. Does not contact providers, create manifests, or authorize collection.
 
-V2 freeze adapter (``build_production_v2_dataset_freeze``) binds corrected V2
-audit + correction provenance for a *future* freeze path. It does not contact
-providers and never enables caller readiness overrides.
+V2 freeze adapter (``build_production_v2_dataset_freeze`` /
+``preflight_production_v2_dataset_freeze``) validates correction provenance,
+rematerializes the corrected audit view into a TemporaryDirectory via
+``CorrectionOverlayService``, binds V2 + generic readiness identities, and
+create-only publishes when ready. Never contacts providers and never enables
+caller readiness overrides.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
+import tempfile
 from collections import defaultdict
 from dataclasses import dataclass
 from enum import StrEnum
@@ -28,6 +33,12 @@ from weather_alpha.phase35.full_collection.audit import (
     build_dataset_freeze,
 )
 from weather_alpha.phase35.full_collection.corpus import FullCollectionCorpusAssembler
+from weather_alpha.phase35.full_collection.correction_recovery import (
+    CorrectionOverlayService,
+    _bind_parent_ecmwf_namespace,
+    _ClobIdentitySourceKind,
+    _resolve_and_validate_merged_clob_provenance,
+)
 from weather_alpha.phase35.full_collection.ledger import AppendOnlyLedger
 from weather_alpha.phase35.full_collection.manifest import payload_sha256, resolve_code_commit
 from weather_alpha.phase35.full_collection.policy import (
@@ -35,12 +46,20 @@ from weather_alpha.phase35.full_collection.policy import (
     CORRECTION_SCHEMA_VERSION,
     CORRECTION_SCOPE_CLOB_V2,
     END_DATE,
+    RECOVERY_RAW_STORAGE_NAMESPACE,
     START_DATE,
 )
 from weather_alpha.phase35.full_collection.provenance import (
     assert_text_has_no_machine_roots,
     atomic_write_json,
     probe_raw,
+)
+from weather_alpha.phase35.full_collection.v2_audit_publication import (
+    AUDIT_FILENAME,
+    V2AuditPublicationBindContext,
+    V2AuditPublicationStatus,
+    canonical_physical_correction_namespace,
+    load_v2_authoritative_audit_publication,
 )
 from weather_alpha.phase35.full_collection.v2_protocol import offline_v2_corpus_audit
 
@@ -56,36 +75,6 @@ PLACEHOLDER_HASHES = frozenset({"", "none", "uncollected", "0" * 64})
 CORRECTED_AUDIT_VIEW_NAME = "corrected_audit_view"
 WRONG_EVIDENCE_RELATIVE = "correction_overlay/wrong_evidence_preserved.json"
 _V2_CORRECTION_ID_PREFIX = "phase35-clob-correction-"
-
-
-def _phase35_correction_storage_root() -> Path:
-    return Path(CORRECTION_RAW_STORAGE_NAMESPACE.rstrip("/"))
-
-
-def _canonical_physical_correction_namespace(namespace: Path) -> str | None:
-    """Derive canonical relative CORRECTION_NAMESPACE from physical path.
-
-    Fail closed when the candidate is outside the defined correction root,
-    escapes via ``..``, or is not exactly one correction-id segment under root.
-    """
-
-    try:
-        root = _phase35_correction_storage_root().resolve()
-        physical = namespace.resolve()
-    except OSError:
-        return None
-    try:
-        relative = physical.relative_to(root)
-    except ValueError:
-        return None
-    if len(relative.parts) != 1:
-        return None
-    correction_id = relative.parts[0]
-    if not correction_id or correction_id in {".", ".."} or "/" in correction_id:
-        return None
-    if physical.name != correction_id:
-        return None
-    return f"{CORRECTION_RAW_STORAGE_NAMESPACE}{correction_id}"
 
 
 def _load_json_object(path: Path) -> dict[str, Any] | None:
@@ -117,7 +106,7 @@ def is_phase35b_v2_production_freeze_namespace(namespace: Path) -> bool:
 def _is_phase35b_v2_production_freeze_namespace(namespace: Path) -> bool:
     if not namespace.is_dir():
         return False
-    canonical_namespace = _canonical_physical_correction_namespace(namespace)
+    canonical_namespace = canonical_physical_correction_namespace(namespace)
     if canonical_namespace is None:
         return False
     correction_id = namespace.name
@@ -573,26 +562,295 @@ class ProductionV2DatasetFreezeResult:
         return summary
 
 
+@dataclass(frozen=True, slots=True)
+class V2FreezeInputSnapshot:
+    values: dict[str, str]
+
+    def as_dict(self) -> dict[str, str]:
+        return dict(self.values)
+
+    @classmethod
+    def from_dict(cls, values: dict[str, str]) -> V2FreezeInputSnapshot:
+        return cls(values=dict(values))
+
+
+@dataclass(frozen=True, slots=True)
+class ProductionV2DatasetFreezePreflightResult:
+    ready: bool
+    correction_id: str
+    reason: str | None
+    payload: dict[str, Any] | None = None
+    input_snapshot: V2FreezeInputSnapshot | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class _V2FreezePreflightBundle:
+    correction_id: str
+    payload: dict[str, Any]
+    input_snapshot: V2FreezeInputSnapshot
+    destination: Path
+
+
+def derive_v2_audit_publication_bind_context(
+    *,
+    correction_namespace: Path,
+    correction_id: str,
+    manifest_sha256: str,
+    receipt_sha256: str,
+    lineage_sha256: str,
+    corrected_audit_view: Path,
+    materialized_view: Path,
+    provenance_digest: str,
+    audit_source: str,
+    executor_commit: str,
+    relative_namespace: str | None = None,
+    correction_execution_git_commit: str | None = None,
+) -> V2AuditPublicationBindContext:
+    provenance = _derive_correction_execution_commit(correction_namespace)
+    if provenance is None:
+        raise ValueError("correction namespace provenance is not canonical")
+    canonical_namespace, historical_commit = provenance
+    if correction_id != correction_namespace.name:
+        raise ValueError("correction_id does not match correction namespace basename")
+    if relative_namespace is not None and relative_namespace != canonical_namespace:
+        raise ValueError("relative_namespace must match internally derived canonical namespace")
+    if correction_execution_git_commit is not None and (
+        correction_execution_git_commit != historical_commit
+    ):
+        raise ValueError(
+            "correction_execution_git_commit must match persisted manifest/receipt/lineage"
+        )
+    if not executor_commit or executor_commit == historical_commit:
+        raise ValueError(
+            "audit_publication_executor_git_commit must be distinct from correction_execution_git_commit"
+        )
+    progress_path = correction_namespace / "progress.json"
+    return V2AuditPublicationBindContext(
+        correction_id=correction_id,
+        relative_namespace=canonical_namespace,
+        manifest_sha256=manifest_sha256,
+        manifest_file_sha256=_file_sha256_path(correction_namespace / "correction-manifest.json"),
+        receipt_sha256=receipt_sha256,
+        receipt_file_sha256=_file_sha256_path(
+            correction_namespace / "correction-authorization.json"
+        ),
+        lineage_sha256=lineage_sha256,
+        lineage_file_sha256=_file_sha256_path(correction_namespace / "correction_lineage.json"),
+        progress_file_sha256=_file_sha256_path(progress_path) if progress_path.is_file() else "",
+        corrected_overlay_view_index_sha256=_corrected_overlay_view_index_sha256(
+            corrected_audit_view
+        ),
+        materialized_view_index_sha256=_corrected_overlay_view_index_sha256(materialized_view),
+        materialized_clob_provenance_digest=provenance_digest,
+        v2_correction_audit_source=audit_source,
+        correction_execution_git_commit=historical_commit,
+        audit_publication_executor_git_commit=executor_commit,
+    )
+
+
+def _derive_correction_execution_commit(
+    correction_namespace: Path,
+) -> tuple[str, str] | None:
+    manifest_path = correction_namespace / "correction-manifest.json"
+    receipt_path = correction_namespace / "correction-authorization.json"
+    lineage_path = correction_namespace / "correction_lineage.json"
+    progress_path = correction_namespace / "progress.json"
+    if not manifest_path.is_file() or not receipt_path.is_file() or not lineage_path.is_file():
+        return None
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+        lineage = json.loads(lineage_path.read_text(encoding="utf-8"))
+        progress = (
+            json.loads(progress_path.read_text(encoding="utf-8"))
+            if progress_path.is_file()
+            else None
+        )
+    except (json.JSONDecodeError, OSError):
+        return None
+    if (
+        not isinstance(manifest, dict)
+        or not isinstance(receipt, dict)
+        or not isinstance(lineage, dict)
+    ):
+        return None
+
+    canonical = canonical_physical_correction_namespace(correction_namespace)
+    if canonical is None:
+        return None
+    correction_id = correction_namespace.name
+    if str(manifest.get("CORRECTION_ID") or "") != correction_id:
+        return None
+    if str(receipt.get("CORRECTION_ID") or "") != correction_id:
+        return None
+    if str(lineage.get("CORRECTION_ID") or "") != correction_id:
+        return None
+    if str(receipt.get("CORRECTION_NAMESPACE") or "") != canonical:
+        return None
+    if str(lineage.get("CORRECTION_NAMESPACE") or "") != canonical:
+        return None
+    if "CORRECTION_NAMESPACE" in manifest and str(manifest["CORRECTION_NAMESPACE"]) != canonical:
+        return None
+    if isinstance(progress, dict):
+        progress_id = str(progress.get("correction_id") or progress.get("collection_id") or "")
+        if progress_id != correction_id:
+            return None
+        if str(progress.get("correction_namespace") or "") != canonical:
+            return None
+
+    code_commit = str(manifest.get("CORRECTION_CODE_COMMIT") or "")
+    if not code_commit or code_commit != str(receipt.get("CORRECTION_CODE_COMMIT") or ""):
+        return None
+    if code_commit != str(lineage.get("CORRECTION_CODE_COMMIT") or ""):
+        return None
+    if isinstance(progress, dict) and code_commit != str(
+        progress.get("correction_code_commit") or ""
+    ):
+        return None
+    return canonical, code_commit
+
+
+def _capture_v2_freeze_input_snapshot(
+    *,
+    correction_namespace: Path,
+    corrected_audit_view: Path,
+    materialized_view: Path,
+    published_audit: dict[str, Any],
+    recomputed_audit: dict[str, Any],
+    generic_audit_payload: dict[str, Any],
+    parent_ecmwf_namespace: Path,
+    executor_commit: str,
+    preservation_evidence_hash: str,
+    publication_envelope_file_sha256: str,
+) -> V2FreezeInputSnapshot:
+    progress_path = correction_namespace / "progress.json"
+    ledger_path = correction_namespace / "ledger.jsonl"
+    values = {
+        "corrected_view_index": _corrected_overlay_view_index_sha256(corrected_audit_view),
+        "executor_commit": executor_commit,
+        "generic_audit": payload_sha256(generic_audit_payload),
+        "ledger": _file_sha256_path(ledger_path) if ledger_path.is_file() else "",
+        "lineage": _file_sha256_path(correction_namespace / "correction_lineage.json"),
+        "manifest": _file_sha256_path(correction_namespace / "correction-manifest.json"),
+        "materialized_view_index": _corrected_overlay_view_index_sha256(materialized_view),
+        "parent_ecmwf_root": str(
+            Path("data/phase35/historical/collections") / parent_ecmwf_namespace.name
+        ),
+        "parent_ecmwf_index": _corrected_overlay_view_index_sha256(parent_ecmwf_namespace),
+        "authoritative_audit_publication": publication_envelope_file_sha256,
+        "preservation_evidence": preservation_evidence_hash,
+        "progress": _file_sha256_path(progress_path) if progress_path.is_file() else "",
+        "published_v2_audit": payload_sha256(published_audit),
+        "receipt": _file_sha256_path(correction_namespace / "correction-authorization.json"),
+        "recomputed_v2_audit": payload_sha256(recomputed_audit),
+    }
+    return V2FreezeInputSnapshot(values=values)
+
+
+def _create_only_write_json(path: Path, payload: dict[str, Any]) -> str:
+    """Create-only JSON publish. Never replaces an existing final target."""
+
+    if path.exists():
+        raise FileExistsError(path)
+    encoded = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=True)
+    digest = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write((encoded + "\n").encode("utf-8"))
+    except Exception:
+        if path.exists():
+            path.unlink(missing_ok=True)
+        raise
+    return digest
+
+
+def preflight_production_v2_dataset_freeze(
+    *,
+    correction_namespace: Path,
+) -> ProductionV2DatasetFreezePreflightResult:
+    """Read-only V2 freeze preflight: validate/materialize/snapshot; never write."""
+
+    correction_id = correction_namespace.name
+    try:
+        bundle = _preflight_v2_or_refuse(
+            correction_namespace=correction_namespace,
+            correction_id=correction_id,
+        )
+    except (
+        FileNotFoundError,
+        ValueError,
+        TypeError,
+        json.JSONDecodeError,
+        OSError,
+        KeyError,
+    ):
+        return ProductionV2DatasetFreezePreflightResult(
+            ready=False,
+            correction_id=correction_id,
+            reason="assemble_failed",
+        )
+    if isinstance(bundle, ProductionV2DatasetFreezeResult):
+        return ProductionV2DatasetFreezePreflightResult(
+            ready=False,
+            correction_id=correction_id,
+            reason=bundle.reason,
+        )
+    return ProductionV2DatasetFreezePreflightResult(
+        ready=True,
+        correction_id=correction_id,
+        reason=None,
+        payload=bundle.payload,
+        input_snapshot=bundle.input_snapshot,
+    )
+
+
 def build_production_v2_dataset_freeze(
     *,
     correction_namespace: Path,
 ) -> ProductionV2DatasetFreezeResult:
     """Bind a V2 production freeze from persisted correction + derived audit view.
 
-    Offline only. The corrected audit view path is derived exclusively as
-    ``<correction_namespace>/corrected_audit_view`` — callers cannot supply an
-    alternate view. Writes ``reports/phase35_v2_dataset_freeze.json`` only when
-    every generic integrity gate and V2 freeze-eligibility gate passes. Caller
-    cannot override readiness. Does not contact providers.
+    Offline only. Runs shared preflight (materialize into a TemporaryDirectory,
+    validate gates, capture input snapshot), then create-only publishes
+    ``reports/phase35_v2_dataset_freeze.json`` when still ready. Caller cannot
+    override readiness. Does not contact providers.
     """
     correction_id = correction_namespace.name
-    corrected_audit_view = correction_namespace / CORRECTED_AUDIT_VIEW_NAME
     try:
-        return _build_v2_or_refuse(
+        bundle = _preflight_v2_or_refuse(
             correction_namespace=correction_namespace,
-            corrected_audit_view=corrected_audit_view,
             correction_id=correction_id,
         )
+        if isinstance(bundle, ProductionV2DatasetFreezeResult):
+            return bundle
+        # Immediate revalidate before create-only publish.
+        with tempfile.TemporaryDirectory(prefix="phase35-v2-freeze-revalidate-") as tmp:
+            revalidated = _preflight_v2_or_refuse(
+                correction_namespace=correction_namespace,
+                correction_id=correction_id,
+                materialize_root=Path(tmp),
+            )
+            if isinstance(revalidated, ProductionV2DatasetFreezeResult):
+                return revalidated
+            if revalidated.input_snapshot.as_dict() != bundle.input_snapshot.as_dict():
+                return _v2_refused(correction_id, "input_snapshot_changed")
+            destination = bundle.destination
+            if destination.exists():
+                return _v2_refused(correction_id, "freeze_target_exists")
+            freeze_sha256 = _create_only_write_json(destination, bundle.payload)
+        return ProductionV2DatasetFreezeResult(
+            status=DatasetFreezeStatus.SUCCESS,
+            correction_id=correction_id,
+            dataset_freeze_created=True,
+            reason=None,
+            freeze_sha256=freeze_sha256,
+            freeze_path=destination,
+            payload=bundle.payload,
+        )
+    except FileExistsError:
+        return _v2_refused(correction_id, "freeze_target_exists")
     except (
         FileNotFoundError,
         ValueError,
@@ -616,13 +874,13 @@ def _v2_refused(correction_id: str, reason: str) -> ProductionV2DatasetFreezeRes
     )
 
 
-def _build_v2_or_refuse(
+def _preflight_v2_or_refuse(
     *,
     correction_namespace: Path,
-    corrected_audit_view: Path,
     correction_id: str,
-) -> ProductionV2DatasetFreezeResult:
-    canonical_physical = _canonical_physical_correction_namespace(correction_namespace)
+    materialize_root: Path | None = None,
+) -> _V2FreezePreflightBundle | ProductionV2DatasetFreezeResult:
+    canonical_physical = canonical_physical_correction_namespace(correction_namespace)
     if canonical_physical is None:
         return _v2_refused(correction_id, "namespace_mismatch")
     if Path(canonical_physical).name != correction_id:
@@ -685,7 +943,6 @@ def _build_v2_or_refuse(
     if code_commit != str(progress.get("correction_code_commit") or ""):
         return _v2_refused(correction_id, "provenance_mismatch")
 
-    # Serialized provenance must identify exactly this canonical physical namespace.
     relative_namespace = canonical_physical
     if str(lineage.get("CORRECTION_NAMESPACE") or "") != relative_namespace:
         return _v2_refused(correction_id, "namespace_mismatch")
@@ -715,6 +972,7 @@ def _build_v2_or_refuse(
     if first_recovery_id != str(progress.get("first_recovery_collection_id") or ""):
         return _v2_refused(correction_id, "lineage_mismatch")
 
+    corrected_audit_view = correction_namespace / CORRECTED_AUDIT_VIEW_NAME
     if not corrected_audit_view.is_dir():
         return _v2_refused(correction_id, "missing_corrected_view")
     wrong_evidence = corrected_audit_view / "correction_overlay" / "wrong_evidence_preserved.json"
@@ -730,138 +988,262 @@ def _build_v2_or_refuse(
     if not isinstance(wrong_payload, dict) or not wrong_payload.get("overlay_identities"):
         return _v2_refused(correction_id, "overlay_validation_failed")
 
-    preservation_evidence_hash = _file_sha256_path(wrong_evidence)
-    overlay_canonical_hash = _corrected_overlay_canonical_hash(corrected_audit_view)
-    overlay_view_index_sha256 = _corrected_overlay_view_index_sha256(corrected_audit_view)
-    ledger_path = correction_namespace / "ledger.jsonl"
-    raw_overlay_index_hash = _raw_overlay_index_hash(correction_namespace)
-    if any(
-        not _is_real_sha256(item)
-        for item in (
-            preservation_evidence_hash,
-            overlay_canonical_hash,
-            overlay_view_index_sha256,
-            raw_overlay_index_hash,
+    executor_commit = resolve_code_commit()
+    if not executor_commit or executor_commit == "unknown":
+        return _v2_refused(correction_id, "executor_commit_unavailable")
+
+    first_recovery_namespace = Path(RECOVERY_RAW_STORAGE_NAMESPACE) / first_recovery_id
+    owns_temp = materialize_root is None
+    temp_ctx = (
+        tempfile.TemporaryDirectory(prefix="phase35-v2-freeze-materialize-") if owns_temp else None
+    )
+    try:
+        root = Path(temp_ctx.name) if temp_ctx is not None else materialize_root
+        assert root is not None
+        materialized_view = root / CORRECTED_AUDIT_VIEW_NAME
+        try:
+            CorrectionOverlayService(
+                first_recovery_namespace=first_recovery_namespace,
+                correction_namespace=correction_namespace,
+            ).materialize_corrected_audit_view(destination=materialized_view)
+            parent_ecmwf_namespace = _bind_parent_ecmwf_namespace(
+                correction_namespace=correction_namespace,
+                first_recovery_namespace=first_recovery_namespace,
+            )
+            overlay_identities = {
+                str(item) for item in (wrong_payload.get("overlay_identities") or []) if item
+            }
+            # Materialized view may refresh overlay_identities; prefer materialized evidence.
+            mat_wrong = materialized_view / "correction_overlay" / "wrong_evidence_preserved.json"
+            if mat_wrong.is_file():
+                mat_wrong_payload = json.loads(mat_wrong.read_text(encoding="utf-8"))
+                if isinstance(mat_wrong_payload, dict) and mat_wrong_payload.get(
+                    "overlay_identities"
+                ):
+                    overlay_identities = {
+                        str(item) for item in mat_wrong_payload["overlay_identities"] if item
+                    }
+            clob_parsed = _load_json_any(materialized_view / "parsed" / "clob.json")
+            clob_map = _load_json_any(materialized_view / "plans" / "clob_cell_map.json")
+            if not isinstance(clob_parsed, list) or not isinstance(clob_map, dict):
+                return _v2_refused(correction_id, "materialization_failed")
+            bindings = _resolve_and_validate_merged_clob_provenance(
+                clob_parsed=[row for row in clob_parsed if isinstance(row, dict)],
+                clob_map=clob_map,
+                overlay_identities=overlay_identities,
+                first_recovery_namespace=first_recovery_namespace,
+                correction_namespace=correction_namespace,
+            )
+        except (ValueError, OSError, json.JSONDecodeError, TypeError, KeyError):
+            return _v2_refused(correction_id, "materialization_failed")
+
+        base_count = sum(
+            1
+            for binding in bindings.values()
+            if binding.source_kind is _ClobIdentitySourceKind.BASE_RECOVERY
         )
-    ):
-        return _v2_refused(correction_id, "placeholder_hash")
+        overlay_count = sum(
+            1
+            for binding in bindings.values()
+            if binding.source_kind is _ClobIdentitySourceKind.CORRECTION_OVERLAY
+        )
+        provenance_digest = _canonical_sha256(
+            [
+                {
+                    "identity": identity,
+                    "source_kind": bindings[identity].source_kind.value,
+                }
+                for identity in sorted(bindings)
+            ]
+        )
 
-    audit_path = correction_namespace / "reports" / V2_AUDIT_JSON
-    if not audit_path.is_file():
-        return _v2_refused(correction_id, "missing_v2_audit")
-    try:
-        persisted_audit = json.loads(audit_path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return _v2_refused(correction_id, "missing_v2_audit")
-    if not isinstance(persisted_audit, dict):
-        return _v2_refused(correction_id, "v2_audit_mismatch")
+        preservation_evidence_hash = _file_sha256_path(wrong_evidence)
+        overlay_canonical_hash = _corrected_overlay_canonical_hash(corrected_audit_view)
+        overlay_view_index_sha256 = _corrected_overlay_view_index_sha256(corrected_audit_view)
+        ledger_path = correction_namespace / "ledger.jsonl"
+        raw_overlay_index_hash = _raw_overlay_index_hash(correction_namespace)
+        materialized_view_index = _corrected_overlay_view_index_sha256(materialized_view)
+        if any(
+            not _is_real_sha256(item)
+            for item in (
+                preservation_evidence_hash,
+                overlay_canonical_hash,
+                overlay_view_index_sha256,
+                raw_overlay_index_hash,
+                materialized_view_index,
+                provenance_digest,
+            )
+        ):
+            return _v2_refused(correction_id, "placeholder_hash")
 
-    # Authoritative V2 audit only: no readiness reinterpretation.
-    recomputed = offline_v2_corpus_audit(corrected_audit_view)
-    if _canonical_sha256(persisted_audit) != _canonical_sha256(recomputed):
-        return _v2_refused(correction_id, "v2_audit_mismatch")
+        # Authoritative V2 audit only: fresh recompute + content-addressed publication.
+        recomputed = offline_v2_corpus_audit(corrected_audit_view)
+        audit_payload_sha256 = payload_sha256(recomputed)
 
-    unresolved = int(recomputed.get("UNRESOLVED_CORRECTION_CLOB_IDENTITY_COUNT") or 0)
-    ownership = int(recomputed.get("TOKEN_OWNERSHIP_VIOLATION_COUNT") or 0)
-    future = int(
-        recomputed.get("ACTUAL_SELECTED_FUTURE_PRICE_COUNT")
-        or recomputed.get("ACTUAL_FUTURE_LEAKAGE_COUNT")
-        or 0
-    )
-    if unresolved != 0 or ownership != 0 or future != 0:
-        return _v2_refused(correction_id, "v2_gates_failed")
+        unresolved = int(recomputed.get("UNRESOLVED_CORRECTION_CLOB_IDENTITY_COUNT") or 0)
+        ownership = int(recomputed.get("TOKEN_OWNERSHIP_VIOLATION_COUNT") or 0)
+        future = int(
+            recomputed.get("ACTUAL_SELECTED_FUTURE_PRICE_COUNT")
+            or recomputed.get("ACTUAL_FUTURE_LEAKAGE_COUNT")
+            or 0
+        )
+        if unresolved != 0 or ownership != 0 or future != 0:
+            return _v2_refused(correction_id, "v2_gates_failed")
 
-    if str(recomputed.get("PHASE35B_V2_DATASET_READY") or "") != "YES":
-        return _v2_refused(correction_id, "v2_dataset_not_ready")
+        if str(recomputed.get("PHASE35B_V2_DATASET_READY") or "") != "YES":
+            return _v2_refused(correction_id, "v2_dataset_not_ready")
 
-    try:
-        corpus = FullCollectionCorpusAssembler(
-            collection_root=corrected_audit_view.parent,
-            collection_id=corrected_audit_view.name,
-        ).assemble()
-    except (FileNotFoundError, ValueError, json.JSONDecodeError, OSError):
-        return _v2_refused(correction_id, "generic_not_ready")
-    generic_audit = audit_dataset(expected=corpus.expected, observations=corpus.observations)
-    if not generic_audit.phase35_dataset_ready:
-        return _v2_refused(correction_id, "generic_not_ready")
+        publication_bind = derive_v2_audit_publication_bind_context(
+            correction_namespace=correction_namespace,
+            correction_id=correction_id,
+            manifest_sha256=manifest_sha256,
+            receipt_sha256=receipt_sha256,
+            lineage_sha256=lineage_sha256,
+            corrected_audit_view=corrected_audit_view,
+            materialized_view=materialized_view,
+            provenance_digest=provenance_digest,
+            audit_source=audit_source,
+            executor_commit=executor_commit,
+        )
+        publication_loaded = load_v2_authoritative_audit_publication(
+            correction_namespace=correction_namespace,
+            expected_audit_payload_sha256=audit_payload_sha256,
+            bind=publication_bind,
+        )
+        if publication_loaded.status is not V2AuditPublicationStatus.LOADED:
+            reason = publication_loaded.reason or "authoritative_audit_publication_missing"
+            return _v2_refused(correction_id, reason)
+        published_audit = publication_loaded.audit_payload
+        if published_audit is None or payload_sha256(published_audit) != audit_payload_sha256:
+            return _v2_refused(correction_id, "authoritative_audit_publication_mismatch")
+        publication_dir = publication_loaded.publication_dir
+        if publication_dir is None:
+            return _v2_refused(correction_id, "authoritative_audit_publication_missing")
+        publication_envelope_path = publication_dir / "publication.json"
+        publication_envelope_file_sha256 = _file_sha256_path(publication_envelope_path)
 
-    audit_canonical_sha256 = _canonical_sha256(persisted_audit)
-    audit_file_sha256 = _file_sha256_path(audit_path)
-    manifest_file_sha256 = _file_sha256_path(manifest_path)
-    receipt_file_sha256 = _file_sha256_path(receipt_path)
-    lineage_file_sha256 = _file_sha256_path(lineage_path)
-    raw_overlay_index_file_sha256 = _file_sha256_path(ledger_path)
-    wrong_evidence_file_sha256 = preservation_evidence_hash
+        try:
+            corpus = FullCollectionCorpusAssembler(
+                collection_root=materialized_view.parent,
+                collection_id=materialized_view.name,
+            ).assemble()
+        except (FileNotFoundError, ValueError, json.JSONDecodeError, OSError):
+            return _v2_refused(correction_id, "generic_not_ready")
+        generic_audit = audit_dataset(expected=corpus.expected, observations=corpus.observations)
+        if not generic_audit.phase35_dataset_ready:
+            return _v2_refused(correction_id, "generic_not_ready")
+        generic_machine = build_dataset_audit_reports(generic_audit, collection_not_executed=False)[
+            0
+        ]
+        generic_audit_sha256 = payload_sha256(generic_machine)
 
-    # Emit relative paths only from the verified physical canonical namespace.
-    corrected_audit_relative = f"{relative_namespace}/{V2_AUDIT_ARTIFACT_RELATIVE}"
-    overlay_relative = f"{relative_namespace}/{CORRECTED_AUDIT_VIEW_NAME}"
-    wrong_relative = f"{overlay_relative}/{WRONG_EVIDENCE_RELATIVE}"
-    manifest_relative = f"{relative_namespace}/correction-manifest.json"
-    receipt_relative = f"{relative_namespace}/correction-authorization.json"
-    lineage_relative = f"{relative_namespace}/correction_lineage.json"
-    raw_index_relative = f"{relative_namespace}/ledger.jsonl"
+        audit_canonical_sha256 = audit_payload_sha256
+        authoritative_audit_path = publication_dir / AUDIT_FILENAME
+        audit_file_sha256 = _file_sha256_path(authoritative_audit_path)
+        manifest_file_sha256 = _file_sha256_path(manifest_path)
+        receipt_file_sha256 = _file_sha256_path(receipt_path)
+        lineage_file_sha256 = _file_sha256_path(lineage_path)
+        raw_overlay_index_file_sha256 = _file_sha256_path(ledger_path)
+        wrong_evidence_file_sha256 = preservation_evidence_hash
+        parent_relative = f"data/phase35/historical/collections/{parent_ecmwf_namespace.name}"
 
-    payload: dict[str, Any] = {
-        "CORRECTED_AUDIT_CANONICAL_SHA256": audit_canonical_sha256,
-        "CORRECTED_AUDIT_FILE_SHA256": audit_file_sha256,
-        "CORRECTED_AUDIT_IDENTITY": "phase35_v2_audit",
-        "CORRECTED_AUDIT_RELATIVE_PATH": corrected_audit_relative,
-        "CORRECTED_OVERLAY_CANONICAL_HASH": overlay_canonical_hash,
-        "CORRECTED_OVERLAY_RELATIVE_PATH": overlay_relative,
-        "CORRECTED_OVERLAY_VIEW_IDENTITY": CORRECTED_AUDIT_VIEW_NAME,
-        "CORRECTED_OVERLAY_VIEW_INDEX_SHA256": overlay_view_index_sha256,
-        "CORRECTED_OVERLAY_VIEW_RELATIVE_PATH": overlay_relative,
-        "CORRECTION_CODE_COMMIT": code_commit,
-        "CORRECTION_ID": correction_id,
-        "CORRECTION_LINEAGE_FILE_SHA256": lineage_file_sha256,
-        "CORRECTION_LINEAGE_RELATIVE_PATH": lineage_relative,
-        "CORRECTION_LINEAGE_SHA256": lineage_sha256,
-        "CORRECTION_MANIFEST_FILE_SHA256": manifest_file_sha256,
-        "CORRECTION_MANIFEST_RELATIVE_PATH": manifest_relative,
-        "CORRECTION_MANIFEST_SHA256": manifest_sha256,
-        "CORRECTION_NAMESPACE": relative_namespace,
-        "CORRECTION_RECEIPT_FILE_SHA256": receipt_file_sha256,
-        "CORRECTION_RECEIPT_RELATIVE_PATH": receipt_relative,
-        "CORRECTION_RECEIPT_SHA256": receipt_sha256,
-        "CORRECTION_SCOPE": scope,
-        "FIRST_RECOVERY_COLLECTION_ID": first_recovery_id,
-        "PRESERVATION_EVIDENCE_HASH": preservation_evidence_hash,
-        "PROVIDER_REQUESTS": 0,
-        "RAW_OVERLAY_INDEX_FILE_SHA256": raw_overlay_index_file_sha256,
-        "RAW_OVERLAY_INDEX_HASH": raw_overlay_index_hash,
-        "RAW_OVERLAY_INDEX_RELATIVE_PATH": raw_index_relative,
-        "V2_CORRECTION_AUDIT_SOURCE": audit_source,
-        "V2_FREEZE_ARTIFACT": V2_FREEZE_ARTIFACT_RELATIVE,
-        "WRONG_EVIDENCE_PRESERVED_FILE_SHA256": wrong_evidence_file_sha256,
-        "WRONG_EVIDENCE_PRESERVED_RELATIVE_PATH": wrong_relative,
-    }
-    encoded = json.dumps(payload, sort_keys=True, ensure_ascii=True)
-    assert_text_has_no_machine_roots(encoded)
-    for value in (
-        relative_namespace,
-        corrected_audit_relative,
-        overlay_relative,
-        wrong_relative,
-        manifest_relative,
-        receipt_relative,
-        lineage_relative,
-        raw_index_relative,
-    ):
-        if Path(value).is_absolute():
-            return _v2_refused(correction_id, "namespace_mismatch")
+        corrected_audit_relative = (
+            f"{relative_namespace}/reports/v2_audits/{audit_payload_sha256}/{AUDIT_FILENAME}"
+        )
+        overlay_relative = f"{relative_namespace}/{CORRECTED_AUDIT_VIEW_NAME}"
+        wrong_relative = f"{overlay_relative}/{WRONG_EVIDENCE_RELATIVE}"
+        manifest_relative = f"{relative_namespace}/correction-manifest.json"
+        receipt_relative = f"{relative_namespace}/correction-authorization.json"
+        lineage_relative = f"{relative_namespace}/correction_lineage.json"
+        raw_index_relative = f"{relative_namespace}/ledger.jsonl"
 
-    destination = correction_namespace / "reports" / V2_FREEZE_ARTIFACT_NAME
-    freeze_sha256 = atomic_write_json(destination, payload)
-    return ProductionV2DatasetFreezeResult(
-        status=DatasetFreezeStatus.SUCCESS,
-        correction_id=correction_id,
-        dataset_freeze_created=True,
-        reason=None,
-        freeze_sha256=freeze_sha256,
-        freeze_path=destination,
-        payload=payload,
-    )
+        payload: dict[str, Any] = {
+            "CORRECTED_AUDIT_CANONICAL_SHA256": audit_canonical_sha256,
+            "CORRECTED_AUDIT_FILE_SHA256": audit_file_sha256,
+            "CORRECTED_AUDIT_IDENTITY": "phase35_v2_authoritative_audit_publication",
+            "AUTHORITATIVE_AUDIT_PUBLICATION_ENVELOPE_FILE_SHA256": (
+                publication_envelope_file_sha256
+            ),
+            "AUTHORITATIVE_AUDIT_PUBLICATION_PAYLOAD_SHA256": audit_payload_sha256,
+            "CORRECTED_AUDIT_RELATIVE_PATH": corrected_audit_relative,
+            "CORRECTED_OVERLAY_CANONICAL_HASH": overlay_canonical_hash,
+            "CORRECTED_OVERLAY_RELATIVE_PATH": overlay_relative,
+            "CORRECTED_OVERLAY_VIEW_IDENTITY": CORRECTED_AUDIT_VIEW_NAME,
+            "CORRECTED_OVERLAY_VIEW_INDEX_SHA256": overlay_view_index_sha256,
+            "CORRECTED_OVERLAY_VIEW_RELATIVE_PATH": overlay_relative,
+            "CORRECTION_CODE_COMMIT": code_commit,
+            "CORRECTION_ID": correction_id,
+            "CORRECTION_LINEAGE_FILE_SHA256": lineage_file_sha256,
+            "CORRECTION_LINEAGE_RELATIVE_PATH": lineage_relative,
+            "CORRECTION_LINEAGE_SHA256": lineage_sha256,
+            "CORRECTION_MANIFEST_FILE_SHA256": manifest_file_sha256,
+            "CORRECTION_MANIFEST_RELATIVE_PATH": manifest_relative,
+            "CORRECTION_MANIFEST_SHA256": manifest_sha256,
+            "CORRECTION_NAMESPACE": relative_namespace,
+            "CORRECTION_RECEIPT_FILE_SHA256": receipt_file_sha256,
+            "CORRECTION_RECEIPT_RELATIVE_PATH": receipt_relative,
+            "CORRECTION_RECEIPT_SHA256": receipt_sha256,
+            "CORRECTION_SCOPE": scope,
+            "FIRST_RECOVERY_COLLECTION_ID": first_recovery_id,
+            "FREEZE_EXECUTOR_CODE_COMMIT": executor_commit,
+            "GENERIC_AUDIT_IDENTITY": "phase35_dataset_audit",
+            "GENERIC_AUDIT_SHA256": generic_audit_sha256,
+            "MATERIALIZED_CLOB_PROVENANCE_DIGEST": provenance_digest,
+            "MATERIALIZED_VIEW_IDENTITY": CORRECTED_AUDIT_VIEW_NAME,
+            "MATERIALIZED_VIEW_INDEX_SHA256": materialized_view_index,
+            "MERGED_CLOB_BASE_RECOVERY_IDENTITY_COUNT": base_count,
+            "MERGED_CLOB_CORRECTION_OVERLAY_IDENTITY_COUNT": overlay_count,
+            "MERGED_CLOB_IDENTITY_COUNT": len(bindings),
+            "PARENT_ECMWF_COLLECTION_ID": parent_ecmwf_namespace.name,
+            "PARENT_ECMWF_NAMESPACE": parent_relative,
+            "PRESERVATION_EVIDENCE_HASH": preservation_evidence_hash,
+            "PROVIDER_REQUESTS": 0,
+            "RAW_OVERLAY_INDEX_FILE_SHA256": raw_overlay_index_file_sha256,
+            "RAW_OVERLAY_INDEX_HASH": raw_overlay_index_hash,
+            "RAW_OVERLAY_INDEX_RELATIVE_PATH": raw_index_relative,
+            "V2_CORRECTION_AUDIT_SOURCE": audit_source,
+            "V2_FREEZE_ARTIFACT": V2_FREEZE_ARTIFACT_RELATIVE,
+            "WRONG_EVIDENCE_PRESERVED_FILE_SHA256": wrong_evidence_file_sha256,
+            "WRONG_EVIDENCE_PRESERVED_RELATIVE_PATH": wrong_relative,
+        }
+        encoded = json.dumps(payload, sort_keys=True, ensure_ascii=True)
+        assert_text_has_no_machine_roots(encoded)
+        for value in (
+            relative_namespace,
+            corrected_audit_relative,
+            overlay_relative,
+            wrong_relative,
+            manifest_relative,
+            receipt_relative,
+            lineage_relative,
+            raw_index_relative,
+            parent_relative,
+        ):
+            if Path(value).is_absolute():
+                return _v2_refused(correction_id, "namespace_mismatch")
+
+        snapshot = _capture_v2_freeze_input_snapshot(
+            correction_namespace=correction_namespace,
+            corrected_audit_view=corrected_audit_view,
+            materialized_view=materialized_view,
+            published_audit=published_audit,
+            recomputed_audit=recomputed,
+            generic_audit_payload=generic_machine,
+            parent_ecmwf_namespace=parent_ecmwf_namespace,
+            executor_commit=executor_commit,
+            preservation_evidence_hash=preservation_evidence_hash,
+            publication_envelope_file_sha256=publication_envelope_file_sha256,
+        )
+        destination = correction_namespace / "reports" / V2_FREEZE_ARTIFACT_NAME
+        return _V2FreezePreflightBundle(
+            correction_id=correction_id,
+            payload=payload,
+            input_snapshot=snapshot,
+            destination=destination,
+        )
+    finally:
+        if temp_ctx is not None:
+            temp_ctx.cleanup()
 
 
 def _file_sha256_path(path: Path) -> str:
