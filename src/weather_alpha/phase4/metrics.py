@@ -128,3 +128,31 @@ def binary_auc(
             elif pos == neg:
                 eq += 1.0
     return (lt + 0.5 * eq) / (len(positives) * len(negatives))
+
+
+# Exact z for two-sided 95% normal interval (deterministic; not looked up at runtime).
+WILSON_Z_95 = 1.959963984540054
+
+
+def wilson_score_interval(
+    successes: int,
+    n: int,
+    *,
+    z: float = WILSON_Z_95,
+) -> tuple[float, float]:
+    """Deterministic Wilson score interval for a binomial proportion."""
+
+    if n <= 0:
+        raise ValueError("n must be positive")
+    if successes < 0 or successes > n:
+        raise ValueError("successes must be in [0, n]")
+    if z <= 0.0 or not isfinite(z):
+        raise ValueError("z must be finite and positive")
+    p_hat = successes / n
+    z2 = z * z
+    denom = 1.0 + z2 / n
+    center = (p_hat + z2 / (2.0 * n)) / denom
+    margin = (z * ((p_hat * (1.0 - p_hat) + z2 / (4.0 * n)) / n) ** 0.5) / denom
+    low = max(0.0, center - margin)
+    high = min(1.0, center + margin)
+    return (low, high)
