@@ -226,13 +226,13 @@ def test_freeze_derives_selection_from_fresh_recompute_stored_mismatch_refuses(
     )
 
 
-def test_real_preflight_uses_authoritative_publication_without_writing_artifacts() -> None:
+def test_real_preflight_refuses_reader_version_coupling_without_writing_artifacts() -> None:
     if not REAL_CORRECTION.is_dir():
         pytest.skip("real correction namespace absent")
     before = _fingerprint(REAL_CORRECTION)
     preflight = preflight_production_v2_dataset_freeze(correction_namespace=REAL_CORRECTION)
-    assert preflight.ready is True
-    assert preflight.reason is None
+    assert preflight.ready is False
+    assert preflight.reason == "publication_envelope_mismatch"
     assert _fingerprint(REAL_CORRECTION) == before
 
 

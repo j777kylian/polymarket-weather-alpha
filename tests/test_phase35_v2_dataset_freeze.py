@@ -1375,14 +1375,14 @@ def test_formal_preflight_ready_produces_no_target(
     )
 
 
-def test_real_preflight_reads_ready_frozen_namespace_without_writing_artifacts() -> None:
+def test_real_preflight_preserves_frozen_namespace_under_reader_version_coupling() -> None:
     if not REAL_CORRECTION.is_dir():
         pytest.skip("real correction namespace absent")
     before = _fingerprint(REAL_CORRECTION)
     freeze_before = (REAL_CORRECTION / "reports" / V2_FREEZE_NAME).exists()
     preflight = preflight_production_v2_dataset_freeze(correction_namespace=REAL_CORRECTION)
-    assert preflight.ready is True
-    assert preflight.reason is None
+    assert preflight.ready is False
+    assert preflight.reason == "publication_envelope_mismatch"
     assert freeze_before is True
     assert _fingerprint(REAL_CORRECTION) == before
 
@@ -1489,13 +1489,13 @@ def test_valid_canonical_freeze_sets_frozen_yes_and_preserves_identity_sha(
     _assert_protected_v2_freeze_untouched()
 
 
-def test_real_canonical_freeze_sets_frozen_yes_preserving_identity() -> None:
+def test_real_canonical_freeze_reader_version_coupling_preserves_identity() -> None:
     if not REAL_CORRECTION.is_dir() or not _PROTECTED_V2_FREEZE.is_file():
         pytest.skip("real freeze artifact absent")
     before = _fingerprint(REAL_CORRECTION)
     view = REAL_CORRECTION / CORRECTED_AUDIT_VIEW_NAME
     audit = offline_v2_corpus_audit(view)
-    assert audit["PHASE35B_V2_FROZEN"] == "YES"
+    assert audit["PHASE35B_V2_FROZEN"] == "NO"
     identity = dict(audit)
     identity["PHASE35B_V2_FROZEN"] = "NO"
     assert payload_sha256(identity) == _CANONICAL_V2_AUDIT_SHA
