@@ -17,7 +17,8 @@
       "description": "Exact continuous Wunderground station daily highest temperature is unavailable in the frozen local corpus.",
       "gap_id": "continuous_station_realization",
       "hypothesis_blocked": "H1",
-      "local_status": "ABSENT"
+      "local_status": "ABSENT",
+      "root_cause_id": "J"
     },
     {
       "category": "data",
@@ -36,7 +37,8 @@
       "description": "Immutable native ECMWF ensemble historical member payloads with raw-byte digest mapping are unavailable for the fixed H3 pilot.",
       "gap_id": "native_ensemble_member_payloads",
       "hypothesis_blocked": "H3",
-      "local_status": "ABSENT"
+      "local_status": "ABSENT",
+      "root_cause_id": "B"
     },
     {
       "category": "data",
@@ -55,7 +57,8 @@
       "description": "Held-out rows lack comparable labelled-priced coverage when pre-decision CLOB prices are missing.",
       "gap_id": "pre_decision_clob_price_coverage",
       "hypothesis_blocked": "H4",
-      "local_status": "PARTIAL"
+      "local_status": "PARTIAL",
+      "root_cause_id": "I"
     },
     {
       "category": "analysis",
@@ -69,7 +72,8 @@
       "description": "Corrected descriptive CLOB repricing toward forecast disagreement is absent across prespecified horizons.",
       "gap_id": "descriptive_repricing_signal",
       "hypothesis_blocked": "H2",
-      "local_status": "ABSENT"
+      "local_status": "ABSENT",
+      "root_cause_id": "E"
     },
     {
       "category": "authorization",
@@ -107,7 +111,8 @@
       "description": "570 test feature rows materialize to 436 held-out comparable score rows.",
       "gap_id": "heldout_test_row_to_comparable_conversion",
       "hypothesis_blocked": "H4",
-      "local_status": "DOCUMENTED"
+      "local_status": "DOCUMENTED",
+      "root_cause_id": "H"
     }
   ],
   "hypothetical_competitor_advantage": {

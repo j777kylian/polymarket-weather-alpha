@@ -48,18 +48,18 @@ See machine-readable JSON artifacts cited in this report.
 
 SCIENTIFIC_PROTOCOL_NOTE: The final PAUSE is an authorized post-contract governance overlay and not an inference from the frozen decision rule; the mechanical frozen contract output is CONTINUE_WEATHER.
 
-- A: PLAUSIBLE — Held-out point incremental Brier delta is negative under the frozen market-only minus market+forecast orientation.
-- B: PLAUSIBLE_BUT_NOT_ESTABLISHED — Whether market prices already incorporate available forecast information at decision time is an untested project gap; descriptive repricing toward forecast disagreement is absent.
-- C: DISFAVORED — Implementation or numerical methodology defects masked or blocked prior H4 power classification.
-- D: NOT_TESTED — Residual station settlement target uncertainty limits endpoint establishment from frozen local evidence.
-- E: SUPPORTED — CLOB price missingness and resolution reduce the held-out comparable labelled-priced sample relative to test feature rows.
-- F: PLAUSIBLE — Capability class C grid-to-station bucket bridge and observed native bucket geometries constrain forecast probability construction.
-- G: NOT_TESTED — Native ECMWF ensemble member spread as a forecast probability input is an untested project gap in local evidence.
-- H: SUPPORTED — Descriptive post-decision repricing toward forecast disagreement is absent across prespecified horizons.
-- I: PLAUSIBLE — Clustered bootstrap uncertainty spans the practical threshold while the point estimate remains negative.
-- J: PLAUSIBLE — Finite held-out population size (event-family clusters and comparable rows) limits precision of incremental estimates.
-- K: NOT_TESTED — Hypothetical competitor data, station, or execution capabilities are untested project gaps; no competitor facts are asserted locally.
-- L: PLAUSIBLE — Residual scientific limits remain after repaired implementation and representation-correct H4 analysis.
+- A (idea itself): PLAUSIBLE — Held-out point incremental Brier delta is negative under the frozen market-only minus market+forecast orientation.
+- B (forecast data gap): NOT_TESTED — Native ECMWF ensemble member spread as a forecast probability input is an untested project gap in local evidence.
+- C (grid→station mismatch): PLAUSIBLE — Capability class C grid-to-station bucket bridge and observed native bucket geometries constrain forecast probability construction.
+- D (probabilization): PLAUSIBLE — Accepted deterministic ECMWF grid-to-bucket ordinal probabilization is calibration-bridge only; native ensemble spread probabilization is unavailable locally.
+- E (market incorporation): SUPPORTED — Descriptive post-decision repricing toward forecast disagreement is absent across prespecified horizons.
+- F (timing resolution): PLAUSIBLE_BUT_NOT_ESTABLISHED — Whether market prices already incorporate available forecast information at decision time is an untested project gap.
+- G (statistical power): PLAUSIBLE — Clustered bootstrap uncertainty spans the practical threshold while the point estimate remains negative.
+- H (class imbalance/universe): PLAUSIBLE — Finite held-out population size (event-family clusters and comparable rows) limits precision of incremental estimates.
+- I (price evidence): SUPPORTED — CLOB price missingness and resolution reduce the held-out comparable labelled-priced sample relative to test feature rows.
+- J (settlement semantics): NOT_TESTED — Residual station settlement target uncertainty limits endpoint establishment from frozen local evidence.
+- K (implementation quality): DISFAVORED — Implementation or numerical methodology defects masked or blocked prior H4 power classification.
+- L (hypothetical stronger trader): NOT_TESTED — Hypothetical competitor data, station, or execution capabilities are untested project gaps; no competitor facts are asserted locally.
 
 ## 11. Root Cause Rankings
 

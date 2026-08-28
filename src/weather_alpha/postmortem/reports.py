@@ -236,7 +236,9 @@ def _decision_md(payload: dict[str, Any]) -> list[str]:
 def _project_gap_md(payload: dict[str, Any]) -> list[str]:
     lines = ["# Project Gap Analysis", ""]
     for gap in payload.get("gaps") or []:
-        lines.append(f"- {gap['gap_id']}: {gap['local_status']} ({gap['category']})")
+        root_cause = gap.get("root_cause_id")
+        suffix = f" [root cause {root_cause}]" if root_cause else ""
+        lines.append(f"- {gap['gap_id']}: {gap['local_status']} ({gap['category']}){suffix}")
     lines.extend(
         ["", str((payload.get("hypothetical_competitor_advantage") or {}).get("statement")), ""]
     )
@@ -355,6 +357,7 @@ def write_postmortem_diagnostics(
         [
             {
                 "cause_id": cause_id,
+                "taxonomy": entry["taxonomy"],
                 "classification": entry["classification"],
                 "statement": entry["statement"],
                 "classification_rationale": entry["classification_rationale"],
@@ -367,6 +370,7 @@ def write_postmortem_diagnostics(
         [
             {
                 "gap_id": gap["gap_id"],
+                "root_cause_id": gap.get("root_cause_id"),
                 "category": gap["category"],
                 "local_status": gap["local_status"],
                 "hypothesis_blocked": gap["hypothesis_blocked"],

@@ -45,6 +45,7 @@ def build_project_gap_analysis(
     gaps = [
         {
             "gap_id": "continuous_station_realization",
+            "root_cause_id": "J",
             "category": "data",
             "description": (
                 "Exact continuous Wunderground station daily highest temperature is "
@@ -69,6 +70,7 @@ def build_project_gap_analysis(
         },
         {
             "gap_id": "native_ensemble_member_payloads",
+            "root_cause_id": "B",
             "category": "data",
             "description": (
                 "Immutable native ECMWF ensemble historical member payloads with raw-byte "
@@ -91,6 +93,7 @@ def build_project_gap_analysis(
         },
         {
             "gap_id": "pre_decision_clob_price_coverage",
+            "root_cause_id": "I",
             "category": "data",
             "description": (
                 "Held-out rows lack comparable labelled-priced coverage when pre-decision "
@@ -113,6 +116,7 @@ def build_project_gap_analysis(
         },
         {
             "gap_id": "descriptive_repricing_signal",
+            "root_cause_id": "E",
             "category": "analysis",
             "description": (
                 "Corrected descriptive CLOB repricing toward forecast disagreement is "
@@ -152,6 +156,7 @@ def build_project_gap_analysis(
         },
         {
             "gap_id": "heldout_test_row_to_comparable_conversion",
+            "root_cause_id": "H",
             "category": "population",
             "description": (
                 "570 test feature rows materialize to 436 held-out comparable score rows."

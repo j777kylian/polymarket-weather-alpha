@@ -25,94 +25,10 @@
       ],
       "classification": "PLAUSIBLE",
       "classification_rationale": "Point delta is negative, but bootstrap CI upper exceeds the practical threshold; uncertainty remains, not a positive finding.",
-      "statement": "Held-out point incremental Brier delta is negative under the frozen market-only minus market+forecast orientation."
+      "statement": "Held-out point incremental Brier delta is negative under the frozen market-only minus market+forecast orientation.",
+      "taxonomy": "idea itself"
     },
     "B": {
-      "citations": [
-        {
-          "artifact_path": "reports/postmortem/market_repricing.json",
-          "field": "False",
-          "json_pointer": "/supported"
-        },
-        {
-          "artifact_path": "reports/postmortem/market_repricing.json",
-          "field": "CORRECTED_DESCRIPTIVE_ONLY",
-          "json_pointer": "/clob_overlay"
-        }
-      ],
-      "classification": "PLAUSIBLE_BUT_NOT_ESTABLISHED",
-      "classification_rationale": "H2 corrected descriptive overlay finds no supported repricing horizons; this does not establish or refute pre-decision information incorporation.",
-      "statement": "Whether market prices already incorporate available forecast information at decision time is an untested project gap; descriptive repricing toward forecast disagreement is absent."
-    },
-    "C": {
-      "citations": [
-        {
-          "artifact_path": "reports/postmortem/statistical_power.json",
-          "field": "COMPLETE",
-          "json_pointer": "/status"
-        },
-        {
-          "artifact_path": "reports/postmortem/statistical_power.json",
-          "field": "True",
-          "json_pointer": "/representation_contract/float64_json_exact_match"
-        }
-      ],
-      "classification": "DISFAVORED",
-      "classification_rationale": "H4 status is COMPLETE with float64 JSON exact match to pinned Phase45 artifact; Decimal mismatch is diagnostic-only.",
-      "statement": "Implementation or numerical methodology defects masked or blocked prior H4 power classification."
-    },
-    "D": {
-      "citations": [
-        {
-          "artifact_path": "reports/postmortem/forecast_target_quality.json",
-          "field": "NOT_ESTABLISHED",
-          "json_pointer": "/endpoint_status"
-        },
-        {
-          "artifact_path": "reports/postmortem/forecast_target_quality.json",
-          "field": "True",
-          "json_pointer": "/continuous_station_realization_unavailable_locally"
-        }
-      ],
-      "classification": "NOT_TESTED",
-      "classification_rationale": "H1 endpoint_status is NOT_ESTABLISHED; continuous station realization is unavailable locally without an additive source protocol.",
-      "statement": "Residual station settlement target uncertainty limits endpoint establishment from frozen local evidence."
-    },
-    "E": {
-      "citations": [
-        {
-          "artifact_path": "reports/phase45/phase45_final.json",
-          "field": "134",
-          "json_pointer": "/robustness/missing_price_conditional/sample_count"
-        },
-        {
-          "artifact_path": "reports/postmortem/statistical_power.json",
-          "field": "436",
-          "json_pointer": "/comparable_labelled_priced_count"
-        }
-      ],
-      "classification": "SUPPORTED",
-      "classification_rationale": "Phase45 robustness missing_price_conditional sample_count documents 134 excluded rows; 436 comparable rows remain on held-out test scope.",
-      "statement": "CLOB price missingness and resolution reduce the held-out comparable labelled-priced sample relative to test feature rows."
-    },
-    "F": {
-      "citations": [
-        {
-          "artifact_path": "reports/phase45/evidence_capability.json",
-          "field": "C",
-          "json_pointer": "/capability_class"
-        },
-        {
-          "artifact_path": "reports/phase45/evidence_capability.json",
-          "field": "BUCKET_OUTCOME_CALIBRATION_ONLY",
-          "json_pointer": "/capability_label"
-        }
-      ],
-      "classification": "PLAUSIBLE",
-      "classification_rationale": "Evidence states capability_class C and bucket calibration bridge only; no stronger class-mix causal claim is made.",
-      "statement": "Capability class C grid-to-station bucket bridge and observed native bucket geometries constrain forecast probability construction."
-    },
-    "G": {
       "citations": [
         {
           "artifact_path": "reports/postmortem/ensemble_pilot.json",
@@ -127,9 +43,46 @@
       ],
       "classification": "NOT_TESTED",
       "classification_rationale": "H3 feasibility_status is NOT_FEASIBLE: immutable native ensemble member payloads and raw byte digest mapping are unavailable locally; no uplift claim is made.",
-      "statement": "Native ECMWF ensemble member spread as a forecast probability input is an untested project gap in local evidence."
+      "statement": "Native ECMWF ensemble member spread as a forecast probability input is an untested project gap in local evidence.",
+      "taxonomy": "forecast data gap"
     },
-    "H": {
+    "C": {
+      "citations": [
+        {
+          "artifact_path": "reports/phase45/evidence_capability.json",
+          "field": "C",
+          "json_pointer": "/capability_class"
+        },
+        {
+          "artifact_path": "reports/phase45/evidence_capability.json",
+          "field": "BUCKET_OUTCOME_CALIBRATION_ONLY",
+          "json_pointer": "/capability_label"
+        }
+      ],
+      "classification": "PLAUSIBLE",
+      "classification_rationale": "Evidence states capability_class C and bucket calibration bridge only; no stronger class-mix causal claim is made.",
+      "statement": "Capability class C grid-to-station bucket bridge and observed native bucket geometries constrain forecast probability construction.",
+      "taxonomy": "grid\u2192station mismatch"
+    },
+    "D": {
+      "citations": [
+        {
+          "artifact_path": "reports/phase45/evidence_capability.json",
+          "field": "BUCKET_OUTCOME_CALIBRATION_ONLY",
+          "json_pointer": "/capability_label"
+        },
+        {
+          "artifact_path": "reports/phase45/evidence_capability.json",
+          "field": "False",
+          "json_pointer": "/ensemble_members_present"
+        }
+      ],
+      "classification": "PLAUSIBLE",
+      "classification_rationale": "Evidence capability_label is BUCKET_OUTCOME_CALIBRATION_ONLY with ensemble_members_present=false; no native ECMWF bucket probability is available.",
+      "statement": "Accepted deterministic ECMWF grid-to-bucket ordinal probabilization is calibration-bridge only; native ensemble spread probabilization is unavailable locally.",
+      "taxonomy": "probabilization"
+    },
+    "E": {
       "citations": [
         {
           "artifact_path": "reports/postmortem/market_repricing.json",
@@ -144,9 +97,28 @@
       ],
       "classification": "SUPPORTED",
       "classification_rationale": "H2 supported=false with zero supported_horizons under corrected descriptive-only CLOB overlay.",
-      "statement": "Descriptive post-decision repricing toward forecast disagreement is absent across prespecified horizons."
+      "statement": "Descriptive post-decision repricing toward forecast disagreement is absent across prespecified horizons.",
+      "taxonomy": "market incorporation"
     },
-    "I": {
+    "F": {
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/market_repricing.json",
+          "field": "False",
+          "json_pointer": "/supported"
+        },
+        {
+          "artifact_path": "reports/postmortem/market_repricing.json",
+          "field": "CORRECTED_DESCRIPTIVE_ONLY",
+          "json_pointer": "/clob_overlay"
+        }
+      ],
+      "classification": "PLAUSIBLE_BUT_NOT_ESTABLISHED",
+      "classification_rationale": "H2 corrected descriptive overlay finds no supported repricing horizons; this does not establish or refute pre-decision information incorporation.",
+      "statement": "Whether market prices already incorporate available forecast information at decision time is an untested project gap.",
+      "taxonomy": "timing resolution"
+    },
+    "G": {
       "citations": [
         {
           "artifact_path": "reports/postmortem/statistical_power.json",
@@ -161,9 +133,10 @@
       ],
       "classification": "PLAUSIBLE",
       "classification_rationale": "H4 power_category is POSITIVE_EDGE_PLAUSIBLE because CI upper exceeds 0.005, but this is not a positive finding given the negative point.",
-      "statement": "Clustered bootstrap uncertainty spans the practical threshold while the point estimate remains negative."
+      "statement": "Clustered bootstrap uncertainty spans the practical threshold while the point estimate remains negative.",
+      "taxonomy": "statistical power"
     },
-    "J": {
+    "H": {
       "citations": [
         {
           "artifact_path": "reports/postmortem/statistical_power.json",
@@ -178,9 +151,64 @@
       ],
       "classification": "PLAUSIBLE",
       "classification_rationale": "Prespecified held-out scope reports 90 event-family clusters and 436 comparable labelled-priced rows with 2000 bootstrap replications.",
-      "statement": "Finite held-out population size (event-family clusters and comparable rows) limits precision of incremental estimates."
+      "statement": "Finite held-out population size (event-family clusters and comparable rows) limits precision of incremental estimates.",
+      "taxonomy": "class imbalance/universe"
+    },
+    "I": {
+      "citations": [
+        {
+          "artifact_path": "reports/phase45/phase45_final.json",
+          "field": "134",
+          "json_pointer": "/robustness/missing_price_conditional/sample_count"
+        },
+        {
+          "artifact_path": "reports/postmortem/statistical_power.json",
+          "field": "436",
+          "json_pointer": "/comparable_labelled_priced_count"
+        }
+      ],
+      "classification": "SUPPORTED",
+      "classification_rationale": "Phase45 robustness missing_price_conditional sample_count documents 134 excluded rows; 436 comparable rows remain on held-out test scope.",
+      "statement": "CLOB price missingness and resolution reduce the held-out comparable labelled-priced sample relative to test feature rows.",
+      "taxonomy": "price evidence"
+    },
+    "J": {
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/forecast_target_quality.json",
+          "field": "NOT_ESTABLISHED",
+          "json_pointer": "/endpoint_status"
+        },
+        {
+          "artifact_path": "reports/postmortem/forecast_target_quality.json",
+          "field": "True",
+          "json_pointer": "/continuous_station_realization_unavailable_locally"
+        }
+      ],
+      "classification": "NOT_TESTED",
+      "classification_rationale": "H1 endpoint_status is NOT_ESTABLISHED; continuous station realization is unavailable locally without an additive source protocol.",
+      "statement": "Residual station settlement target uncertainty limits endpoint establishment from frozen local evidence.",
+      "taxonomy": "settlement semantics"
     },
     "K": {
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/statistical_power.json",
+          "field": "COMPLETE",
+          "json_pointer": "/status"
+        },
+        {
+          "artifact_path": "reports/postmortem/statistical_power.json",
+          "field": "True",
+          "json_pointer": "/representation_contract/float64_json_exact_match"
+        }
+      ],
+      "classification": "DISFAVORED",
+      "classification_rationale": "H4 status is COMPLETE with float64 JSON exact match to pinned Phase45 artifact; Decimal mismatch is diagnostic-only.",
+      "statement": "Implementation or numerical methodology defects masked or blocked prior H4 power classification.",
+      "taxonomy": "implementation quality"
+    },
+    "L": {
       "citations": [
         {
           "artifact_path": "reports/postmortem/forecast_target_quality.json",
@@ -195,25 +223,23 @@
       ],
       "classification": "NOT_TESTED",
       "classification_rationale": "No competitor artifacts exist in the repository; documented local gaps are not evidence about any specific competitor capability.",
-      "statement": "Hypothetical competitor data, station, or execution capabilities are untested project gaps; no competitor facts are asserted locally."
-    },
-    "L": {
-      "citations": [
-        {
-          "artifact_path": "reports/phase45/phase45_final.json",
-          "field": "D_NO_RELIABLE_INCREMENTAL_SIGNAL",
-          "json_pointer": "/final_conclusion/decision"
-        },
-        {
-          "artifact_path": "reports/postmortem/statistical_power.json",
-          "field": "COMPLETE",
-          "json_pointer": "/status"
-        }
-      ],
-      "classification": "PLAUSIBLE",
-      "classification_rationale": "Phase45 final conclusion is D_NO_RELIABLE_INCREMENTAL_SIGNAL with negative held-out deltas after numerical repair.",
-      "statement": "Residual scientific limits remain after repaired implementation and representation-correct H4 analysis."
+      "statement": "Hypothetical competitor data, station, or execution capabilities are untested project gaps; no competitor facts are asserted locally.",
+      "taxonomy": "hypothetical stronger trader"
     }
   },
-  "phase45_final_json_sha256": "656e8d6ffad9e69fba0e112af87e169e66c499e041487efbbb65580703db3ca4"
+  "phase45_final_json_sha256": "656e8d6ffad9e69fba0e112af87e169e66c499e041487efbbb65580703db3ca4",
+  "taxonomy": {
+    "A": "idea itself",
+    "B": "forecast data gap",
+    "C": "grid\u2192station mismatch",
+    "D": "probabilization",
+    "E": "market incorporation",
+    "F": "timing resolution",
+    "G": "statistical power",
+    "H": "class imbalance/universe",
+    "I": "price evidence",
+    "J": "settlement semantics",
+    "K": "implementation quality",
+    "L": "hypothetical stronger trader"
+  }
 }

@@ -16,6 +16,20 @@ from weather_alpha.postmortem.h5_synthesis import (
 )
 
 ROOT_CAUSE_IDS = tuple("ABCDEFGHIJKL")
+ROOT_CAUSE_TAXONOMY: dict[str, str] = {
+    "A": "idea itself",
+    "B": "forecast data gap",
+    "C": "grid→station mismatch",
+    "D": "probabilization",
+    "E": "market incorporation",
+    "F": "timing resolution",
+    "G": "statistical power",
+    "H": "class imbalance/universe",
+    "I": "price evidence",
+    "J": "settlement semantics",
+    "K": "implementation quality",
+    "L": "hypothetical stronger trader",
+}
 ROOT_CAUSE_CLASSIFICATIONS = frozenset(
     {"SUPPORTED", "PLAUSIBLE", "PLAUSIBLE_BUT_NOT_ESTABLISHED", "DISFAVORED", "NOT_TESTED"}
 )
@@ -23,6 +37,7 @@ ROOT_CAUSE_CLASSIFICATIONS = frozenset(
 __all__ = [
     "ROOT_CAUSE_CLASSIFICATIONS",
     "ROOT_CAUSE_IDS",
+    "ROOT_CAUSE_TAXONOMY",
     "assert_citation_resolves",
     "build_root_cause_matrix",
     "build_root_cause_ranking",
@@ -137,6 +152,7 @@ def build_root_cause_matrix(
 
     causes: dict[str, dict[str, Any]] = {
         "A": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["A"],
             "statement": (
                 "Held-out point incremental Brier delta is negative under the frozen "
                 "market-only minus market+forecast orientation."
@@ -157,124 +173,7 @@ def build_root_cause_matrix(
             ],
         },
         "B": {
-            "statement": (
-                "Whether market prices already incorporate available forecast information "
-                "at decision time is an untested project gap; descriptive repricing toward "
-                "forecast disagreement is absent."
-            ),
-            "classification": "PLAUSIBLE_BUT_NOT_ESTABLISHED",
-            "classification_rationale": (
-                "H2 corrected descriptive overlay finds no supported repricing horizons; "
-                "this does not establish or refute pre-decision information incorporation."
-            ),
-            "citations": [
-                _citation(
-                    artifact_path="reports/postmortem/market_repricing.json",
-                    json_pointer="/supported",
-                    field=str(h2.get("supported")),
-                ),
-                _citation(
-                    artifact_path="reports/postmortem/market_repricing.json",
-                    json_pointer="/clob_overlay",
-                    field=str(h2.get("clob_overlay")),
-                ),
-            ],
-        },
-        "C": {
-            "statement": (
-                "Implementation or numerical methodology defects masked or blocked prior "
-                "H4 power classification."
-            ),
-            "classification": "DISFAVORED",
-            "classification_rationale": (
-                "H4 status is COMPLETE with float64 JSON exact match to pinned Phase45 "
-                "artifact; Decimal mismatch is diagnostic-only."
-            ),
-            "citations": [
-                _citation(
-                    artifact_path="reports/postmortem/statistical_power.json",
-                    json_pointer="/status",
-                    field=str(h4.get("status")),
-                ),
-                _citation(
-                    artifact_path="reports/postmortem/statistical_power.json",
-                    json_pointer="/representation_contract/float64_json_exact_match",
-                    field=str(
-                        (h4.get("representation_contract") or {}).get("float64_json_exact_match")
-                    ),
-                ),
-            ],
-        },
-        "D": {
-            "statement": (
-                "Residual station settlement target uncertainty limits endpoint "
-                "establishment from frozen local evidence."
-            ),
-            "classification": "NOT_TESTED",
-            "classification_rationale": (
-                "H1 endpoint_status is NOT_ESTABLISHED; continuous station realization "
-                "is unavailable locally without an additive source protocol."
-            ),
-            "citations": [
-                _citation(
-                    artifact_path="reports/postmortem/forecast_target_quality.json",
-                    json_pointer="/endpoint_status",
-                    field=str(h1.get("endpoint_status")),
-                ),
-                _citation(
-                    artifact_path="reports/postmortem/forecast_target_quality.json",
-                    json_pointer="/continuous_station_realization_unavailable_locally",
-                    field=str(h1.get("continuous_station_realization_unavailable_locally")),
-                ),
-            ],
-        },
-        "E": {
-            "statement": (
-                "CLOB price missingness and resolution reduce the held-out comparable "
-                "labelled-priced sample relative to test feature rows."
-            ),
-            "classification": "SUPPORTED",
-            "classification_rationale": (
-                "Phase45 robustness missing_price_conditional sample_count documents "
-                "134 excluded rows; 436 comparable rows remain on held-out test scope."
-            ),
-            "citations": [
-                _citation(
-                    artifact_path="reports/phase45/phase45_final.json",
-                    json_pointer="/robustness/missing_price_conditional/sample_count",
-                    field=str(missing_price.get("sample_count")),
-                ),
-                _citation(
-                    artifact_path="reports/postmortem/statistical_power.json",
-                    json_pointer="/comparable_labelled_priced_count",
-                    field=str(h4.get("comparable_labelled_priced_count")),
-                ),
-            ],
-        },
-        "F": {
-            "statement": (
-                "Capability class C grid-to-station bucket bridge and observed native "
-                "bucket geometries constrain forecast probability construction."
-            ),
-            "classification": "PLAUSIBLE",
-            "classification_rationale": (
-                "Evidence states capability_class C and bucket calibration bridge only; "
-                "no stronger class-mix causal claim is made."
-            ),
-            "citations": [
-                _citation(
-                    artifact_path="reports/phase45/evidence_capability.json",
-                    json_pointer="/capability_class",
-                    field=str(capability.get("capability_class")),
-                ),
-                _citation(
-                    artifact_path="reports/phase45/evidence_capability.json",
-                    json_pointer="/capability_label",
-                    field=str(capability.get("capability_label")),
-                ),
-            ],
-        },
-        "G": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["B"],
             "statement": (
                 "Native ECMWF ensemble member spread as a forecast probability input is "
                 "an untested project gap in local evidence."
@@ -298,7 +197,58 @@ def build_root_cause_matrix(
                 ),
             ],
         },
-        "H": {
+        "C": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["C"],
+            "statement": (
+                "Capability class C grid-to-station bucket bridge and observed native "
+                "bucket geometries constrain forecast probability construction."
+            ),
+            "classification": "PLAUSIBLE",
+            "classification_rationale": (
+                "Evidence states capability_class C and bucket calibration bridge only; "
+                "no stronger class-mix causal claim is made."
+            ),
+            "citations": [
+                _citation(
+                    artifact_path="reports/phase45/evidence_capability.json",
+                    json_pointer="/capability_class",
+                    field=str(capability.get("capability_class")),
+                ),
+                _citation(
+                    artifact_path="reports/phase45/evidence_capability.json",
+                    json_pointer="/capability_label",
+                    field=str(capability.get("capability_label")),
+                ),
+            ],
+        },
+        "D": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["D"],
+            "statement": (
+                "Accepted deterministic ECMWF grid-to-bucket ordinal probabilization is "
+                "calibration-bridge only; native ensemble spread probabilization is "
+                "unavailable locally."
+            ),
+            "classification": "PLAUSIBLE",
+            "classification_rationale": (
+                "Evidence capability_label is BUCKET_OUTCOME_CALIBRATION_ONLY with "
+                "ensemble_members_present=false; no native ECMWF bucket probability is "
+                "available."
+            ),
+            "citations": [
+                _citation(
+                    artifact_path="reports/phase45/evidence_capability.json",
+                    json_pointer="/capability_label",
+                    field=str(capability.get("capability_label")),
+                ),
+                _citation(
+                    artifact_path="reports/phase45/evidence_capability.json",
+                    json_pointer="/ensemble_members_present",
+                    field=str(capability.get("ensemble_members_present")),
+                ),
+            ],
+        },
+        "E": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["E"],
             "statement": (
                 "Descriptive post-decision repricing toward forecast disagreement is absent "
                 "across prespecified horizons."
@@ -321,7 +271,32 @@ def build_root_cause_matrix(
                 ),
             ],
         },
-        "I": {
+        "F": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["F"],
+            "statement": (
+                "Whether market prices already incorporate available forecast information "
+                "at decision time is an untested project gap."
+            ),
+            "classification": "PLAUSIBLE_BUT_NOT_ESTABLISHED",
+            "classification_rationale": (
+                "H2 corrected descriptive overlay finds no supported repricing horizons; "
+                "this does not establish or refute pre-decision information incorporation."
+            ),
+            "citations": [
+                _citation(
+                    artifact_path="reports/postmortem/market_repricing.json",
+                    json_pointer="/supported",
+                    field=str(h2.get("supported")),
+                ),
+                _citation(
+                    artifact_path="reports/postmortem/market_repricing.json",
+                    json_pointer="/clob_overlay",
+                    field=str(h2.get("clob_overlay")),
+                ),
+            ],
+        },
+        "G": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["G"],
             "statement": (
                 "Clustered bootstrap uncertainty spans the practical threshold while the "
                 "point estimate remains negative."
@@ -346,7 +321,8 @@ def build_root_cause_matrix(
                 ),
             ],
         },
-        "J": {
+        "H": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["H"],
             "statement": (
                 "Finite held-out population size (event-family clusters and comparable rows) "
                 "limits precision of incremental estimates."
@@ -369,7 +345,82 @@ def build_root_cause_matrix(
                 ),
             ],
         },
+        "I": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["I"],
+            "statement": (
+                "CLOB price missingness and resolution reduce the held-out comparable "
+                "labelled-priced sample relative to test feature rows."
+            ),
+            "classification": "SUPPORTED",
+            "classification_rationale": (
+                "Phase45 robustness missing_price_conditional sample_count documents "
+                "134 excluded rows; 436 comparable rows remain on held-out test scope."
+            ),
+            "citations": [
+                _citation(
+                    artifact_path="reports/phase45/phase45_final.json",
+                    json_pointer="/robustness/missing_price_conditional/sample_count",
+                    field=str(missing_price.get("sample_count")),
+                ),
+                _citation(
+                    artifact_path="reports/postmortem/statistical_power.json",
+                    json_pointer="/comparable_labelled_priced_count",
+                    field=str(h4.get("comparable_labelled_priced_count")),
+                ),
+            ],
+        },
+        "J": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["J"],
+            "statement": (
+                "Residual station settlement target uncertainty limits endpoint "
+                "establishment from frozen local evidence."
+            ),
+            "classification": "NOT_TESTED",
+            "classification_rationale": (
+                "H1 endpoint_status is NOT_ESTABLISHED; continuous station realization "
+                "is unavailable locally without an additive source protocol."
+            ),
+            "citations": [
+                _citation(
+                    artifact_path="reports/postmortem/forecast_target_quality.json",
+                    json_pointer="/endpoint_status",
+                    field=str(h1.get("endpoint_status")),
+                ),
+                _citation(
+                    artifact_path="reports/postmortem/forecast_target_quality.json",
+                    json_pointer="/continuous_station_realization_unavailable_locally",
+                    field=str(h1.get("continuous_station_realization_unavailable_locally")),
+                ),
+            ],
+        },
         "K": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["K"],
+            "statement": (
+                "Implementation or numerical methodology defects masked or blocked prior "
+                "H4 power classification."
+            ),
+            "classification": "DISFAVORED",
+            "classification_rationale": (
+                "H4 status is COMPLETE with float64 JSON exact match to pinned Phase45 "
+                "artifact; Decimal mismatch is diagnostic-only."
+            ),
+            "citations": [
+                _citation(
+                    artifact_path="reports/postmortem/statistical_power.json",
+                    json_pointer="/status",
+                    field=str(h4.get("status")),
+                ),
+                _citation(
+                    artifact_path="reports/postmortem/statistical_power.json",
+                    json_pointer="/representation_contract/float64_json_exact_match",
+                    field=str(
+                        (h4.get("representation_contract") or {}).get("float64_json_exact_match")
+                    ),
+                ),
+            ],
+        },
+        "L": {
+            "taxonomy": ROOT_CAUSE_TAXONOMY["L"],
             "statement": (
                 "Hypothetical competitor data, station, or execution capabilities are "
                 "untested project gaps; no competitor facts are asserted locally."
@@ -392,29 +443,6 @@ def build_root_cause_matrix(
                 ),
             ],
         },
-        "L": {
-            "statement": (
-                "Residual scientific limits remain after repaired implementation and "
-                "representation-correct H4 analysis."
-            ),
-            "classification": "PLAUSIBLE",
-            "classification_rationale": (
-                "Phase45 final conclusion is D_NO_RELIABLE_INCREMENTAL_SIGNAL with "
-                "negative held-out deltas after numerical repair."
-            ),
-            "citations": [
-                _citation(
-                    artifact_path="reports/phase45/phase45_final.json",
-                    json_pointer="/final_conclusion/decision",
-                    field=str((phase45.get("final_conclusion") or {}).get("decision")),
-                ),
-                _citation(
-                    artifact_path="reports/postmortem/statistical_power.json",
-                    json_pointer="/status",
-                    field=str(h4.get("status")),
-                ),
-            ],
-        },
     }
 
     for cause_id in ROOT_CAUSE_IDS:
@@ -426,6 +454,7 @@ def build_root_cause_matrix(
         "cause_ids": list(ROOT_CAUSE_IDS),
         "causes": causes,
         "phase45_final_json_sha256": PHASE45_FINAL_JSON_SHA256,
+        "taxonomy": dict(ROOT_CAUSE_TAXONOMY),
     }
     if (
         decision.get("frozen_decision_contract_status")
@@ -444,38 +473,38 @@ def build_root_cause_ranking(*, matrix: dict[str, Any]) -> dict[str, Any]:
         "DISFAVORED": 4,
     }
     research_value = {
-        "C": "LOW",
-        "H": "MEDIUM",
-        "E": "MEDIUM",
-        "I": "MEDIUM",
-        "G": "HIGH",
-        "D": "HIGH",
-        "L": "MEDIUM",
-        "B": "MEDIUM",
         "A": "MEDIUM",
-        "F": "LOW",
-        "J": "LOW",
+        "B": "HIGH",
+        "C": "LOW",
+        "D": "HIGH",
+        "E": "MEDIUM",
+        "F": "MEDIUM",
+        "G": "MEDIUM",
+        "H": "LOW",
+        "I": "MEDIUM",
+        "J": "HIGH",
         "K": "LOW",
+        "L": "LOW",
     }
     resolve_test = {
-        "G": (
+        "A": "Predeclared held-out replication under unchanged Phase45 comparator.",
+        "B": (
             "Committed additive native ensemble member protocol with immutable raw-byte "
             "provenance sufficient for fixed H3 pilot."
         ),
-        "D": (
+        "C": "Capability upgrade only under accepted additive source protocol.",
+        "D": "Stronger probabilization protocol under accepted additive source authorization.",
+        "E": "Repeat H2 on expanded corrected CLOB history if authorized.",
+        "F": "Extended descriptive repricing study with unchanged PIT overlay.",
+        "G": "Independent replication with unchanged prespecified bootstrap contract.",
+        "H": "Larger accepted event-family population under unchanged split policy.",
+        "I": "Price-resolution protocol improving pre-decision CLOB coverage on held-out rows.",
+        "J": (
             "Separately approved continuous-station settlement source protocol with "
             "immutable provenance."
         ),
-        "E": "Price-resolution protocol improving pre-decision CLOB coverage on held-out rows.",
-        "H": "Repeat H2 on expanded corrected CLOB history if authorized.",
-        "I": "Independent replication with unchanged prespecified bootstrap contract.",
-        "C": "None required; defect repaired and verified by H4 COMPLETE status.",
-        "A": "Predeclared held-out replication under unchanged Phase45 comparator.",
-        "B": "Extended descriptive repricing study with unchanged PIT overlay.",
-        "F": "Capability upgrade only under accepted additive source protocol.",
-        "J": "Larger accepted event-family population under unchanged split policy.",
-        "K": "Not testable from local repository evidence.",
-        "L": "Synthesis after authorized gap closure experiments.",
+        "K": "None required; defect repaired and verified by H4 COMPLETE status.",
+        "L": "Not testable from local repository evidence.",
     }
     confidence = {
         "SUPPORTED": "HIGH",
@@ -493,6 +522,7 @@ def build_root_cause_ranking(*, matrix: dict[str, Any]) -> dict[str, Any]:
         rows.append(
             {
                 "cause_id": cause_id,
+                "taxonomy": entry["taxonomy"],
                 "classification": entry["classification"],
                 "confidence": confidence[entry["classification"]],
                 "evidence_strength": entry["classification"],

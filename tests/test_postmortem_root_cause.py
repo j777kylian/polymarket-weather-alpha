@@ -15,6 +15,7 @@ from weather_alpha.postmortem.reports import write_postmortem_diagnostics_from_f
 from weather_alpha.postmortem.root_cause import (
     ROOT_CAUSE_CLASSIFICATIONS,
     ROOT_CAUSE_IDS,
+    ROOT_CAUSE_TAXONOMY,
     assert_citation_resolves,
     build_root_cause_matrix,
     build_root_cause_ranking,
@@ -77,13 +78,81 @@ def test_root_cause_classifications_mechanical(postmortem_bundle: dict[str, Any]
         report_root=Path("reports/postmortem"),
         diagnostics=postmortem_bundle,
     )
-    assert matrix["causes"]["C"]["classification"] == "DISFAVORED"
-    assert matrix["causes"]["D"]["classification"] == "NOT_TESTED"
-    assert matrix["causes"]["G"]["classification"] == "NOT_TESTED"
-    assert matrix["causes"]["H"]["classification"] == "SUPPORTED"
-    assert matrix["causes"]["K"]["classification"] == "NOT_TESTED"
-    assert matrix["causes"]["B"]["classification"] == "PLAUSIBLE_BUT_NOT_ESTABLISHED"
+    assert matrix["causes"]["K"]["classification"] == "DISFAVORED"
+    assert matrix["causes"]["J"]["classification"] == "NOT_TESTED"
+    assert matrix["causes"]["B"]["classification"] == "NOT_TESTED"
+    assert matrix["causes"]["E"]["classification"] == "SUPPORTED"
+    assert matrix["causes"]["I"]["classification"] == "SUPPORTED"
+    assert matrix["causes"]["L"]["classification"] == "NOT_TESTED"
+    assert matrix["causes"]["F"]["classification"] == "PLAUSIBLE_BUT_NOT_ESTABLISHED"
     assert matrix["causes"]["A"]["classification"] in {"PLAUSIBLE", "DISFAVORED", "SUPPORTED"}
+
+
+@pytest.mark.parametrize(
+    ("cause_id", "expected_pointer"),
+    [
+        (
+            "A",
+            "/heldout_deltas_from_canonical_final_logic/delta_brier_market_minus_market_forecast",
+        ),
+        ("B", "/pilot/feasibility_status"),
+        ("C", "/capability_class"),
+        ("D", "/capability_label"),
+        ("E", "/supported"),
+        ("F", "/clob_overlay"),
+        ("G", "/power_category"),
+        ("H", "/event_family_cluster_count"),
+        ("I", "/robustness/missing_price_conditional/sample_count"),
+        ("J", "/endpoint_status"),
+        ("K", "/status"),
+        ("L", "/new_collection"),
+    ],
+)
+def test_root_cause_taxonomy_evidence_mapping(
+    postmortem_bundle: dict[str, Any],
+    cause_id: str,
+    expected_pointer: str,
+) -> None:
+    matrix = build_root_cause_matrix(
+        report_root=Path("reports/postmortem"),
+        diagnostics=postmortem_bundle,
+    )
+    entry = matrix["causes"][cause_id]
+    assert entry["taxonomy"] == ROOT_CAUSE_TAXONOMY[cause_id]
+    pointers = {c["json_pointer"] for c in entry["citations"]}
+    assert expected_pointer in pointers, (
+        f"{cause_id} ({ROOT_CAUSE_TAXONOMY[cause_id]}) must cite {expected_pointer}"
+    )
+
+
+def test_root_cause_ranking_taxonomy_names_match_matrix(
+    postmortem_bundle: dict[str, Any],
+) -> None:
+    matrix = build_root_cause_matrix(
+        report_root=Path("reports/postmortem"),
+        diagnostics=postmortem_bundle,
+    )
+    ranking = build_root_cause_ranking(matrix=matrix)
+    for row in ranking["ranked_causes"]:
+        cause_id = row["cause_id"]
+        assert row["taxonomy"] == ROOT_CAUSE_TAXONOMY[cause_id]
+        assert row["taxonomy"] == matrix["causes"][cause_id]["taxonomy"]
+
+
+def test_root_cause_ranking_top_supported_are_market_incorporation_and_price_evidence(
+    postmortem_bundle: dict[str, Any],
+) -> None:
+    matrix = build_root_cause_matrix(
+        report_root=Path("reports/postmortem"),
+        diagnostics=postmortem_bundle,
+    )
+    ranking = build_root_cause_ranking(matrix=matrix)
+    top_two = ranking["ranked_causes"][:2]
+    assert {row["cause_id"] for row in top_two} == {"E", "I"}
+    assert top_two[0]["taxonomy"] == "market incorporation"
+    assert top_two[1]["taxonomy"] == "price evidence"
+    assert top_two[0]["why"] == matrix["causes"]["E"]["classification_rationale"]
+    assert "134 excluded rows" in top_two[1]["why"]
 
 
 def test_root_cause_no_stronger_causal_language(postmortem_bundle: dict[str, Any]) -> None:
@@ -121,6 +190,7 @@ def test_root_cause_ranking_has_required_fields(postmortem_bundle: dict[str, Any
     assert ranking["ranked_causes"]
     required = {
         "cause_id",
+        "taxonomy",
         "rank",
         "evidence_strength",
         "confidence",
@@ -195,18 +265,31 @@ def test_h4_complete_representation_contract(postmortem_bundle: dict[str, Any]) 
     assert h4["orientation"]["delta_positive_means"] == "improvement"
 
 
-def test_root_cause_e_citation_resolves_to_134(postmortem_bundle: dict[str, Any]) -> None:
+def test_root_cause_i_citation_resolves_to_134(postmortem_bundle: dict[str, Any]) -> None:
     matrix = build_root_cause_matrix(
         report_root=Path("reports/postmortem"),
         diagnostics=postmortem_bundle,
     )
-    e_citations = matrix["causes"]["E"]["citations"]
+    i_citations = matrix["causes"]["I"]["citations"]
     phase45_citation = next(
-        c for c in e_citations if c["artifact_path"] == "reports/phase45/phase45_final.json"
+        c for c in i_citations if c["artifact_path"] == "reports/phase45/phase45_final.json"
     )
     assert phase45_citation["json_pointer"] == "/robustness/missing_price_conditional/sample_count"
     assert phase45_citation["field"] == "134"
     assert_citation_resolves(phase45_citation, repo_root=Path("."))
+
+
+def test_project_gap_root_cause_mappings(postmortem_bundle: dict[str, Any]) -> None:
+    gap = build_project_gap_analysis(
+        report_root=Path("reports/postmortem"),
+        diagnostics=postmortem_bundle,
+    )
+    by_id = {row["gap_id"]: row.get("root_cause_id") for row in gap["gaps"]}
+    assert by_id["continuous_station_realization"] == "J"
+    assert by_id["native_ensemble_member_payloads"] == "B"
+    assert by_id["pre_decision_clob_price_coverage"] == "I"
+    assert by_id["descriptive_repricing_signal"] == "E"
+    assert by_id["heldout_test_row_to_comparable_conversion"] == "H"
 
 
 def test_project_gap_population_citations_resolve(postmortem_bundle: dict[str, Any]) -> None:

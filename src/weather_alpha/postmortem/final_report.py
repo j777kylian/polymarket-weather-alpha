@@ -8,6 +8,7 @@ from weather_alpha.postmortem.h5_synthesis import (
     FROZEN_DECISION_CONTRACT_STATUS_OVERLAY_CONFLICT,
     SCIENTIFIC_PROTOCOL_NOTE_OVERLAY,
 )
+from weather_alpha.postmortem.root_cause import ROOT_CAUSE_TAXONOMY
 
 __all__ = ["build_weather_alpha_postmortem_final", "render_final_markdown"]
 
@@ -225,7 +226,10 @@ def render_final_markdown(payload: dict[str, Any]) -> str:
                 lines.append(SCIENTIFIC_PROTOCOL_NOTE_OVERLAY)
                 lines.append("")
             for cause_id, entry in payload["root_cause_matrix"]["causes"].items():
-                lines.append(f"- {cause_id}: {entry['classification']} — {entry['statement']}")
+                taxonomy = entry.get("taxonomy") or ROOT_CAUSE_TAXONOMY.get(cause_id, cause_id)
+                lines.append(
+                    f"- {cause_id} ({taxonomy}): {entry['classification']} — {entry['statement']}"
+                )
             lines.append("")
         elif title == "Three Postmortem Questions":
             for key, block in payload["three_questions"].items():
