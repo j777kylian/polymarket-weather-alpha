@@ -1,0 +1,128 @@
+{
+  "gaps": [
+    {
+      "category": "data",
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/forecast_target_quality.json",
+          "field": "NOT_ESTABLISHED",
+          "json_pointer": "/endpoint_status"
+        },
+        {
+          "artifact_path": "reports/phase45/evidence_capability.json",
+          "field": "False",
+          "json_pointer": "/exact_continuous_wunderground_station_realization_present"
+        }
+      ],
+      "description": "Exact continuous Wunderground station daily highest temperature is unavailable in the frozen local corpus.",
+      "gap_id": "continuous_station_realization",
+      "hypothesis_blocked": "H1",
+      "local_status": "ABSENT"
+    },
+    {
+      "category": "data",
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/ensemble_pilot.json",
+          "field": "NOT_FEASIBLE",
+          "json_pointer": "/pilot/feasibility_status"
+        },
+        {
+          "artifact_path": "reports/postmortem/ensemble_pilot.json",
+          "field": "immutable_raw_byte_digest_mapping_unavailable",
+          "json_pointer": "/pilot/feasibility_reason"
+        }
+      ],
+      "description": "Immutable native ECMWF ensemble historical member payloads with raw-byte digest mapping are unavailable for the fixed H3 pilot.",
+      "gap_id": "native_ensemble_member_payloads",
+      "hypothesis_blocked": "H3",
+      "local_status": "ABSENT"
+    },
+    {
+      "category": "data",
+      "citations": [
+        {
+          "artifact_path": "reports/phase45/phase45_final.json",
+          "field": "134",
+          "json_pointer": "/robustness/missing_price_conditional/sample_count"
+        },
+        {
+          "artifact_path": "reports/postmortem/statistical_power.json",
+          "field": "436",
+          "json_pointer": "/comparable_labelled_priced_count"
+        }
+      ],
+      "description": "Held-out rows lack comparable labelled-priced coverage when pre-decision CLOB prices are missing.",
+      "gap_id": "pre_decision_clob_price_coverage",
+      "hypothesis_blocked": "H4",
+      "local_status": "PARTIAL"
+    },
+    {
+      "category": "analysis",
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/market_repricing.json",
+          "field": "False",
+          "json_pointer": "/supported"
+        }
+      ],
+      "description": "Corrected descriptive CLOB repricing toward forecast disagreement is absent across prespecified horizons.",
+      "gap_id": "descriptive_repricing_signal",
+      "hypothesis_blocked": "H2",
+      "local_status": "ABSENT"
+    },
+    {
+      "category": "authorization",
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/forecast_target_quality.json",
+          "field": "True",
+          "json_pointer": "/requires_additive_source_protocol"
+        },
+        {
+          "artifact_path": "reports/postmortem/postmortem_decision.json",
+          "field": "False",
+          "json_pointer": "/credible_authorized_path_established"
+        }
+      ],
+      "description": "No committed additive source protocol exists in-repo for ensemble members or continuous-station endpoints sufficient to authorize the next experiment.",
+      "gap_id": "committed_additive_source_protocol",
+      "hypothesis_blocked": "decision",
+      "local_status": "ABSENT"
+    },
+    {
+      "category": "population",
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/snapshots/snapshot_materialization_report.json",
+          "field": "570",
+          "json_pointer": "/stages_completed/0/test_feature_row_count"
+        },
+        {
+          "artifact_path": "reports/postmortem/snapshots/snapshot_materialization_report.json",
+          "field": "436",
+          "json_pointer": "/stages_completed/5/heldout_score_row_count"
+        }
+      ],
+      "description": "570 test feature rows materialize to 436 held-out comparable score rows.",
+      "gap_id": "heldout_test_row_to_comparable_conversion",
+      "hypothesis_blocked": "H4",
+      "local_status": "DOCUMENTED"
+    }
+  ],
+  "hypothetical_competitor_advantage": {
+    "classification": "NOT_TESTED",
+    "statement": "Documented local data gaps are not evidence about any specific competitor capability; no competitor facts are asserted."
+  },
+  "implementation_defects": {
+    "citations": [
+      {
+        "artifact_path": "reports/postmortem/statistical_power.json",
+        "field": "COMPLETE",
+        "json_pointer": "/status"
+      }
+    ],
+    "classification": "REPAIRED",
+    "statement": "Prior H4 float64-vs-Decimal reproduction conflict was repaired; current residual limits are scientific and data-bound, not numerical-protocol blocking."
+  }
+}

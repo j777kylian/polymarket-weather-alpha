@@ -1,0 +1,43 @@
+{
+  "HIGHEST_VALUE_NEXT_EXPERIMENT": null,
+  "continue_reasons": [],
+  "credible_authorized_path_established": false,
+  "criteria": {
+    "credible_authorized_path_established": false,
+    "credible_authorized_path_id": null,
+    "h1_decision_input": false,
+    "h2_supported": false,
+    "h3_strong_or_modest": false,
+    "h4_continue_path_stage0_only": true,
+    "h4_power_category": "POSITIVE_EDGE_PLAUSIBLE",
+    "h4_status": "COMPLETE"
+  },
+  "decision": "PAUSE_WEATHER",
+  "decision_authority": "AUTHORIZED_POST_CONTRACT_DECISION_OVERLAY",
+  "decision_confidence": "HIGH",
+  "decision_overlay_rationale": "No evidenced credible authorized data acquisition or test path is established in local repository evidence; opportunity cost favors pausing despite prespecified contract continuation on H4 POSITIVE_EDGE_PLAUSIBLE alone.",
+  "frozen_decision_contract_status": "CONFLICT_WITH_AUTHORIZED_POST_CONTRACT_OVERLAY",
+  "h4_uncertainty_alone_continues": false,
+  "method_contract_version": "postmortem-method-contract-v1",
+  "next_hypothesis": null,
+  "opportunity_cost": "Further weather-alpha research without a committed additive data protocol consumes effort while H1/H3 block the prespecified highest-value experiments.",
+  "prespecified_contract_continue_reasons": [
+    "h4_power_inconclusive_or_positive_edge_plausible"
+  ],
+  "prespecified_contract_decision": "CONTINUE_WEATHER",
+  "re_open_evidence": [
+    "A committed additive source protocol with immutable native ensemble historical member payloads AND source provenance sufficient for the fixed H3 pilot.",
+    "A separately approved continuous-station and/or price-resolution protocol with immutable provenance sufficient for endpoint and coverage closure."
+  ],
+  "source_binding": {
+    "AUTHORITATIVE_PUBLICATION_FILE_SHA256": "98a2eec7e496c3aa4b2f144a20ffbcbd775cdc8af198144ed0a757695c040950",
+    "CANONICAL_CORRECTION_NAMESPACE": "data/phase35/historical/corrections/phase35-clob-correction-738f3d48dd0f",
+    "CORRECTION_LINEAGE_FILE_SHA256": "4b7bb8222618411661a3d427ccc595a4d67d99848e3e5883ca0a8540f9b0ee46",
+    "CORRECTION_MANIFEST_FILE_SHA256": "eee34234de07da0a7a88f0d027a9e6fcf13489ebb520bee06677b1c87f63e553",
+    "CORRECTION_PROGRESS_FILE_SHA256": "0e6c18170c389edd77e518588a5f93f3f833ccd542645f11b88ad9ccab734c49",
+    "CORRECTION_RECEIPT_FILE_SHA256": "fc94c36caccfad12ecd48e6e4f751cd5448bf2c25e93fbc5a2842d1f85649e3b",
+    "FREEZE_FILE_SHA256": "e04e11acc23e52d90c6ea506ec435d7bdc56ccb13fa9782160a9ac016d16266d",
+    "PARENT_ECMWF_NAMESPACE": "data/phase35/historical/collections/phase35-hist-2026-03-01-2026-05-29-56d17239452a",
+    "V2_CANONICAL_SHA256": "839ab6dc94d797a8e865429757c30479dcf74bf2971dcbd8183266e9874533ca"
+  }
+}

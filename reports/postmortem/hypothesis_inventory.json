@@ -1,0 +1,41 @@
+{
+  "hypotheses": [
+    {
+      "detail": {
+        "continuous_station_realization_unavailable_locally": true,
+        "endpoint_status": "NOT_ESTABLISHED"
+      },
+      "hypothesis_id": "H1",
+      "prespecified_statement": "Continuous station settlement target endpoint is not established from frozen local evidence alone.",
+      "status": "NOT_ESTABLISHED"
+    },
+    {
+      "detail": {
+        "consistent_direction": false,
+        "supported_horizons": []
+      },
+      "hypothesis_id": "H2",
+      "prespecified_statement": "Corrected descriptive CLOB overlay: current price at or before decision timestamp and forward price at or after decision+h, with event-relative and market-relative axes analyzed separately.",
+      "status": "NOT_SUPPORTED"
+    },
+    {
+      "detail": {
+        "qualified_local_candidate_count": 0,
+        "upgrade_modest": false,
+        "upgrade_strong": false
+      },
+      "hypothesis_id": "H3",
+      "prespecified_statement": "Local native ECMWF ensemble member feasibility using raw member frequency only under a fixed stratified deterministic pilot.",
+      "status": "NOT_FEASIBLE"
+    },
+    {
+      "detail": {
+        "delta_brier": "-0.0013086379767160428",
+        "power_category": "POSITIVE_EDGE_PLAUSIBLE"
+      },
+      "hypothesis_id": "H4",
+      "prespecified_statement": "Fixed practical Brier threshold and log-loss reporting with clustered bootstrap probabilities for positive incremental deltas.",
+      "status": "COMPLETE"
+    }
+  ]
+}

@@ -1,0 +1,677 @@
+{
+  "decision": {
+    "HIGHEST_VALUE_NEXT_EXPERIMENT": null,
+    "continue_reasons": [],
+    "credible_authorized_path_established": false,
+    "criteria": {
+      "credible_authorized_path_established": false,
+      "credible_authorized_path_id": null,
+      "h1_decision_input": false,
+      "h2_supported": false,
+      "h3_strong_or_modest": false,
+      "h4_continue_path_stage0_only": true,
+      "h4_power_category": "POSITIVE_EDGE_PLAUSIBLE",
+      "h4_status": "COMPLETE"
+    },
+    "decision": "PAUSE_WEATHER",
+    "decision_authority": "AUTHORIZED_POST_CONTRACT_DECISION_OVERLAY",
+    "decision_confidence": "HIGH",
+    "decision_overlay_rationale": "No evidenced credible authorized data acquisition or test path is established in local repository evidence; opportunity cost favors pausing despite prespecified contract continuation on H4 POSITIVE_EDGE_PLAUSIBLE alone.",
+    "frozen_decision_contract_status": "CONFLICT_WITH_AUTHORIZED_POST_CONTRACT_OVERLAY",
+    "h4_uncertainty_alone_continues": false,
+    "next_hypothesis": null,
+    "opportunity_cost": "Further weather-alpha research without a committed additive data protocol consumes effort while H1/H3 block the prespecified highest-value experiments.",
+    "prespecified_contract_continue_reasons": [
+      "h4_power_inconclusive_or_positive_edge_plausible"
+    ],
+    "prespecified_contract_decision": "CONTINUE_WEATHER",
+    "re_open_evidence": [
+      "A committed additive source protocol with immutable native ensemble historical member payloads AND source provenance sufficient for the fixed H3 pilot.",
+      "A separately approved continuous-station and/or price-resolution protocol with immutable provenance sufficient for endpoint and coverage closure."
+    ]
+  },
+  "decision_disclosure": {
+    "final_decision": "PAUSE_WEATHER",
+    "final_decision_authority": "AUTHORIZED_POST_CONTRACT_DECISION_OVERLAY",
+    "final_decision_overlay_rationale": "No evidenced credible authorized data acquisition or test path is established in local repository evidence; opportunity cost favors pausing despite prespecified contract continuation on H4 POSITIVE_EDGE_PLAUSIBLE alone.",
+    "frozen_decision_contract_status": "CONFLICT_WITH_AUTHORIZED_POST_CONTRACT_OVERLAY",
+    "prespecified_contract_continue_reasons": [
+      "h4_power_inconclusive_or_positive_edge_plausible"
+    ],
+    "prespecified_contract_decision": "CONTINUE_WEATHER"
+  },
+  "explicit_nonclaims": [
+    "The weather-alpha idea is not declared dead.",
+    "All weather forecasts are not declared information-free.",
+    "Ensemble methods are not declared to work or fail.",
+    "No fictitious competitor capabilities are asserted.",
+    "Historical CLOB prices remain descriptive-only; no execution or PnL claims.",
+    "H4 POSITIVE_EDGE_PLAUSIBLE is not a positive finding when the point delta is negative.",
+    "H1 NOT_ESTABLISHED does not prove or disprove station target mismatch.",
+    "H3 NOT_FEASIBLE does not prove or disprove ensemble uplift."
+  ],
+  "h4_summary": {
+    "P_delta_greater_than_0": "0.3845",
+    "P_delta_greater_than_practical_threshold": "0.0935",
+    "bootstrap_ci_95": {
+      "ci_high": "0.008458634056507153",
+      "ci_low": "-0.010130157693789554",
+      "median": "-0.0013985048468793948"
+    },
+    "comparable_labelled_priced_count": 436,
+    "event_family_cluster_count": 90,
+    "orientation": {
+      "delta_positive_means": "improvement",
+      "formula": "market_only_baseline_loss_minus_market_forecast_loss (market_only_loss minus train_fit_market_forecast_loss)"
+    },
+    "point_delta_brier": "-0.0013086379767160428",
+    "point_delta_logloss": "-0.003581489624383094",
+    "power_category": "POSITIVE_EDGE_PLAUSIBLE",
+    "representation_contract": {
+      "decimal_diagnostic_blocks_classification": false,
+      "decimal_diagnostic_role": "independent_high_precision_comparison_report_only",
+      "float64_json_exact_match": true,
+      "phase45_final_json_sha256": "656e8d6ffad9e69fba0e112af87e169e66c499e041487efbbb65580703db3ca4",
+      "phase45_method_contract_json_sha256": "3247a5835ca69a9f68d85e3dd7e9ea3b63026f47c0ccb308c90dc4b0324b47c9",
+      "representation": "float64_json_exact_no_tolerance"
+    },
+    "status": "COMPLETE"
+  },
+  "hypothesis_inventory": {
+    "hypotheses": [
+      {
+        "detail": {
+          "continuous_station_realization_unavailable_locally": true,
+          "endpoint_status": "NOT_ESTABLISHED"
+        },
+        "hypothesis_id": "H1",
+        "prespecified_statement": "Continuous station settlement target endpoint is not established from frozen local evidence alone.",
+        "status": "NOT_ESTABLISHED"
+      },
+      {
+        "detail": {
+          "consistent_direction": false,
+          "supported_horizons": []
+        },
+        "hypothesis_id": "H2",
+        "prespecified_statement": "Corrected descriptive CLOB overlay: current price at or before decision timestamp and forward price at or after decision+h, with event-relative and market-relative axes analyzed separately.",
+        "status": "NOT_SUPPORTED"
+      },
+      {
+        "detail": {
+          "qualified_local_candidate_count": 0,
+          "upgrade_modest": false,
+          "upgrade_strong": false
+        },
+        "hypothesis_id": "H3",
+        "prespecified_statement": "Local native ECMWF ensemble member feasibility using raw member frequency only under a fixed stratified deterministic pilot.",
+        "status": "NOT_FEASIBLE"
+      },
+      {
+        "detail": {
+          "delta_brier": "-0.0013086379767160428",
+          "power_category": "POSITIVE_EDGE_PLAUSIBLE"
+        },
+        "hypothesis_id": "H4",
+        "prespecified_statement": "Fixed practical Brier threshold and log-loss reporting with clustered bootstrap probabilities for positive incremental deltas.",
+        "status": "COMPLETE"
+      }
+    ]
+  },
+  "markdown": "# Weather Alpha Postmortem Final Report\n\n## 1. Executive Summary\n\n- prespecified_contract_decision=CONTINUE_WEATHER\n- prespecified_contract_continue_reasons=['h4_power_inconclusive_or_positive_edge_plausible']\n- final_decision=PAUSE_WEATHER\n- final_decision_authority=AUTHORIZED_POST_CONTRACT_DECISION_OVERLAY\n- frozen_decision_contract_status=CONFLICT_WITH_AUTHORIZED_POST_CONTRACT_OVERLAY\n- decision_confidence=HIGH\n- h4_status=COMPLETE\n- h4_power_category=POSITIVE_EDGE_PLAUSIBLE\n- point_delta_brier=-0.0013086379767160428\n\n## 2. Scope and Evidence Boundaries\n\nSee machine-readable JSON artifacts cited in this report.\n\n## 3. Frozen Lineage and Source Binding\n\nSee machine-readable JSON artifacts cited in this report.\n\n## 4. Prespecified Method Contract\n\nSee machine-readable JSON artifacts cited in this report.\n\n## 5. H1 Forecast Target Quality\n\nSee machine-readable JSON artifacts cited in this report.\n\n## 6. H2 Market Repricing (Descriptive Only)\n\nSee machine-readable JSON artifacts cited in this report.\n\n## 7. H3 Ensemble Pilot Feasibility\n\nSee machine-readable JSON artifacts cited in this report.\n\n## 8. H4 Statistical Power and Numerical Contract\n\nSee machine-readable JSON artifacts cited in this report.\n\n## 9. Hypothesis Inventory Synthesis\n\nSee machine-readable JSON artifacts cited in this report.\n\n## 10. Root Cause Matrix A-L\n\nSCIENTIFIC_PROTOCOL_NOTE: The final PAUSE is an authorized post-contract governance overlay and not an inference from the frozen decision rule; the mechanical frozen contract output is CONTINUE_WEATHER.\n\n- A: PLAUSIBLE \u2014 Held-out point incremental Brier delta is negative under the frozen market-only minus market+forecast orientation.\n- B: PLAUSIBLE_BUT_NOT_ESTABLISHED \u2014 Whether market prices already incorporate available forecast information at decision time is an untested project gap; descriptive repricing toward forecast disagreement is absent.\n- C: DISFAVORED \u2014 Implementation or numerical methodology defects masked or blocked prior H4 power classification.\n- D: NOT_TESTED \u2014 Residual station settlement target uncertainty limits endpoint establishment from frozen local evidence.\n- E: SUPPORTED \u2014 CLOB price missingness and resolution reduce the held-out comparable labelled-priced sample relative to test feature rows.\n- F: PLAUSIBLE \u2014 Capability class C grid-to-station bucket bridge and observed native bucket geometries constrain forecast probability construction.\n- G: NOT_TESTED \u2014 Native ECMWF ensemble member spread as a forecast probability input is an untested project gap in local evidence.\n- H: SUPPORTED \u2014 Descriptive post-decision repricing toward forecast disagreement is absent across prespecified horizons.\n- I: PLAUSIBLE \u2014 Clustered bootstrap uncertainty spans the practical threshold while the point estimate remains negative.\n- J: PLAUSIBLE \u2014 Finite held-out population size (event-family clusters and comparable rows) limits precision of incremental estimates.\n- K: NOT_TESTED \u2014 Hypothetical competitor data, station, or execution capabilities are untested project gaps; no competitor facts are asserted locally.\n- L: PLAUSIBLE \u2014 Residual scientific limits remain after repaired implementation and representation-correct H4 analysis.\n\n## 11. Root Cause Rankings\n\nSee machine-readable JSON artifacts cited in this report.\n\n## 12. Project Gap Analysis\n\nSee machine-readable JSON artifacts cited in this report.\n\n## 13. Implementation Defects vs Residual Scientific Limits\n\nPrior H4 float64-vs-Decimal reproduction conflict was repaired; current residual limits are scientific and data-bound, not numerical-protocol blocking.\n\n## 14. Data Gaps vs Hypothetical Competitor Advantage\n\nDocumented local data gaps are not evidence about any specific competitor capability; no competitor facts are asserted.\n\n## 15. Three Postmortem Questions\n\n### forecast_information_beyond_market_at_decision_time\n\nNot established as a reliable positive incremental edge. Held-out point Brier delta is negative, H2 descriptive repricing is absent, and H4 bootstrap uncertainty spans the practical threshold without a positive point.\n\n### primary_blockers_to_positive_edge\n\nLocal evidence gaps block the highest-value next experiments: continuous station endpoint (H1 NOT_ESTABLISHED), native ensemble member payloads (H3 NOT_FEASIBLE), and absent descriptive repricing (H2 unsupported). Price missingness reduces comparable coverage.\n\n### continue_weather_alpha_research\n\nPrespecified frozen decision contract output is CONTINUE_WEATHER (['h4_power_inconclusive_or_positive_edge_plausible']). Final decision is PAUSE_WEATHER under AUTHORIZED_POST_CONTRACT_DECISION_OVERLAY with frozen_decision_contract_status=CONFLICT_WITH_AUTHORIZED_POST_CONTRACT_OVERLAY; the final PAUSE is an authorized post-contract governance overlay and diverges from the prespecified frozen decision contract output. No credible authorized acquisition or test path is established in local repository evidence; H4 uncertainty alone does not authorize continuation.\n\n## 16. Final Decision and Opportunity Cost\n\n- prespecified_contract_decision=CONTINUE_WEATHER\n- prespecified_contract_continue_reasons=['h4_power_inconclusive_or_positive_edge_plausible']\n- final_decision=PAUSE_WEATHER\n- final_decision_authority=AUTHORIZED_POST_CONTRACT_DECISION_OVERLAY\n- frozen_decision_contract_status=CONFLICT_WITH_AUTHORIZED_POST_CONTRACT_OVERLAY\n- final_decision_overlay_rationale=No evidenced credible authorized data acquisition or test path is established in local repository evidence; opportunity cost favors pausing despite prespecified contract continuation on H4 POSITIVE_EDGE_PLAUSIBLE alone.\n- HIGHEST_VALUE_NEXT_EXPERIMENT=None\n- opportunity_cost=Further weather-alpha research without a committed additive data protocol consumes effort while H1/H3 block the prespecified highest-value experiments.\n\n## 17. Re-open Evidence Requirements\n\n- A committed additive source protocol with immutable native ensemble historical member payloads AND source provenance sufficient for the fixed H3 pilot.\n- A separately approved continuous-station and/or price-resolution protocol with immutable provenance sufficient for endpoint and coverage closure.\n\n## 18. Explicit Nonclaims\n\n- The weather-alpha idea is not declared dead.\n- All weather forecasts are not declared information-free.\n- Ensemble methods are not declared to work or fail.\n- No fictitious competitor capabilities are asserted.\n- Historical CLOB prices remain descriptive-only; no execution or PnL claims.\n- H4 POSITIVE_EDGE_PLAUSIBLE is not a positive finding when the point delta is negative.\n- H1 NOT_ESTABLISHED does not prove or disprove station target mismatch.\n- H3 NOT_FEASIBLE does not prove or disprove ensemble uplift.\n\n## 19. Artifact Index\n\nSee machine-readable JSON artifacts cited in this report.\n\n## 20. Methodological Limitations\n\nSee machine-readable JSON artifacts cited in this report.\n\n",
+  "markdown_sections": [
+    "Executive Summary",
+    "Scope and Evidence Boundaries",
+    "Frozen Lineage and Source Binding",
+    "Prespecified Method Contract",
+    "H1 Forecast Target Quality",
+    "H2 Market Repricing (Descriptive Only)",
+    "H3 Ensemble Pilot Feasibility",
+    "H4 Statistical Power and Numerical Contract",
+    "Hypothesis Inventory Synthesis",
+    "Root Cause Matrix A-L",
+    "Root Cause Rankings",
+    "Project Gap Analysis",
+    "Implementation Defects vs Residual Scientific Limits",
+    "Data Gaps vs Hypothetical Competitor Advantage",
+    "Three Postmortem Questions",
+    "Final Decision and Opportunity Cost",
+    "Re-open Evidence Requirements",
+    "Explicit Nonclaims",
+    "Artifact Index",
+    "Methodological Limitations"
+  ],
+  "project_gap_analysis": {
+    "gaps": [
+      {
+        "category": "data",
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/forecast_target_quality.json",
+            "field": "NOT_ESTABLISHED",
+            "json_pointer": "/endpoint_status"
+          },
+          {
+            "artifact_path": "reports/phase45/evidence_capability.json",
+            "field": "False",
+            "json_pointer": "/exact_continuous_wunderground_station_realization_present"
+          }
+        ],
+        "description": "Exact continuous Wunderground station daily highest temperature is unavailable in the frozen local corpus.",
+        "gap_id": "continuous_station_realization",
+        "hypothesis_blocked": "H1",
+        "local_status": "ABSENT"
+      },
+      {
+        "category": "data",
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/ensemble_pilot.json",
+            "field": "NOT_FEASIBLE",
+            "json_pointer": "/pilot/feasibility_status"
+          },
+          {
+            "artifact_path": "reports/postmortem/ensemble_pilot.json",
+            "field": "immutable_raw_byte_digest_mapping_unavailable",
+            "json_pointer": "/pilot/feasibility_reason"
+          }
+        ],
+        "description": "Immutable native ECMWF ensemble historical member payloads with raw-byte digest mapping are unavailable for the fixed H3 pilot.",
+        "gap_id": "native_ensemble_member_payloads",
+        "hypothesis_blocked": "H3",
+        "local_status": "ABSENT"
+      },
+      {
+        "category": "data",
+        "citations": [
+          {
+            "artifact_path": "reports/phase45/phase45_final.json",
+            "field": "134",
+            "json_pointer": "/robustness/missing_price_conditional/sample_count"
+          },
+          {
+            "artifact_path": "reports/postmortem/statistical_power.json",
+            "field": "436",
+            "json_pointer": "/comparable_labelled_priced_count"
+          }
+        ],
+        "description": "Held-out rows lack comparable labelled-priced coverage when pre-decision CLOB prices are missing.",
+        "gap_id": "pre_decision_clob_price_coverage",
+        "hypothesis_blocked": "H4",
+        "local_status": "PARTIAL"
+      },
+      {
+        "category": "analysis",
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/market_repricing.json",
+            "field": "False",
+            "json_pointer": "/supported"
+          }
+        ],
+        "description": "Corrected descriptive CLOB repricing toward forecast disagreement is absent across prespecified horizons.",
+        "gap_id": "descriptive_repricing_signal",
+        "hypothesis_blocked": "H2",
+        "local_status": "ABSENT"
+      },
+      {
+        "category": "authorization",
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/forecast_target_quality.json",
+            "field": "True",
+            "json_pointer": "/requires_additive_source_protocol"
+          },
+          {
+            "artifact_path": "reports/postmortem/postmortem_decision.json",
+            "field": "False",
+            "json_pointer": "/credible_authorized_path_established"
+          }
+        ],
+        "description": "No committed additive source protocol exists in-repo for ensemble members or continuous-station endpoints sufficient to authorize the next experiment.",
+        "gap_id": "committed_additive_source_protocol",
+        "hypothesis_blocked": "decision",
+        "local_status": "ABSENT"
+      },
+      {
+        "category": "population",
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/snapshots/snapshot_materialization_report.json",
+            "field": "570",
+            "json_pointer": "/stages_completed/0/test_feature_row_count"
+          },
+          {
+            "artifact_path": "reports/postmortem/snapshots/snapshot_materialization_report.json",
+            "field": "436",
+            "json_pointer": "/stages_completed/5/heldout_score_row_count"
+          }
+        ],
+        "description": "570 test feature rows materialize to 436 held-out comparable score rows.",
+        "gap_id": "heldout_test_row_to_comparable_conversion",
+        "hypothesis_blocked": "H4",
+        "local_status": "DOCUMENTED"
+      }
+    ],
+    "hypothetical_competitor_advantage": {
+      "classification": "NOT_TESTED",
+      "statement": "Documented local data gaps are not evidence about any specific competitor capability; no competitor facts are asserted."
+    },
+    "implementation_defects": {
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/statistical_power.json",
+          "field": "COMPLETE",
+          "json_pointer": "/status"
+        }
+      ],
+      "classification": "REPAIRED",
+      "statement": "Prior H4 float64-vs-Decimal reproduction conflict was repaired; current residual limits are scientific and data-bound, not numerical-protocol blocking."
+    }
+  },
+  "root_cause_matrix": {
+    "SCIENTIFIC_PROTOCOL_NOTE": "SCIENTIFIC_PROTOCOL_NOTE: The final PAUSE is an authorized post-contract governance overlay and not an inference from the frozen decision rule; the mechanical frozen contract output is CONTINUE_WEATHER.",
+    "cause_ids": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L"
+    ],
+    "causes": {
+      "A": {
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/statistical_power.json",
+            "field": "-0.0013086379767160428",
+            "json_pointer": "/heldout_deltas_from_canonical_final_logic/delta_brier_market_minus_market_forecast"
+          }
+        ],
+        "classification": "PLAUSIBLE",
+        "classification_rationale": "Point delta is negative, but bootstrap CI upper exceeds the practical threshold; uncertainty remains, not a positive finding.",
+        "statement": "Held-out point incremental Brier delta is negative under the frozen market-only minus market+forecast orientation."
+      },
+      "B": {
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/market_repricing.json",
+            "field": "False",
+            "json_pointer": "/supported"
+          },
+          {
+            "artifact_path": "reports/postmortem/market_repricing.json",
+            "field": "CORRECTED_DESCRIPTIVE_ONLY",
+            "json_pointer": "/clob_overlay"
+          }
+        ],
+        "classification": "PLAUSIBLE_BUT_NOT_ESTABLISHED",
+        "classification_rationale": "H2 corrected descriptive overlay finds no supported repricing horizons; this does not establish or refute pre-decision information incorporation.",
+        "statement": "Whether market prices already incorporate available forecast information at decision time is an untested project gap; descriptive repricing toward forecast disagreement is absent."
+      },
+      "C": {
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/statistical_power.json",
+            "field": "COMPLETE",
+            "json_pointer": "/status"
+          },
+          {
+            "artifact_path": "reports/postmortem/statistical_power.json",
+            "field": "True",
+            "json_pointer": "/representation_contract/float64_json_exact_match"
+          }
+        ],
+        "classification": "DISFAVORED",
+        "classification_rationale": "H4 status is COMPLETE with float64 JSON exact match to pinned Phase45 artifact; Decimal mismatch is diagnostic-only.",
+        "statement": "Implementation or numerical methodology defects masked or blocked prior H4 power classification."
+      },
+      "D": {
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/forecast_target_quality.json",
+            "field": "NOT_ESTABLISHED",
+            "json_pointer": "/endpoint_status"
+          },
+          {
+            "artifact_path": "reports/postmortem/forecast_target_quality.json",
+            "field": "True",
+            "json_pointer": "/continuous_station_realization_unavailable_locally"
+          }
+        ],
+        "classification": "NOT_TESTED",
+        "classification_rationale": "H1 endpoint_status is NOT_ESTABLISHED; continuous station realization is unavailable locally without an additive source protocol.",
+        "statement": "Residual station settlement target uncertainty limits endpoint establishment from frozen local evidence."
+      },
+      "E": {
+        "citations": [
+          {
+            "artifact_path": "reports/phase45/phase45_final.json",
+            "field": "134",
+            "json_pointer": "/robustness/missing_price_conditional/sample_count"
+          },
+          {
+            "artifact_path": "reports/postmortem/statistical_power.json",
+            "field": "436",
+            "json_pointer": "/comparable_labelled_priced_count"
+          }
+        ],
+        "classification": "SUPPORTED",
+        "classification_rationale": "Phase45 robustness missing_price_conditional sample_count documents 134 excluded rows; 436 comparable rows remain on held-out test scope.",
+        "statement": "CLOB price missingness and resolution reduce the held-out comparable labelled-priced sample relative to test feature rows."
+      },
+      "F": {
+        "citations": [
+          {
+            "artifact_path": "reports/phase45/evidence_capability.json",
+            "field": "C",
+            "json_pointer": "/capability_class"
+          },
+          {
+            "artifact_path": "reports/phase45/evidence_capability.json",
+            "field": "BUCKET_OUTCOME_CALIBRATION_ONLY",
+            "json_pointer": "/capability_label"
+          }
+        ],
+        "classification": "PLAUSIBLE",
+        "classification_rationale": "Evidence states capability_class C and bucket calibration bridge only; no stronger class-mix causal claim is made.",
+        "statement": "Capability class C grid-to-station bucket bridge and observed native bucket geometries constrain forecast probability construction."
+      },
+      "G": {
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/ensemble_pilot.json",
+            "field": "NOT_FEASIBLE",
+            "json_pointer": "/pilot/feasibility_status"
+          },
+          {
+            "artifact_path": "reports/postmortem/ensemble_pilot.json",
+            "field": "immutable_raw_byte_digest_mapping_unavailable",
+            "json_pointer": "/pilot/feasibility_reason"
+          }
+        ],
+        "classification": "NOT_TESTED",
+        "classification_rationale": "H3 feasibility_status is NOT_FEASIBLE: immutable native ensemble member payloads and raw byte digest mapping are unavailable locally; no uplift claim is made.",
+        "statement": "Native ECMWF ensemble member spread as a forecast probability input is an untested project gap in local evidence."
+      },
+      "H": {
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/market_repricing.json",
+            "field": "False",
+            "json_pointer": "/supported"
+          },
+          {
+            "artifact_path": "reports/postmortem/market_repricing.json",
+            "field": "[]",
+            "json_pointer": "/supported_horizons"
+          }
+        ],
+        "classification": "SUPPORTED",
+        "classification_rationale": "H2 supported=false with zero supported_horizons under corrected descriptive-only CLOB overlay.",
+        "statement": "Descriptive post-decision repricing toward forecast disagreement is absent across prespecified horizons."
+      },
+      "I": {
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/statistical_power.json",
+            "field": "POSITIVE_EDGE_PLAUSIBLE",
+            "json_pointer": "/power_category"
+          },
+          {
+            "artifact_path": "reports/postmortem/statistical_power.json",
+            "field": "0.008458634056507153",
+            "json_pointer": "/metrics/delta_brier_market_minus_market_forecast/bootstrap_ci/ci_high"
+          }
+        ],
+        "classification": "PLAUSIBLE",
+        "classification_rationale": "H4 power_category is POSITIVE_EDGE_PLAUSIBLE because CI upper exceeds 0.005, but this is not a positive finding given the negative point.",
+        "statement": "Clustered bootstrap uncertainty spans the practical threshold while the point estimate remains negative."
+      },
+      "J": {
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/statistical_power.json",
+            "field": "90",
+            "json_pointer": "/event_family_cluster_count"
+          },
+          {
+            "artifact_path": "reports/postmortem/statistical_power.json",
+            "field": "2000",
+            "json_pointer": "/bootstrap/replications"
+          }
+        ],
+        "classification": "PLAUSIBLE",
+        "classification_rationale": "Prespecified held-out scope reports 90 event-family clusters and 436 comparable labelled-priced rows with 2000 bootstrap replications.",
+        "statement": "Finite held-out population size (event-family clusters and comparable rows) limits precision of incremental estimates."
+      },
+      "K": {
+        "citations": [
+          {
+            "artifact_path": "reports/postmortem/forecast_target_quality.json",
+            "field": "False",
+            "json_pointer": "/new_collection"
+          },
+          {
+            "artifact_path": "reports/postmortem/ensemble_pilot.json",
+            "field": "0",
+            "json_pointer": "/pilot/qualified_local_candidate_count"
+          }
+        ],
+        "classification": "NOT_TESTED",
+        "classification_rationale": "No competitor artifacts exist in the repository; documented local gaps are not evidence about any specific competitor capability.",
+        "statement": "Hypothetical competitor data, station, or execution capabilities are untested project gaps; no competitor facts are asserted locally."
+      },
+      "L": {
+        "citations": [
+          {
+            "artifact_path": "reports/phase45/phase45_final.json",
+            "field": "D_NO_RELIABLE_INCREMENTAL_SIGNAL",
+            "json_pointer": "/final_conclusion/decision"
+          },
+          {
+            "artifact_path": "reports/postmortem/statistical_power.json",
+            "field": "COMPLETE",
+            "json_pointer": "/status"
+          }
+        ],
+        "classification": "PLAUSIBLE",
+        "classification_rationale": "Phase45 final conclusion is D_NO_RELIABLE_INCREMENTAL_SIGNAL with negative held-out deltas after numerical repair.",
+        "statement": "Residual scientific limits remain after repaired implementation and representation-correct H4 analysis."
+      }
+    },
+    "phase45_final_json_sha256": "656e8d6ffad9e69fba0e112af87e169e66c499e041487efbbb65580703db3ca4"
+  },
+  "root_cause_ranking": {
+    "ranked_causes": [
+      {
+        "cause_id": "E",
+        "classification": "SUPPORTED",
+        "confidence": "HIGH",
+        "evidence_strength": "SUPPORTED",
+        "rank": 1,
+        "research_value": "MEDIUM",
+        "resolve_test": "Price-resolution protocol improving pre-decision CLOB coverage on held-out rows.",
+        "why": "Phase45 robustness missing_price_conditional sample_count documents 134 excluded rows; 436 comparable rows remain on held-out test scope."
+      },
+      {
+        "cause_id": "H",
+        "classification": "SUPPORTED",
+        "confidence": "HIGH",
+        "evidence_strength": "SUPPORTED",
+        "rank": 2,
+        "research_value": "MEDIUM",
+        "resolve_test": "Repeat H2 on expanded corrected CLOB history if authorized.",
+        "why": "H2 supported=false with zero supported_horizons under corrected descriptive-only CLOB overlay."
+      },
+      {
+        "cause_id": "A",
+        "classification": "PLAUSIBLE",
+        "confidence": "MEDIUM",
+        "evidence_strength": "PLAUSIBLE",
+        "rank": 3,
+        "research_value": "MEDIUM",
+        "resolve_test": "Predeclared held-out replication under unchanged Phase45 comparator.",
+        "why": "Point delta is negative, but bootstrap CI upper exceeds the practical threshold; uncertainty remains, not a positive finding."
+      },
+      {
+        "cause_id": "F",
+        "classification": "PLAUSIBLE",
+        "confidence": "MEDIUM",
+        "evidence_strength": "PLAUSIBLE",
+        "rank": 4,
+        "research_value": "LOW",
+        "resolve_test": "Capability upgrade only under accepted additive source protocol.",
+        "why": "Evidence states capability_class C and bucket calibration bridge only; no stronger class-mix causal claim is made."
+      },
+      {
+        "cause_id": "I",
+        "classification": "PLAUSIBLE",
+        "confidence": "MEDIUM",
+        "evidence_strength": "PLAUSIBLE",
+        "rank": 5,
+        "research_value": "MEDIUM",
+        "resolve_test": "Independent replication with unchanged prespecified bootstrap contract.",
+        "why": "H4 power_category is POSITIVE_EDGE_PLAUSIBLE because CI upper exceeds 0.005, but this is not a positive finding given the negative point."
+      },
+      {
+        "cause_id": "J",
+        "classification": "PLAUSIBLE",
+        "confidence": "MEDIUM",
+        "evidence_strength": "PLAUSIBLE",
+        "rank": 6,
+        "research_value": "LOW",
+        "resolve_test": "Larger accepted event-family population under unchanged split policy.",
+        "why": "Prespecified held-out scope reports 90 event-family clusters and 436 comparable labelled-priced rows with 2000 bootstrap replications."
+      },
+      {
+        "cause_id": "L",
+        "classification": "PLAUSIBLE",
+        "confidence": "MEDIUM",
+        "evidence_strength": "PLAUSIBLE",
+        "rank": 7,
+        "research_value": "MEDIUM",
+        "resolve_test": "Synthesis after authorized gap closure experiments.",
+        "why": "Phase45 final conclusion is D_NO_RELIABLE_INCREMENTAL_SIGNAL with negative held-out deltas after numerical repair."
+      },
+      {
+        "cause_id": "B",
+        "classification": "PLAUSIBLE_BUT_NOT_ESTABLISHED",
+        "confidence": "LOW",
+        "evidence_strength": "PLAUSIBLE_BUT_NOT_ESTABLISHED",
+        "rank": 8,
+        "research_value": "MEDIUM",
+        "resolve_test": "Extended descriptive repricing study with unchanged PIT overlay.",
+        "why": "H2 corrected descriptive overlay finds no supported repricing horizons; this does not establish or refute pre-decision information incorporation."
+      },
+      {
+        "cause_id": "D",
+        "classification": "NOT_TESTED",
+        "confidence": "LOW",
+        "evidence_strength": "NOT_TESTED",
+        "rank": 9,
+        "research_value": "HIGH",
+        "resolve_test": "Separately approved continuous-station settlement source protocol with immutable provenance.",
+        "why": "H1 endpoint_status is NOT_ESTABLISHED; continuous station realization is unavailable locally without an additive source protocol."
+      },
+      {
+        "cause_id": "G",
+        "classification": "NOT_TESTED",
+        "confidence": "LOW",
+        "evidence_strength": "NOT_TESTED",
+        "rank": 10,
+        "research_value": "HIGH",
+        "resolve_test": "Committed additive native ensemble member protocol with immutable raw-byte provenance sufficient for fixed H3 pilot.",
+        "why": "H3 feasibility_status is NOT_FEASIBLE: immutable native ensemble member payloads and raw byte digest mapping are unavailable locally; no uplift claim is made."
+      },
+      {
+        "cause_id": "K",
+        "classification": "NOT_TESTED",
+        "confidence": "LOW",
+        "evidence_strength": "NOT_TESTED",
+        "rank": 11,
+        "research_value": "LOW",
+        "resolve_test": "Not testable from local repository evidence.",
+        "why": "No competitor artifacts exist in the repository; documented local gaps are not evidence about any specific competitor capability."
+      },
+      {
+        "cause_id": "C",
+        "classification": "DISFAVORED",
+        "confidence": "HIGH",
+        "evidence_strength": "DISFAVORED",
+        "rank": 12,
+        "research_value": "LOW",
+        "resolve_test": "None required; defect repaired and verified by H4 COMPLETE status.",
+        "why": "H4 status is COMPLETE with float64 JSON exact match to pinned Phase45 artifact; Decimal mismatch is diagnostic-only."
+      }
+    ]
+  },
+  "three_questions": {
+    "continue_weather_alpha_research": {
+      "answer": "Prespecified frozen decision contract output is CONTINUE_WEATHER (['h4_power_inconclusive_or_positive_edge_plausible']). Final decision is PAUSE_WEATHER under AUTHORIZED_POST_CONTRACT_DECISION_OVERLAY with frozen_decision_contract_status=CONFLICT_WITH_AUTHORIZED_POST_CONTRACT_OVERLAY; the final PAUSE is an authorized post-contract governance overlay and diverges from the prespecified frozen decision contract output. No credible authorized acquisition or test path is established in local repository evidence; H4 uncertainty alone does not authorize continuation.",
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/postmortem_decision.json",
+          "field": "CONTINUE_WEATHER",
+          "json_pointer": "/prespecified_contract_decision"
+        },
+        {
+          "artifact_path": "reports/postmortem/postmortem_decision.json",
+          "field": "PAUSE_WEATHER",
+          "json_pointer": "/decision"
+        },
+        {
+          "artifact_path": "reports/postmortem/postmortem_decision.json",
+          "field": "AUTHORIZED_POST_CONTRACT_DECISION_OVERLAY",
+          "json_pointer": "/decision_authority"
+        },
+        {
+          "artifact_path": "reports/postmortem/postmortem_decision.json",
+          "field": "CONFLICT_WITH_AUTHORIZED_POST_CONTRACT_OVERLAY",
+          "json_pointer": "/frozen_decision_contract_status"
+        },
+        {
+          "artifact_path": "reports/postmortem/postmortem_decision.json",
+          "field": "False",
+          "json_pointer": "/credible_authorized_path_established"
+        }
+      ]
+    },
+    "forecast_information_beyond_market_at_decision_time": {
+      "answer": "Not established as a reliable positive incremental edge. Held-out point Brier delta is negative, H2 descriptive repricing is absent, and H4 bootstrap uncertainty spans the practical threshold without a positive point.",
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/statistical_power.json",
+          "field": "-0.0013086379767160428",
+          "json_pointer": "/heldout_deltas_from_canonical_final_logic/delta_brier_market_minus_market_forecast"
+        },
+        {
+          "artifact_path": "reports/postmortem/market_repricing.json",
+          "field": "False",
+          "json_pointer": "/supported"
+        }
+      ]
+    },
+    "primary_blockers_to_positive_edge": {
+      "answer": "Local evidence gaps block the highest-value next experiments: continuous station endpoint (H1 NOT_ESTABLISHED), native ensemble member payloads (H3 NOT_FEASIBLE), and absent descriptive repricing (H2 unsupported). Price missingness reduces comparable coverage.",
+      "citations": [
+        {
+          "artifact_path": "reports/postmortem/forecast_target_quality.json",
+          "field": "NOT_ESTABLISHED",
+          "json_pointer": "/endpoint_status"
+        },
+        {
+          "artifact_path": "reports/postmortem/ensemble_pilot.json",
+          "field": "NOT_FEASIBLE",
+          "json_pointer": "/pilot/feasibility_status"
+        }
+      ]
+    }
+  }
+}

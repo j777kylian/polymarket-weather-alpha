@@ -1,0 +1,124 @@
+{
+  "ranked_causes": [
+    {
+      "cause_id": "E",
+      "classification": "SUPPORTED",
+      "confidence": "HIGH",
+      "evidence_strength": "SUPPORTED",
+      "rank": 1,
+      "research_value": "MEDIUM",
+      "resolve_test": "Price-resolution protocol improving pre-decision CLOB coverage on held-out rows.",
+      "why": "Phase45 robustness missing_price_conditional sample_count documents 134 excluded rows; 436 comparable rows remain on held-out test scope."
+    },
+    {
+      "cause_id": "H",
+      "classification": "SUPPORTED",
+      "confidence": "HIGH",
+      "evidence_strength": "SUPPORTED",
+      "rank": 2,
+      "research_value": "MEDIUM",
+      "resolve_test": "Repeat H2 on expanded corrected CLOB history if authorized.",
+      "why": "H2 supported=false with zero supported_horizons under corrected descriptive-only CLOB overlay."
+    },
+    {
+      "cause_id": "A",
+      "classification": "PLAUSIBLE",
+      "confidence": "MEDIUM",
+      "evidence_strength": "PLAUSIBLE",
+      "rank": 3,
+      "research_value": "MEDIUM",
+      "resolve_test": "Predeclared held-out replication under unchanged Phase45 comparator.",
+      "why": "Point delta is negative, but bootstrap CI upper exceeds the practical threshold; uncertainty remains, not a positive finding."
+    },
+    {
+      "cause_id": "F",
+      "classification": "PLAUSIBLE",
+      "confidence": "MEDIUM",
+      "evidence_strength": "PLAUSIBLE",
+      "rank": 4,
+      "research_value": "LOW",
+      "resolve_test": "Capability upgrade only under accepted additive source protocol.",
+      "why": "Evidence states capability_class C and bucket calibration bridge only; no stronger class-mix causal claim is made."
+    },
+    {
+      "cause_id": "I",
+      "classification": "PLAUSIBLE",
+      "confidence": "MEDIUM",
+      "evidence_strength": "PLAUSIBLE",
+      "rank": 5,
+      "research_value": "MEDIUM",
+      "resolve_test": "Independent replication with unchanged prespecified bootstrap contract.",
+      "why": "H4 power_category is POSITIVE_EDGE_PLAUSIBLE because CI upper exceeds 0.005, but this is not a positive finding given the negative point."
+    },
+    {
+      "cause_id": "J",
+      "classification": "PLAUSIBLE",
+      "confidence": "MEDIUM",
+      "evidence_strength": "PLAUSIBLE",
+      "rank": 6,
+      "research_value": "LOW",
+      "resolve_test": "Larger accepted event-family population under unchanged split policy.",
+      "why": "Prespecified held-out scope reports 90 event-family clusters and 436 comparable labelled-priced rows with 2000 bootstrap replications."
+    },
+    {
+      "cause_id": "L",
+      "classification": "PLAUSIBLE",
+      "confidence": "MEDIUM",
+      "evidence_strength": "PLAUSIBLE",
+      "rank": 7,
+      "research_value": "MEDIUM",
+      "resolve_test": "Synthesis after authorized gap closure experiments.",
+      "why": "Phase45 final conclusion is D_NO_RELIABLE_INCREMENTAL_SIGNAL with negative held-out deltas after numerical repair."
+    },
+    {
+      "cause_id": "B",
+      "classification": "PLAUSIBLE_BUT_NOT_ESTABLISHED",
+      "confidence": "LOW",
+      "evidence_strength": "PLAUSIBLE_BUT_NOT_ESTABLISHED",
+      "rank": 8,
+      "research_value": "MEDIUM",
+      "resolve_test": "Extended descriptive repricing study with unchanged PIT overlay.",
+      "why": "H2 corrected descriptive overlay finds no supported repricing horizons; this does not establish or refute pre-decision information incorporation."
+    },
+    {
+      "cause_id": "D",
+      "classification": "NOT_TESTED",
+      "confidence": "LOW",
+      "evidence_strength": "NOT_TESTED",
+      "rank": 9,
+      "research_value": "HIGH",
+      "resolve_test": "Separately approved continuous-station settlement source protocol with immutable provenance.",
+      "why": "H1 endpoint_status is NOT_ESTABLISHED; continuous station realization is unavailable locally without an additive source protocol."
+    },
+    {
+      "cause_id": "G",
+      "classification": "NOT_TESTED",
+      "confidence": "LOW",
+      "evidence_strength": "NOT_TESTED",
+      "rank": 10,
+      "research_value": "HIGH",
+      "resolve_test": "Committed additive native ensemble member protocol with immutable raw-byte provenance sufficient for fixed H3 pilot.",
+      "why": "H3 feasibility_status is NOT_FEASIBLE: immutable native ensemble member payloads and raw byte digest mapping are unavailable locally; no uplift claim is made."
+    },
+    {
+      "cause_id": "K",
+      "classification": "NOT_TESTED",
+      "confidence": "LOW",
+      "evidence_strength": "NOT_TESTED",
+      "rank": 11,
+      "research_value": "LOW",
+      "resolve_test": "Not testable from local repository evidence.",
+      "why": "No competitor artifacts exist in the repository; documented local gaps are not evidence about any specific competitor capability."
+    },
+    {
+      "cause_id": "C",
+      "classification": "DISFAVORED",
+      "confidence": "HIGH",
+      "evidence_strength": "DISFAVORED",
+      "rank": 12,
+      "research_value": "LOW",
+      "resolve_test": "None required; defect repaired and verified by H4 COMPLETE status.",
+      "why": "H4 status is COMPLETE with float64 JSON exact match to pinned Phase45 artifact; Decimal mismatch is diagnostic-only."
+    }
+  ]
+}

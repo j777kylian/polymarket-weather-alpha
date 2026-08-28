@@ -1,0 +1,75 @@
+{
+  "materializer": "materialize_postmortem_source_snapshots",
+  "phase45_artifact_binding": {
+    "phase45_final_json_sha256": "656e8d6ffad9e69fba0e112af87e169e66c499e041487efbbb65580703db3ca4",
+    "phase45_method_contract_json_sha256": "3247a5835ca69a9f68d85e3dd7e9ea3b63026f47c0ccb308c90dc4b0324b47c9",
+    "probabilization_validation_json_sha256": "d3ca11be008d9e669ef002d7ff6eb84bda49267bcf68c056dc3f767a0b8af183",
+    "selected_candidate_json_sha256": "890b748c33690c0318ff03024cfb14f383097d5dd53b6d6e9d00fde09f058da2"
+  },
+  "source_binding": {
+    "AUTHORITATIVE_PUBLICATION_FILE_SHA256": "98a2eec7e496c3aa4b2f144a20ffbcbd775cdc8af198144ed0a757695c040950",
+    "CANONICAL_CORRECTION_NAMESPACE": "data/phase35/historical/corrections/phase35-clob-correction-738f3d48dd0f",
+    "CORRECTION_LINEAGE_FILE_SHA256": "4b7bb8222618411661a3d427ccc595a4d67d99848e3e5883ca0a8540f9b0ee46",
+    "CORRECTION_MANIFEST_FILE_SHA256": "eee34234de07da0a7a88f0d027a9e6fcf13489ebb520bee06677b1c87f63e553",
+    "CORRECTION_PROGRESS_FILE_SHA256": "0e6c18170c389edd77e518588a5f93f3f833ccd542645f11b88ad9ccab734c49",
+    "CORRECTION_RECEIPT_FILE_SHA256": "fc94c36caccfad12ecd48e6e4f751cd5448bf2c25e93fbc5a2842d1f85649e3b",
+    "FREEZE_FILE_SHA256": "e04e11acc23e52d90c6ea506ec435d7bdc56ccb13fa9782160a9ac016d16266d",
+    "PARENT_ECMWF_NAMESPACE": "data/phase35/historical/collections/phase35-hist-2026-03-01-2026-05-29-56d17239452a",
+    "V2_CANONICAL_SHA256": "839ab6dc94d797a8e865429757c30479dcf74bf2971dcbd8183266e9874533ca"
+  },
+  "stage_order": [
+    "STAGE_BIND_FROZEN_CORPUS_AND_PHASE45_ARTIFACTS",
+    "STAGE_ASSERT_FROZEN_SELECTED_POLICY_FROM_PHASE45_ARTIFACT",
+    "STAGE_TRAIN_ONLY_EMPIRICAL_FIT",
+    "STAGE_TEST_FORECAST_PROJECTION_BEFORE_LABEL_BINDING",
+    "STAGE_H2_OUTCOME_FREE_SNAPSHOT",
+    "STAGE_H4_TEST_LABEL_BINDING_AND_COMPARABLE_SNAPSHOT"
+  ],
+  "stages_completed": [
+    {
+      "corpus_source_binding_keys": [
+        "AUTHORITATIVE_PUBLICATION_FILE_SHA256",
+        "CANONICAL_CORRECTION_NAMESPACE",
+        "CORRECTION_LINEAGE_FILE_SHA256",
+        "CORRECTION_MANIFEST_FILE_SHA256",
+        "CORRECTION_PROGRESS_FILE_SHA256",
+        "CORRECTION_RECEIPT_FILE_SHA256",
+        "FREEZE_FILE_SHA256",
+        "PARENT_ECMWF_NAMESPACE",
+        "V2_CANONICAL_SHA256"
+      ],
+      "heldout_row_count": 0,
+      "settlement_labels_bound_for_test": false,
+      "stage": "STAGE_BIND_FROZEN_CORPUS_AND_PHASE45_ARTIFACTS",
+      "test_feature_row_count": 570,
+      "train_validation_row_count": 2070
+    },
+    {
+      "frozen_selected_candidate": "city",
+      "selected_candidate_source": "PHASE45_VALIDATION_ARTIFACT_NOT_RESELECTED",
+      "stage": "STAGE_ASSERT_FROZEN_SELECTED_POLICY_FROM_PHASE45_ARTIFACT"
+    },
+    {
+      "fit_scope": "TRAIN_CHRONOLOGICAL_ONLY",
+      "stage": "STAGE_TRAIN_ONLY_EMPIRICAL_FIT",
+      "train_row_count": 1530
+    },
+    {
+      "settlement_labels_bound_for_projection": false,
+      "stage": "STAGE_TEST_FORECAST_PROJECTION_BEFORE_LABEL_BINDING",
+      "test_projection_row_count": 570
+    },
+    {
+      "h2_outcome_free_row_count": 570,
+      "settlement_fields_in_h2_snapshot": false,
+      "stage": "STAGE_H2_OUTCOME_FREE_SNAPSHOT"
+    },
+    {
+      "heldout_score_row_count": 436,
+      "stage": "STAGE_H4_TEST_LABEL_BINDING_AND_COMPARABLE_SNAPSHOT",
+      "test_settlement_labels_bound": true,
+      "train_comparable_count": 1352
+    }
+  ],
+  "strict_stage_enforcement": true
+}

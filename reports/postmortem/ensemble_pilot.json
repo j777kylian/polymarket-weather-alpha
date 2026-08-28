@@ -1,0 +1,73 @@
+{
+  "evidence_source": "FROZEN_RAW_PARSED_SOURCE_BINDING",
+  "method_contract_version": "postmortem-method-contract-v1",
+  "methodology": {
+    "pilot_selection": "stratified_deterministic_city_lead_chronological",
+    "prespec_lead_hours": 24,
+    "probability_source": "raw_member_frequency",
+    "selection_index_rule": "floor_k_n_over_4_for_k_in_0_1_2_3"
+  },
+  "pilot": {
+    "ensemble_evidence": {
+      "bound_event_family_ids": [],
+      "ensemble_members_present": false,
+      "feasibility_reason": "immutable_raw_byte_digest_mapping_unavailable",
+      "member_series": []
+    },
+    "ensemble_members_present": false,
+    "feasibility_reason": "immutable_raw_byte_digest_mapping_unavailable",
+    "feasibility_status": "NOT_FEASIBLE",
+    "member_qualified_required": true,
+    "pilot_family_count_required": 24,
+    "qualified_local_candidate_count": 0,
+    "selected_pilot_families": [],
+    "strata": {
+      "amsterdam": {
+        "eligible_member_qualified_count": 0,
+        "required_count": 4,
+        "selected_count": 0
+      },
+      "london": {
+        "eligible_member_qualified_count": 0,
+        "required_count": 4,
+        "selected_count": 0
+      },
+      "milan": {
+        "eligible_member_qualified_count": 0,
+        "required_count": 4,
+        "selected_count": 0
+      },
+      "munich": {
+        "eligible_member_qualified_count": 0,
+        "required_count": 4,
+        "selected_count": 0
+      },
+      "new york": {
+        "eligible_member_qualified_count": 0,
+        "required_count": 4,
+        "selected_count": 0
+      },
+      "paris": {
+        "eligible_member_qualified_count": 0,
+        "required_count": 4,
+        "selected_count": 0
+      }
+    },
+    "substitution_allowed": false,
+    "upgrade_category": "NONE"
+  },
+  "source_binding": {
+    "AUTHORITATIVE_PUBLICATION_FILE_SHA256": "98a2eec7e496c3aa4b2f144a20ffbcbd775cdc8af198144ed0a757695c040950",
+    "CANONICAL_CORRECTION_NAMESPACE": "data/phase35/historical/corrections/phase35-clob-correction-738f3d48dd0f",
+    "CORRECTION_LINEAGE_FILE_SHA256": "4b7bb8222618411661a3d427ccc595a4d67d99848e3e5883ca0a8540f9b0ee46",
+    "CORRECTION_MANIFEST_FILE_SHA256": "eee34234de07da0a7a88f0d027a9e6fcf13489ebb520bee06677b1c87f63e553",
+    "CORRECTION_PROGRESS_FILE_SHA256": "0e6c18170c389edd77e518588a5f93f3f833ccd542645f11b88ad9ccab734c49",
+    "CORRECTION_RECEIPT_FILE_SHA256": "fc94c36caccfad12ecd48e6e4f751cd5448bf2c25e93fbc5a2842d1f85649e3b",
+    "FREEZE_FILE_SHA256": "e04e11acc23e52d90c6ea506ec435d7bdc56ccb13fa9782160a9ac016d16266d",
+    "PARENT_ECMWF_NAMESPACE": "data/phase35/historical/collections/phase35-hist-2026-03-01-2026-05-29-56d17239452a",
+    "V2_CANONICAL_SHA256": "839ab6dc94d797a8e865429757c30479dcf74bf2971dcbd8183266e9874533ca"
+  },
+  "strong_or_modest": false,
+  "upgrade_modest": false,
+  "upgrade_strong": false
+}

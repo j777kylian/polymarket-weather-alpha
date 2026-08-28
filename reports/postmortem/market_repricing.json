@@ -1,0 +1,4780 @@
+{
+  "clob_overlay": "CORRECTED_DESCRIPTIVE_ONLY",
+  "consistent_direction_across_supported_horizons": false,
+  "horizons": {
+    "1": {
+      "event_relative": {
+        "axis": "EVENT_RELATIVE_CHECKPOINT",
+        "by_checkpoint": {
+          "12": {
+            "directional_hit": {
+              "excluded_zero_delta": 23,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.40350877192982454,
+              "hits": 23,
+              "misses": 34,
+              "reason": null,
+              "sample_count": 57,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.27419354838709675,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 3,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.375,
+                  "hits": 3,
+                  "misses": 5,
+                  "reason": null,
+                  "sample_count": 8,
+                  "status": "OK"
+                },
+                "sample_count": 11
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 3,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 9,
+                  "status": "OK"
+                },
+                "sample_count": 10
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 10,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.4166666666666667,
+                  "hits": 10,
+                  "misses": 14,
+                  "reason": null,
+                  "sample_count": 24,
+                  "status": "OK"
+                },
+                "sample_count": 34
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 8,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.38461538461538464,
+                  "hits": 5,
+                  "misses": 8,
+                  "reason": null,
+                  "sample_count": 13,
+                  "status": "OK"
+                },
+                "sample_count": 21
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6666666666666666,
+                  "hits": 2,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.028309821160255322,
+                "disagreement_standardized": 0.0018251572675513903,
+                "intercept": -0.0005002384278314427
+              },
+              "slope_standardized_disagreement": 0.0018251572675513903,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.09086441722817587,
+            "rank_disagreement_delta": -0.039305771182262896,
+            "sample_count": 80,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.009447117337968183,
+              "ci_low": -0.004587505007330173,
+              "mean": 0.0018251572675513916,
+              "n_clusters": 80,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "24": {
+            "directional_hit": {
+              "excluded_zero_delta": 16,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.47058823529411764,
+              "hits": 32,
+              "misses": 36,
+              "reason": null,
+              "sample_count": 68,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.3582089552238806,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 5,
+                  "misses": 5,
+                  "reason": null,
+                  "sample_count": 10,
+                  "status": "OK"
+                },
+                "sample_count": 10
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5833333333333334,
+                  "hits": 7,
+                  "misses": 5,
+                  "reason": null,
+                  "sample_count": 12,
+                  "status": "OK"
+                },
+                "sample_count": 13
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 9,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 12,
+                  "misses": 12,
+                  "reason": null,
+                  "sample_count": 24,
+                  "status": "OK"
+                },
+                "sample_count": 33
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 6,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.2631578947368421,
+                  "hits": 5,
+                  "misses": 14,
+                  "reason": null,
+                  "sample_count": 19,
+                  "status": "OK"
+                },
+                "sample_count": 25
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 3,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.004201188483553663,
+                "disagreement_standardized": -0.00661872546911828,
+                "intercept": -0.0024730074159796983
+              },
+              "slope_standardized_disagreement": -0.00661872546911828,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.25473732795663856,
+            "rank_disagreement_delta": 0.04001142933579943,
+            "sample_count": 84,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.009649019081398572,
+              "ci_low": -0.024141513189859583,
+              "mean": -0.006618725469118289,
+              "n_clusters": 84,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "3": {
+            "directional_hit": {
+              "excluded_zero_delta": 15,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4927536231884058,
+              "hits": 34,
+              "misses": 35,
+              "reason": null,
+              "sample_count": 69,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.36619718309859156,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.7142857142857143,
+                  "hits": 10,
+                  "misses": 4,
+                  "reason": null,
+                  "sample_count": 14,
+                  "status": "OK"
+                },
+                "sample_count": 15
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.45454545454545453,
+                  "hits": 5,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 11,
+                  "status": "OK"
+                },
+                "sample_count": 11
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 5,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5333333333333333,
+                  "hits": 16,
+                  "misses": 14,
+                  "reason": null,
+                  "sample_count": 30,
+                  "status": "OK"
+                },
+                "sample_count": 35
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 8,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.23076923076923078,
+                  "hits": 3,
+                  "misses": 10,
+                  "reason": null,
+                  "sample_count": 13,
+                  "status": "OK"
+                },
+                "sample_count": 21
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 2
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": -0.0029448108782645717,
+                "disagreement_standardized": 0.004752615805627892,
+                "intercept": -0.007047796864830109
+              },
+              "slope_standardized_disagreement": 0.004752615805627892,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.19779029567611303,
+            "rank_disagreement_delta": 0.1809917786460035,
+            "sample_count": 84,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.017426843513369178,
+              "ci_low": -0.007820920174884107,
+              "mean": 0.004752615805627898,
+              "n_clusters": 84,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "6": {
+            "directional_hit": {
+              "excluded_zero_delta": 18,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5079365079365079,
+              "hits": 32,
+              "misses": 31,
+              "reason": null,
+              "sample_count": 63,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.3793103448275862,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 2,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.36363636363636365,
+                  "hits": 4,
+                  "misses": 7,
+                  "reason": null,
+                  "sample_count": 11,
+                  "status": "OK"
+                },
+                "sample_count": 13
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5555555555555556,
+                  "hits": 5,
+                  "misses": 4,
+                  "reason": null,
+                  "sample_count": 9,
+                  "status": "OK"
+                },
+                "sample_count": 9
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 8,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6,
+                  "hits": 15,
+                  "misses": 10,
+                  "reason": null,
+                  "sample_count": 25,
+                  "status": "OK"
+                },
+                "sample_count": 33
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 6,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.47058823529411764,
+                  "hits": 8,
+                  "misses": 9,
+                  "reason": null,
+                  "sample_count": 17,
+                  "status": "OK"
+                },
+                "sample_count": 23
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 2,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.02518884996419945,
+                "disagreement_standardized": -0.000527495211904168,
+                "intercept": -0.0010224283556701155
+              },
+              "slope_standardized_disagreement": -0.000527495211904168,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.23747104287940485,
+            "rank_disagreement_delta": -0.017090690535283323,
+            "sample_count": 81,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.008017889996312125,
+              "ci_low": -0.007928309324074317,
+              "mean": -0.0005274952119041676,
+              "n_clusters": 81,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          }
+        }
+      },
+      "market_relative": {
+        "axis": "MARKET_RELATIVE_ELAPSED_HOURS",
+        "by_elapsed_hours": {
+          "1.001": {
+            "directional_hit": {
+              "excluded_zero_delta": 21,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5098039215686274,
+              "hits": 26,
+              "misses": 25,
+              "reason": null,
+              "sample_count": 51,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.3695652173913043,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 2,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.8,
+                  "hits": 4,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 5,
+                  "status": "OK"
+                },
+                "sample_count": 7
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 2,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 2,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 4,
+                  "status": "OK"
+                },
+                "sample_count": 6
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 4,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5652173913043478,
+                  "hits": 13,
+                  "misses": 10,
+                  "reason": null,
+                  "sample_count": 23,
+                  "status": "OK"
+                },
+                "sample_count": 27
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 11,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3125,
+                  "hits": 5,
+                  "misses": 11,
+                  "reason": null,
+                  "sample_count": 16,
+                  "status": "OK"
+                },
+                "sample_count": 27
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 2,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6666666666666666,
+                  "hits": 2,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 5
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": -0.026545189051098043,
+                "disagreement_standardized": -0.0007550893873780793,
+                "intercept": -0.0011780028579021717
+              },
+              "slope_standardized_disagreement": -0.0007550893873780793,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.07390365680685906,
+            "rank_disagreement_delta": 0.13004492272390566,
+            "sample_count": 72,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.013873276562918507,
+              "ci_low": -0.013798254210392944,
+              "mean": -0.0007550893873780819,
+              "n_clusters": 33,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "1.002": {
+            "directional_hit": {
+              "excluded_zero_delta": 30,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4537037037037037,
+              "hits": 49,
+              "misses": 59,
+              "reason": null,
+              "sample_count": 108,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.3564356435643564,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 3,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 13,
+                  "misses": 13,
+                  "reason": null,
+                  "sample_count": 26,
+                  "status": "OK"
+                },
+                "sample_count": 29
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.47058823529411764,
+                  "hits": 8,
+                  "misses": 9,
+                  "reason": null,
+                  "sample_count": 17,
+                  "status": "OK"
+                },
+                "sample_count": 17
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 13,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.48484848484848486,
+                  "hits": 16,
+                  "misses": 17,
+                  "reason": null,
+                  "sample_count": 33,
+                  "status": "OK"
+                },
+                "sample_count": 46
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 13,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.32142857142857145,
+                  "hits": 9,
+                  "misses": 19,
+                  "reason": null,
+                  "sample_count": 28,
+                  "status": "OK"
+                },
+                "sample_count": 41
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.75,
+                  "hits": 3,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 4,
+                  "status": "OK"
+                },
+                "sample_count": 5
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.00302567480633728,
+                "disagreement_standardized": -0.0018519360669509563,
+                "intercept": -0.0026830001651981425
+              },
+              "slope_standardized_disagreement": -0.0018519360669509563,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.09179840277251956,
+            "rank_disagreement_delta": 0.005429347826239178,
+            "sample_count": 138,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.00720454723027042,
+              "ci_low": -0.010800298759432303,
+              "mean": -0.0018519360669509578,
+              "n_clusters": 68,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "1.003": {
+            "directional_hit": {
+              "excluded_zero_delta": 10,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4444444444444444,
+              "hits": 20,
+              "misses": 25,
+              "reason": null,
+              "sample_count": 45,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.2826086956521739,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 4,
+                  "reason": null,
+                  "sample_count": 4,
+                  "status": "OK"
+                },
+                "sample_count": 5
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.4444444444444444,
+                  "hits": 4,
+                  "misses": 5,
+                  "reason": null,
+                  "sample_count": 9,
+                  "status": "OK"
+                },
+                "sample_count": 9
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 6,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5217391304347826,
+                  "hits": 12,
+                  "misses": 11,
+                  "reason": null,
+                  "sample_count": 23,
+                  "status": "OK"
+                },
+                "sample_count": 29
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 2,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.4444444444444444,
+                  "hits": 4,
+                  "misses": 5,
+                  "reason": null,
+                  "sample_count": 9,
+                  "status": "OK"
+                },
+                "sample_count": 11
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 1
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.06337748778457092,
+                "disagreement_standardized": -0.0009738232836381516,
+                "intercept": -0.0036494255398145134
+              },
+              "slope_standardized_disagreement": -0.0009738232836381516,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.34327340470361684,
+            "rank_disagreement_delta": -0.0633384020376608,
+            "sample_count": 55,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.0072252513998928925,
+              "ci_low": -0.007372743349666904,
+              "mean": -0.0009738232836381481,
+              "n_clusters": 39,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "1.004": {
+            "directional_hit": {
+              "excluded_zero_delta": 6,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5172413793103449,
+              "hits": 15,
+              "misses": 14,
+              "reason": null,
+              "sample_count": 29,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.3333333333333333,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6,
+                  "hits": 3,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 5,
+                  "status": "OK"
+                },
+                "sample_count": 5
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6666666666666666,
+                  "hits": 4,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 6,
+                  "status": "OK"
+                },
+                "sample_count": 6
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 6,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 7,
+                  "misses": 7,
+                  "reason": null,
+                  "sample_count": 14,
+                  "status": "OK"
+                },
+                "sample_count": 20
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.25,
+                  "hits": 1,
+                  "misses": 3,
+                  "reason": null,
+                  "sample_count": 4,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": -0.0012344082755330794,
+                "disagreement_standardized": 0.003954499269391539,
+                "intercept": -0.0006172120148118078
+              },
+              "slope_standardized_disagreement": 0.003954499269391539,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.21488811307725303,
+            "rank_disagreement_delta": 0.3165407193385288,
+            "sample_count": 35,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.014836105277081287,
+              "ci_low": -0.01855976251482932,
+              "mean": 0.003954499269391539,
+              "n_clusters": 27,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "1.005": {
+            "directional_hit": {
+              "excluded_zero_delta": 2,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5,
+              "hits": 3,
+              "misses": 3,
+              "reason": null,
+              "sample_count": 6,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.14285714285714285,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 1,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 2,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.08601570262461199,
+                "disagreement_standardized": 0.01624844432064907,
+                "intercept": -0.017336895931179534
+              },
+              "slope_standardized_disagreement": 0.01624844432064907,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.4187536961616185,
+            "rank_disagreement_delta": 0.8982196964349443,
+            "sample_count": 8,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.41037549926509553,
+              "ci_low": -0.003862767069164057,
+              "mean": 0.016248444320649164,
+              "n_clusters": 8,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "1.006": {
+            "directional_hit": {
+              "excluded_zero_delta": 1,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.36363636363636365,
+              "hits": 4,
+              "misses": 7,
+              "reason": null,
+              "sample_count": 11,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.1,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 3,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6,
+                  "hits": 3,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 5,
+                  "status": "OK"
+                },
+                "sample_count": 6
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 1,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.00764548576124061,
+                "disagreement_standardized": -0.010341144967670223,
+                "intercept": 0.00752998514770307
+              },
+              "slope_standardized_disagreement": -0.010341144967670223,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.6618004197005377,
+            "rank_disagreement_delta": -0.6153846153846154,
+            "sample_count": 12,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.041984345562033565,
+              "ci_low": -0.023198266447159433,
+              "mean": -0.010341144967670223,
+              "n_clusters": 11,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "1.007": {
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.6666666666666666,
+              "hits": 2,
+              "misses": 1,
+              "reason": null,
+              "sample_count": 3,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.22301661908344905,
+                "disagreement_standardized": 0.03390850007541586,
+                "intercept": -0.033253193158037285
+              },
+              "slope_standardized_disagreement": 0.03390850007541586,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.13369106973058525,
+            "rank_disagreement_delta": -0.5,
+            "sample_count": 3,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.03390850007541586,
+              "ci_low": 0.0339085000754158,
+              "mean": 0.03390850007541586,
+              "n_clusters": 3,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "1.008": {
+            "directional_hit": {
+              "excluded_zero_delta": 1,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5,
+              "hits": 1,
+              "misses": 1,
+              "reason": null,
+              "sample_count": 2,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": -0.019431231780184518,
+                "disagreement_standardized": 0.0011250455844793636,
+                "intercept": -0.00011248859298783548
+              },
+              "slope_standardized_disagreement": 0.0011250455844793636,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.8818153873280723,
+            "rank_disagreement_delta": 0.5,
+            "sample_count": 3,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.0011250455844793636,
+              "ci_low": 0.0011250455844793589,
+              "mean": 0.0011250455844793636,
+              "n_clusters": 3,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "1.009": {
+            "directional_hit": {
+              "excluded_zero_delta": 1,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5,
+              "hits": 1,
+              "misses": 1,
+              "reason": null,
+              "sample_count": 2,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 2
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.06480640854472747,
+                "disagreement_standardized": 0.012943099762144597,
+                "intercept": -0.010445540720961346
+              },
+              "slope_standardized_disagreement": 0.012943099762144597,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.99850186442454,
+            "rank_disagreement_delta": 0.5,
+            "sample_count": 3,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.012943099762144597,
+              "ci_low": 0.012943099762144597,
+              "mean": 0.012943099762144597,
+              "n_clusters": 3,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          }
+        }
+      },
+      "overall": {
+        "directional_hit": {
+          "excluded_zero_delta": 72,
+          "excluded_zero_disagreement": 0,
+          "hit_rate": 0.4708171206225681,
+          "hits": 121,
+          "misses": 136,
+          "reason": null,
+          "sample_count": 257,
+          "status": "OK"
+        },
+        "directional_hit_cluster_lower_ci": 0.4061302681992337,
+        "disagreement_bins": [
+          {
+            "bin": "[-inf,-0.2)",
+            "directional_hit": {
+              "excluded_zero_delta": 6,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5116279069767442,
+              "hits": 22,
+              "misses": 21,
+              "reason": null,
+              "sample_count": 43,
+              "status": "OK"
+            },
+            "sample_count": 49
+          },
+          {
+            "bin": "[-0.2,-0.05)",
+            "directional_hit": {
+              "excluded_zero_delta": 2,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4878048780487805,
+              "hits": 20,
+              "misses": 21,
+              "reason": null,
+              "sample_count": 41,
+              "status": "OK"
+            },
+            "sample_count": 43
+          },
+          {
+            "bin": "[-0.05,0.05)",
+            "directional_hit": {
+              "excluded_zero_delta": 32,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5145631067961165,
+              "hits": 53,
+              "misses": 50,
+              "reason": null,
+              "sample_count": 103,
+              "status": "OK"
+            },
+            "sample_count": 135
+          },
+          {
+            "bin": "[0.05,0.2)",
+            "directional_hit": {
+              "excluded_zero_delta": 28,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.3387096774193548,
+              "hits": 21,
+              "misses": 41,
+              "reason": null,
+              "sample_count": 62,
+              "status": "OK"
+            },
+            "sample_count": 90
+          },
+          {
+            "bin": "[0.2,+inf]",
+            "directional_hit": {
+              "excluded_zero_delta": 4,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.625,
+              "hits": 5,
+              "misses": 3,
+              "reason": null,
+              "sample_count": 8,
+              "status": "OK"
+            },
+            "sample_count": 12
+          }
+        ],
+        "ols_standardized_slope": {
+          "coefficients": {
+            "current_market": 0.01121893572653224,
+            "disagreement_standardized": -3.183298272463309e-05,
+            "intercept": -0.0025493644638430934
+          },
+          "slope_standardized_disagreement": -3.183298272463309e-05,
+          "status": "OK"
+        },
+        "pearson_disagreement_delta": -0.06185626267035296,
+        "rank_disagreement_delta": 0.04735472786362806,
+        "sample_count": 329,
+        "slope_bootstrap_ci": {
+          "ci_high": 0.005800462222674337,
+          "ci_low": -0.005620429685628722,
+          "mean": -3.183298272463439e-05,
+          "n_clusters": 89,
+          "n_replications": 2000,
+          "percentile_hi_q": 0.975,
+          "percentile_lo_q": 0.025,
+          "status": "OK"
+        }
+      },
+      "paired_row_count": 329
+    },
+    "12": {
+      "event_relative": {
+        "axis": "EVENT_RELATIVE_CHECKPOINT",
+        "by_checkpoint": {
+          "24": {
+            "directional_hit": {
+              "excluded_zero_delta": 5,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.38666666666666666,
+              "hits": 29,
+              "misses": 46,
+              "reason": null,
+              "sample_count": 75,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.28205128205128205,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.1111111111111111,
+                  "hits": 1,
+                  "misses": 8,
+                  "reason": null,
+                  "sample_count": 9,
+                  "status": "OK"
+                },
+                "sample_count": 9
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6666666666666666,
+                  "hits": 8,
+                  "misses": 4,
+                  "reason": null,
+                  "sample_count": 12,
+                  "status": "OK"
+                },
+                "sample_count": 13
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 3,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.39285714285714285,
+                  "hits": 11,
+                  "misses": 17,
+                  "reason": null,
+                  "sample_count": 28,
+                  "status": "OK"
+                },
+                "sample_count": 31
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.34782608695652173,
+                  "hits": 8,
+                  "misses": 15,
+                  "reason": null,
+                  "sample_count": 23,
+                  "status": "OK"
+                },
+                "sample_count": 24
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 1,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.019815455307622545,
+                "disagreement_standardized": -0.011914951243229955,
+                "intercept": 0.0006478733032576414
+              },
+              "slope_standardized_disagreement": -0.011914951243229955,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.25724507706426814,
+            "rank_disagreement_delta": -0.1589262322116955,
+            "sample_count": 80,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.018045810369307805,
+              "ci_low": -0.038887904852076924,
+              "mean": -0.011914951243229964,
+              "n_clusters": 80,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          }
+        }
+      },
+      "market_relative": {
+        "axis": "MARKET_RELATIVE_ELAPSED_HOURS",
+        "by_elapsed_hours": {
+          "12.001": {
+            "directional_hit": {
+              "excluded_zero_delta": 1,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.17391304347826086,
+              "hits": 4,
+              "misses": 19,
+              "reason": null,
+              "sample_count": 23,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.041666666666666664,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 3,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 2,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 4,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.125,
+                  "hits": 1,
+                  "misses": 7,
+                  "reason": null,
+                  "sample_count": 8,
+                  "status": "OK"
+                },
+                "sample_count": 9
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.14285714285714285,
+                  "hits": 1,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 7,
+                  "status": "OK"
+                },
+                "sample_count": 7
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": -0.2524692743902992,
+                "disagreement_standardized": -0.055775226120567706,
+                "intercept": 0.03228433805653525
+              },
+              "slope_standardized_disagreement": -0.055775226120567706,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.6081660614348059,
+            "rank_disagreement_delta": -0.5612356017062609,
+            "sample_count": 24,
+            "slope_bootstrap_ci": {
+              "ci_high": -0.007489517952483095,
+              "ci_low": -0.08029894848905322,
+              "mean": -0.05577522612056773,
+              "n_clusters": 24,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "12.002": {
+            "directional_hit": {
+              "excluded_zero_delta": 2,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5,
+              "hits": 18,
+              "misses": 18,
+              "reason": null,
+              "sample_count": 36,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.3333333333333333,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 1,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.8,
+                  "hits": 4,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 5,
+                  "status": "OK"
+                },
+                "sample_count": 6
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 8,
+                  "misses": 8,
+                  "reason": null,
+                  "sample_count": 16,
+                  "status": "OK"
+                },
+                "sample_count": 16
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.4,
+                  "hits": 4,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 10,
+                  "status": "OK"
+                },
+                "sample_count": 11
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 1,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 2,
+                  "status": "OK"
+                },
+                "sample_count": 2
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.08825273426925886,
+                "disagreement_standardized": 0.011023098494737992,
+                "intercept": -0.01793180486924146
+              },
+              "slope_standardized_disagreement": 0.011023098494737992,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.017654157665806868,
+            "rank_disagreement_delta": 0.13002079535023206,
+            "sample_count": 38,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.05283771067454279,
+              "ci_low": -0.02838412095858863,
+              "mean": 0.011023098494738003,
+              "n_clusters": 38,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "12.003": {
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4166666666666667,
+              "hits": 5,
+              "misses": 7,
+              "reason": null,
+              "sample_count": 12,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.16666666666666666,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 2,
+                  "status": "OK"
+                },
+                "sample_count": 2
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 2,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 4,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6,
+                  "hits": 3,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 5,
+                  "status": "OK"
+                },
+                "sample_count": 5
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.33121139856099036,
+                "disagreement_standardized": 0.008824077854116385,
+                "intercept": -0.01057312318295497
+              },
+              "slope_standardized_disagreement": 0.008824077854116385,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.5102741363086177,
+            "rank_disagreement_delta": -0.11188811188811189,
+            "sample_count": 12,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.01937385624536503,
+              "ci_low": -0.027888239488587895,
+              "mean": 0.008824077854116381,
+              "n_clusters": 12,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "12.004": {
+            "directional_hit": {
+              "excluded_zero_delta": 1,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5,
+              "hits": 2,
+              "misses": 2,
+              "reason": null,
+              "sample_count": 4,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 2,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 2,
+                  "status": "OK"
+                },
+                "sample_count": 2
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 2.072878994721666,
+                "disagreement_standardized": 0.1997644845473692,
+                "intercept": -0.21898347663627396
+              },
+              "slope_standardized_disagreement": 0.1997644845473692,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.608098487091607,
+            "rank_disagreement_delta": -0.15389675281277312,
+            "sample_count": 5,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.7469776362070334,
+              "ci_low": -0.02561687064163677,
+              "mean": 0.1997644845473692,
+              "n_clusters": 5,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "12.006": {
+            "directional_hit": {
+              "excluded_zero_delta": 1,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": null,
+              "hits": 0,
+              "misses": 0,
+              "reason": "no_nonzero_pairs",
+              "sample_count": 0,
+              "status": "UNAVAILABLE"
+            },
+            "directional_hit_cluster_lower_ci": null,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "reason": "insufficient_samples",
+              "slope_standardized_disagreement": null,
+              "status": "UNAVAILABLE"
+            },
+            "pearson_disagreement_delta": null,
+            "rank_disagreement_delta": null,
+            "sample_count": 1,
+            "slope_bootstrap_ci": {
+              "ci_high": null,
+              "ci_low": null,
+              "mean": null,
+              "n_clusters": 1,
+              "n_replications": 2000,
+              "reason": "metric_unavailable_on_observed_sample",
+              "status": "UNAVAILABLE"
+            }
+          }
+        }
+      },
+      "overall": {
+        "directional_hit": {
+          "excluded_zero_delta": 5,
+          "excluded_zero_disagreement": 0,
+          "hit_rate": 0.38666666666666666,
+          "hits": 29,
+          "misses": 46,
+          "reason": null,
+          "sample_count": 75,
+          "status": "OK"
+        },
+        "directional_hit_cluster_lower_ci": 0.28205128205128205,
+        "disagreement_bins": [
+          {
+            "bin": "[-inf,-0.2)",
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.1111111111111111,
+              "hits": 1,
+              "misses": 8,
+              "reason": null,
+              "sample_count": 9,
+              "status": "OK"
+            },
+            "sample_count": 9
+          },
+          {
+            "bin": "[-0.2,-0.05)",
+            "directional_hit": {
+              "excluded_zero_delta": 1,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.6666666666666666,
+              "hits": 8,
+              "misses": 4,
+              "reason": null,
+              "sample_count": 12,
+              "status": "OK"
+            },
+            "sample_count": 13
+          },
+          {
+            "bin": "[-0.05,0.05)",
+            "directional_hit": {
+              "excluded_zero_delta": 3,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.39285714285714285,
+              "hits": 11,
+              "misses": 17,
+              "reason": null,
+              "sample_count": 28,
+              "status": "OK"
+            },
+            "sample_count": 31
+          },
+          {
+            "bin": "[0.05,0.2)",
+            "directional_hit": {
+              "excluded_zero_delta": 1,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.34782608695652173,
+              "hits": 8,
+              "misses": 15,
+              "reason": null,
+              "sample_count": 23,
+              "status": "OK"
+            },
+            "sample_count": 24
+          },
+          {
+            "bin": "[0.2,+inf]",
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.3333333333333333,
+              "hits": 1,
+              "misses": 2,
+              "reason": null,
+              "sample_count": 3,
+              "status": "OK"
+            },
+            "sample_count": 3
+          }
+        ],
+        "ols_standardized_slope": {
+          "coefficients": {
+            "current_market": 0.019815455307622545,
+            "disagreement_standardized": -0.011914951243229955,
+            "intercept": 0.0006478733032576414
+          },
+          "slope_standardized_disagreement": -0.011914951243229955,
+          "status": "OK"
+        },
+        "pearson_disagreement_delta": -0.25724507706426814,
+        "rank_disagreement_delta": -0.1589262322116955,
+        "sample_count": 80,
+        "slope_bootstrap_ci": {
+          "ci_high": 0.018045810369307805,
+          "ci_low": -0.038887904852076924,
+          "mean": -0.011914951243229964,
+          "n_clusters": 80,
+          "n_replications": 2000,
+          "percentile_hi_q": 0.975,
+          "percentile_lo_q": 0.025,
+          "status": "OK"
+        }
+      },
+      "paired_row_count": 80
+    },
+    "3": {
+      "event_relative": {
+        "axis": "EVENT_RELATIVE_CHECKPOINT",
+        "by_checkpoint": {
+          "12": {
+            "directional_hit": {
+              "excluded_zero_delta": 18,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.46774193548387094,
+              "hits": 29,
+              "misses": 33,
+              "reason": null,
+              "sample_count": 62,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.34375,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.45454545454545453,
+                  "hits": 5,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 11,
+                  "status": "OK"
+                },
+                "sample_count": 11
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.2,
+                  "hits": 2,
+                  "misses": 8,
+                  "reason": null,
+                  "sample_count": 10,
+                  "status": "OK"
+                },
+                "sample_count": 10
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 8,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5384615384615384,
+                  "hits": 14,
+                  "misses": 12,
+                  "reason": null,
+                  "sample_count": 26,
+                  "status": "OK"
+                },
+                "sample_count": 34
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 10,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.45454545454545453,
+                  "hits": 5,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 11,
+                  "status": "OK"
+                },
+                "sample_count": 21
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.75,
+                  "hits": 3,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 4,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.1037367990276201,
+                "disagreement_standardized": 0.01905606338424526,
+                "intercept": -0.00531801986406801
+              },
+              "slope_standardized_disagreement": 0.01905606338424526,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.15695449784548943,
+            "rank_disagreement_delta": -0.045199141909570605,
+            "sample_count": 80,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.047317937632375406,
+              "ci_low": -0.0037134705033779886,
+              "mean": 0.019056063384245283,
+              "n_clusters": 80,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "24": {
+            "directional_hit": {
+              "excluded_zero_delta": 19,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4375,
+              "hits": 28,
+              "misses": 36,
+              "reason": null,
+              "sample_count": 64,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.3181818181818182,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 3,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 9,
+                  "status": "OK"
+                },
+                "sample_count": 9
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 2,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.7272727272727273,
+                  "hits": 8,
+                  "misses": 3,
+                  "reason": null,
+                  "sample_count": 11,
+                  "status": "OK"
+                },
+                "sample_count": 13
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 9,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.375,
+                  "hits": 9,
+                  "misses": 15,
+                  "reason": null,
+                  "sample_count": 24,
+                  "status": "OK"
+                },
+                "sample_count": 33
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 8,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.29411764705882354,
+                  "hits": 5,
+                  "misses": 12,
+                  "reason": null,
+                  "sample_count": 17,
+                  "status": "OK"
+                },
+                "sample_count": 25
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 3,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.014733383215742283,
+                "disagreement_standardized": -0.004370630082126069,
+                "intercept": -0.0017081947972451726
+              },
+              "slope_standardized_disagreement": -0.004370630082126069,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.17525277539680484,
+            "rank_disagreement_delta": 0.03427765477796236,
+            "sample_count": 83,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.01290077173104147,
+              "ci_low": -0.023568633561285156,
+              "mean": -0.004370630082126077,
+              "n_clusters": 83,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "6": {
+            "directional_hit": {
+              "excluded_zero_delta": 13,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4852941176470588,
+              "hits": 33,
+              "misses": 35,
+              "reason": null,
+              "sample_count": 68,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.36231884057971014,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.46153846153846156,
+                  "hits": 6,
+                  "misses": 7,
+                  "reason": null,
+                  "sample_count": 13,
+                  "status": "OK"
+                },
+                "sample_count": 13
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.7777777777777778,
+                  "hits": 7,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 9,
+                  "status": "OK"
+                },
+                "sample_count": 9
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 7,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 13,
+                  "misses": 13,
+                  "reason": null,
+                  "sample_count": 26,
+                  "status": "OK"
+                },
+                "sample_count": 33
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 5,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 6,
+                  "misses": 12,
+                  "reason": null,
+                  "sample_count": 18,
+                  "status": "OK"
+                },
+                "sample_count": 23
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 1,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 2,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.05775740543391951,
+                "disagreement_standardized": 0.007486167562965798,
+                "intercept": -0.006228651545804994
+              },
+              "slope_standardized_disagreement": 0.007486167562965798,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.00574297769241661,
+            "rank_disagreement_delta": 0.06920781106540363,
+            "sample_count": 81,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.01905419957141816,
+              "ci_low": -0.002636663025554439,
+              "mean": 0.007486167562965797,
+              "n_clusters": 81,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          }
+        }
+      },
+      "market_relative": {
+        "axis": "MARKET_RELATIVE_ELAPSED_HOURS",
+        "by_elapsed_hours": {
+          "3.001": {
+            "directional_hit": {
+              "excluded_zero_delta": 19,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.3508771929824561,
+              "hits": 20,
+              "misses": 37,
+              "reason": null,
+              "sample_count": 57,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.22950819672131148,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.38461538461538464,
+                  "hits": 5,
+                  "misses": 8,
+                  "reason": null,
+                  "sample_count": 13,
+                  "status": "OK"
+                },
+                "sample_count": 13
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.2857142857142857,
+                  "hits": 2,
+                  "misses": 5,
+                  "reason": null,
+                  "sample_count": 7,
+                  "status": "OK"
+                },
+                "sample_count": 7
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 8,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.375,
+                  "hits": 6,
+                  "misses": 10,
+                  "reason": null,
+                  "sample_count": 16,
+                  "status": "OK"
+                },
+                "sample_count": 24
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 10,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.2777777777777778,
+                  "hits": 5,
+                  "misses": 13,
+                  "reason": null,
+                  "sample_count": 18,
+                  "status": "OK"
+                },
+                "sample_count": 28
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6666666666666666,
+                  "hits": 2,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.06829824151006678,
+                "disagreement_standardized": 0.007843547358227438,
+                "intercept": -0.001105769360056034
+              },
+              "slope_standardized_disagreement": 0.007843547358227438,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.040236970852543505,
+            "rank_disagreement_delta": -0.20448478668907633,
+            "sample_count": 76,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.0412238196990573,
+              "ci_low": -0.013742391829637025,
+              "mean": 0.007843547358227447,
+              "n_clusters": 42,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "3.002": {
+            "directional_hit": {
+              "excluded_zero_delta": 22,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4888888888888889,
+              "hits": 44,
+              "misses": 46,
+              "reason": null,
+              "sample_count": 90,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.38095238095238093,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.4,
+                  "hits": 6,
+                  "misses": 9,
+                  "reason": null,
+                  "sample_count": 15,
+                  "status": "OK"
+                },
+                "sample_count": 15
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6,
+                  "hits": 9,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 15,
+                  "status": "OK"
+                },
+                "sample_count": 16
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 11,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5121951219512195,
+                  "hits": 21,
+                  "misses": 20,
+                  "reason": null,
+                  "sample_count": 41,
+                  "status": "OK"
+                },
+                "sample_count": 52
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 10,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 5,
+                  "misses": 10,
+                  "reason": null,
+                  "sample_count": 15,
+                  "status": "OK"
+                },
+                "sample_count": 25
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.75,
+                  "hits": 3,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 4,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.05095370358247131,
+                "disagreement_standardized": 0.005958342443838098,
+                "intercept": -0.005760601713415637
+              },
+              "slope_standardized_disagreement": 0.005958342443838098,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.007686452095403907,
+            "rank_disagreement_delta": 0.0659398008292745,
+            "sample_count": 112,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.0176001763217124,
+              "ci_low": -0.005013128406971221,
+              "mean": 0.005958342443838102,
+              "n_clusters": 61,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "3.003": {
+            "directional_hit": {
+              "excluded_zero_delta": 6,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5714285714285714,
+              "hits": 16,
+              "misses": 12,
+              "reason": null,
+              "sample_count": 28,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.34615384615384615,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6666666666666666,
+                  "hits": 2,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.75,
+                  "hits": 3,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 4,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 3,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5833333333333334,
+                  "hits": 7,
+                  "misses": 5,
+                  "reason": null,
+                  "sample_count": 12,
+                  "status": "OK"
+                },
+                "sample_count": 15
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 3,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.375,
+                  "hits": 3,
+                  "misses": 5,
+                  "reason": null,
+                  "sample_count": 8,
+                  "status": "OK"
+                },
+                "sample_count": 11
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.04078036918215979,
+                "disagreement_standardized": 0.009204774165412294,
+                "intercept": -0.0049766913632811145
+              },
+              "slope_standardized_disagreement": 0.009204774165412294,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.18175041333425923,
+            "rank_disagreement_delta": 0.2937942213356681,
+            "sample_count": 34,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.023438276013498714,
+              "ci_low": -0.008025596857599319,
+              "mean": 0.009204774165412287,
+              "n_clusters": 24,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "3.004": {
+            "directional_hit": {
+              "excluded_zero_delta": 2,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4,
+              "hits": 2,
+              "misses": 3,
+              "reason": null,
+              "sample_count": 5,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 1,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 2,
+                  "status": "OK"
+                },
+                "sample_count": 2
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 2,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 2,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.9915353856861407,
+                "disagreement_standardized": 0.1580783463522852,
+                "intercept": -0.14761465839892995
+              },
+              "slope_standardized_disagreement": 0.1580783463522852,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.14225289992506665,
+            "rank_disagreement_delta": 0.16216874328520062,
+            "sample_count": 7,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.2879924357683222,
+              "ci_low": -0.0337721444820409,
+              "mean": 0.15807834635229548,
+              "n_clusters": 7,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "3.005": {
+            "directional_hit": {
+              "excluded_zero_delta": 1,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.8333333333333334,
+              "hits": 5,
+              "misses": 1,
+              "reason": null,
+              "sample_count": 6,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.5,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 2,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 2,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 2,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 2,
+                  "status": "OK"
+                },
+                "sample_count": 2
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.004343386259123329,
+                "disagreement_standardized": 0.010444666729614029,
+                "intercept": 0.0029692490907886806
+              },
+              "slope_standardized_disagreement": 0.010444666729614029,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.37902186598705245,
+            "rank_disagreement_delta": 0.75,
+            "sample_count": 7,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.04420552008653143,
+              "ci_low": -0.09325463666111913,
+              "mean": 0.010444666729614029,
+              "n_clusters": 7,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "3.006": {
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.3333333333333333,
+              "hits": 2,
+              "misses": 4,
+              "reason": null,
+              "sample_count": 6,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 1,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 2,
+                  "status": "OK"
+                },
+                "sample_count": 2
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 1,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.11672944783202623,
+                "disagreement_standardized": 0.002086981387139018,
+                "intercept": -0.001224540182366127
+              },
+              "slope_standardized_disagreement": 0.002086981387139018,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.042254272738563664,
+            "rank_disagreement_delta": -0.6087595874350709,
+            "sample_count": 6,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.004014916414326887,
+              "ci_low": -0.0034758399571535536,
+              "mean": 0.0020869813871390165,
+              "n_clusters": 6,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "3.007": {
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.0,
+              "hits": 0,
+              "misses": 1,
+              "reason": null,
+              "sample_count": 1,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "reason": "insufficient_samples",
+              "slope_standardized_disagreement": null,
+              "status": "UNAVAILABLE"
+            },
+            "pearson_disagreement_delta": null,
+            "rank_disagreement_delta": null,
+            "sample_count": 1,
+            "slope_bootstrap_ci": {
+              "ci_high": null,
+              "ci_low": null,
+              "mean": null,
+              "n_clusters": 1,
+              "n_replications": 2000,
+              "reason": "metric_unavailable_on_observed_sample",
+              "status": "UNAVAILABLE"
+            }
+          },
+          "4.004": {
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 1.0,
+              "hits": 1,
+              "misses": 0,
+              "reason": null,
+              "sample_count": 1,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 1.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "reason": "insufficient_samples",
+              "slope_standardized_disagreement": null,
+              "status": "UNAVAILABLE"
+            },
+            "pearson_disagreement_delta": null,
+            "rank_disagreement_delta": null,
+            "sample_count": 1,
+            "slope_bootstrap_ci": {
+              "ci_high": null,
+              "ci_low": null,
+              "mean": null,
+              "n_clusters": 1,
+              "n_replications": 2000,
+              "reason": "metric_unavailable_on_observed_sample",
+              "status": "UNAVAILABLE"
+            }
+          }
+        }
+      },
+      "overall": {
+        "directional_hit": {
+          "excluded_zero_delta": 50,
+          "excluded_zero_disagreement": 0,
+          "hit_rate": 0.4639175257731959,
+          "hits": 90,
+          "misses": 104,
+          "reason": null,
+          "sample_count": 194,
+          "status": "OK"
+        },
+        "directional_hit_cluster_lower_ci": 0.3882978723404255,
+        "disagreement_bins": [
+          {
+            "bin": "[-inf,-0.2)",
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.42424242424242425,
+              "hits": 14,
+              "misses": 19,
+              "reason": null,
+              "sample_count": 33,
+              "status": "OK"
+            },
+            "sample_count": 33
+          },
+          {
+            "bin": "[-0.2,-0.05)",
+            "directional_hit": {
+              "excluded_zero_delta": 2,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5666666666666667,
+              "hits": 17,
+              "misses": 13,
+              "reason": null,
+              "sample_count": 30,
+              "status": "OK"
+            },
+            "sample_count": 32
+          },
+          {
+            "bin": "[-0.05,0.05)",
+            "directional_hit": {
+              "excluded_zero_delta": 24,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.47368421052631576,
+              "hits": 36,
+              "misses": 40,
+              "reason": null,
+              "sample_count": 76,
+              "status": "OK"
+            },
+            "sample_count": 100
+          },
+          {
+            "bin": "[0.05,0.2)",
+            "directional_hit": {
+              "excluded_zero_delta": 23,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.34782608695652173,
+              "hits": 16,
+              "misses": 30,
+              "reason": null,
+              "sample_count": 46,
+              "status": "OK"
+            },
+            "sample_count": 69
+          },
+          {
+            "bin": "[0.2,+inf]",
+            "directional_hit": {
+              "excluded_zero_delta": 1,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.7777777777777778,
+              "hits": 7,
+              "misses": 2,
+              "reason": null,
+              "sample_count": 9,
+              "status": "OK"
+            },
+            "sample_count": 10
+          }
+        ],
+        "ols_standardized_slope": {
+          "coefficients": {
+            "current_market": 0.05569210857313774,
+            "disagreement_standardized": 0.00688383837373065,
+            "intercept": -0.004003329310297789
+          },
+          "slope_standardized_disagreement": 0.00688383837373065,
+          "status": "OK"
+        },
+        "pearson_disagreement_delta": 0.009951745371499197,
+        "rank_disagreement_delta": 0.022420859378515078,
+        "sample_count": 244,
+        "slope_bootstrap_ci": {
+          "ci_high": 0.015714112753318396,
+          "ci_low": -2.1347645576337733e-05,
+          "mean": 0.006883838373730662,
+          "n_clusters": 84,
+          "n_replications": 2000,
+          "percentile_hi_q": 0.975,
+          "percentile_lo_q": 0.025,
+          "status": "OK"
+        }
+      },
+      "paired_row_count": 244
+    },
+    "6": {
+      "event_relative": {
+        "axis": "EVENT_RELATIVE_CHECKPOINT",
+        "by_checkpoint": {
+          "12": {
+            "directional_hit": {
+              "excluded_zero_delta": 17,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.47619047619047616,
+              "hits": 30,
+              "misses": 33,
+              "reason": null,
+              "sample_count": 63,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.3559322033898305,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 2,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 3,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 9,
+                  "status": "OK"
+                },
+                "sample_count": 11
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 3,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 9,
+                  "status": "OK"
+                },
+                "sample_count": 10
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 7,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5185185185185185,
+                  "hits": 14,
+                  "misses": 13,
+                  "reason": null,
+                  "sample_count": 27,
+                  "status": "OK"
+                },
+                "sample_count": 34
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 7,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 7,
+                  "misses": 7,
+                  "reason": null,
+                  "sample_count": 14,
+                  "status": "OK"
+                },
+                "sample_count": 21
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.75,
+                  "hits": 3,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 4,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.10030776444293514,
+                "disagreement_standardized": 0.013137455651291496,
+                "intercept": -0.004046693215708944
+              },
+              "slope_standardized_disagreement": 0.013137455651291496,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.013637597872061195,
+            "rank_disagreement_delta": -0.0066961911565256065,
+            "sample_count": 80,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.03636317555961536,
+              "ci_low": -0.00666644346280942,
+              "mean": 0.013137455651291511,
+              "n_clusters": 80,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "24": {
+            "directional_hit": {
+              "excluded_zero_delta": 9,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4225352112676056,
+              "hits": 30,
+              "misses": 41,
+              "reason": null,
+              "sample_count": 71,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.3055555555555556,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3333333333333333,
+                  "hits": 3,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 9,
+                  "status": "OK"
+                },
+                "sample_count": 9
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6666666666666666,
+                  "hits": 8,
+                  "misses": 4,
+                  "reason": null,
+                  "sample_count": 12,
+                  "status": "OK"
+                },
+                "sample_count": 13
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 4,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.37037037037037035,
+                  "hits": 10,
+                  "misses": 17,
+                  "reason": null,
+                  "sample_count": 27,
+                  "status": "OK"
+                },
+                "sample_count": 31
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 4,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.3,
+                  "hits": 6,
+                  "misses": 14,
+                  "reason": null,
+                  "sample_count": 20,
+                  "status": "OK"
+                },
+                "sample_count": 24
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 3,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": -0.0327019067319042,
+                "disagreement_standardized": -0.003144733019356111,
+                "intercept": 0.001715817747349763
+              },
+              "slope_standardized_disagreement": -0.003144733019356111,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.0023272909458450903,
+            "rank_disagreement_delta": 0.001149749377467877,
+            "sample_count": 80,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.017831313632769866,
+              "ci_low": -0.02642391166752876,
+              "mean": -0.0031447330193561055,
+              "n_clusters": 80,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          }
+        }
+      },
+      "market_relative": {
+        "axis": "MARKET_RELATIVE_ELAPSED_HOURS",
+        "by_elapsed_hours": {
+          "6.001": {
+            "directional_hit": {
+              "excluded_zero_delta": 6,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4864864864864865,
+              "hits": 18,
+              "misses": 19,
+              "reason": null,
+              "sample_count": 37,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.3333333333333333,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.2857142857142857,
+                  "hits": 2,
+                  "misses": 5,
+                  "reason": null,
+                  "sample_count": 7,
+                  "status": "OK"
+                },
+                "sample_count": 7
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 3,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5333333333333333,
+                  "hits": 8,
+                  "misses": 7,
+                  "reason": null,
+                  "sample_count": 15,
+                  "status": "OK"
+                },
+                "sample_count": 18
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 3,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.36363636363636365,
+                  "hits": 4,
+                  "misses": 7,
+                  "reason": null,
+                  "sample_count": 11,
+                  "status": "OK"
+                },
+                "sample_count": 14
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 3,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 3
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": -0.02109240774526268,
+                "disagreement_standardized": 0.0018538853964857323,
+                "intercept": 0.008860641643591323
+              },
+              "slope_standardized_disagreement": 0.0018538853964857323,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.09144479844779624,
+            "rank_disagreement_delta": 0.004008322663562741,
+            "sample_count": 43,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.016785436671496474,
+              "ci_low": -0.009172136433468021,
+              "mean": 0.0018538853964857353,
+              "n_clusters": 30,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "6.002": {
+            "directional_hit": {
+              "excluded_zero_delta": 11,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.45098039215686275,
+              "hits": 23,
+              "misses": 28,
+              "reason": null,
+              "sample_count": 51,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.30952380952380953,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.25,
+                  "hits": 3,
+                  "misses": 9,
+                  "reason": null,
+                  "sample_count": 12,
+                  "status": "OK"
+                },
+                "sample_count": 13
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.7142857142857143,
+                  "hits": 5,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 7,
+                  "status": "OK"
+                },
+                "sample_count": 8
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 3,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.4444444444444444,
+                  "hits": 8,
+                  "misses": 10,
+                  "reason": null,
+                  "sample_count": 18,
+                  "status": "OK"
+                },
+                "sample_count": 21
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 6,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.4166666666666667,
+                  "hits": 5,
+                  "misses": 7,
+                  "reason": null,
+                  "sample_count": 12,
+                  "status": "OK"
+                },
+                "sample_count": 18
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 2,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 2,
+                  "status": "OK"
+                },
+                "sample_count": 2
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.024956894953310212,
+                "disagreement_standardized": -0.005112175170868639,
+                "intercept": -0.0004895923664815283
+              },
+              "slope_standardized_disagreement": -0.005112175170868639,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.2541831261632161,
+            "rank_disagreement_delta": -0.11335668714717416,
+            "sample_count": 62,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.01564036076584965,
+              "ci_low": -0.034577372459839266,
+              "mean": -0.005112175170868637,
+              "n_clusters": 45,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "6.003": {
+            "directional_hit": {
+              "excluded_zero_delta": 6,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4583333333333333,
+              "hits": 11,
+              "misses": 13,
+              "reason": null,
+              "sample_count": 24,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.2608695652173913,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.6666666666666666,
+                  "hits": 2,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.8,
+                  "hits": 4,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 5,
+                  "status": "OK"
+                },
+                "sample_count": 6
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 3,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.4,
+                  "hits": 4,
+                  "misses": 6,
+                  "reason": null,
+                  "sample_count": 10,
+                  "status": "OK"
+                },
+                "sample_count": 13
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.16666666666666666,
+                  "hits": 1,
+                  "misses": 5,
+                  "reason": null,
+                  "sample_count": 6,
+                  "status": "OK"
+                },
+                "sample_count": 7
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": -0.10202369659007147,
+                "disagreement_standardized": -0.003177609922412299,
+                "intercept": -0.0010707176253824443
+              },
+              "slope_standardized_disagreement": -0.003177609922412299,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.23764341006364867,
+            "rank_disagreement_delta": 0.11400577742269202,
+            "sample_count": 30,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.023014951774769747,
+              "ci_low": -0.024368531117555964,
+              "mean": -0.003177609922412304,
+              "n_clusters": 29,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "6.004": {
+            "directional_hit": {
+              "excluded_zero_delta": 1,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5,
+              "hits": 6,
+              "misses": 6,
+              "reason": null,
+              "sample_count": 12,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.23076923076923078,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 3,
+                  "misses": 3,
+                  "reason": null,
+                  "sample_count": 6,
+                  "status": "OK"
+                },
+                "sample_count": 7
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.5,
+                  "hits": 2,
+                  "misses": 2,
+                  "reason": null,
+                  "sample_count": 4,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.28389755383019866,
+                "disagreement_standardized": 0.041913726522409045,
+                "intercept": -0.014915513436452267
+              },
+              "slope_standardized_disagreement": 0.041913726522409045,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": 0.49843780185537206,
+            "rank_disagreement_delta": 0.32967032967032966,
+            "sample_count": 13,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.0690610993729446,
+              "ci_low": -0.0046982333588993595,
+              "mean": 0.041913726522409045,
+              "n_clusters": 13,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "6.005": {
+            "directional_hit": {
+              "excluded_zero_delta": 2,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.16666666666666666,
+              "hits": 1,
+              "misses": 5,
+              "reason": null,
+              "sample_count": 6,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 3,
+                  "reason": null,
+                  "sample_count": 3,
+                  "status": "OK"
+                },
+                "sample_count": 4
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 1,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 2
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "coefficients": {
+                "current_market": 0.09835788855487461,
+                "disagreement_standardized": -0.0074544678776544545,
+                "intercept": -0.0002321200206293894
+              },
+              "slope_standardized_disagreement": -0.0074544678776544545,
+              "status": "OK"
+            },
+            "pearson_disagreement_delta": -0.43531886800977265,
+            "rank_disagreement_delta": -0.263477777620917,
+            "sample_count": 8,
+            "slope_bootstrap_ci": {
+              "ci_high": 0.025008409129242265,
+              "ci_low": -0.03053166288166096,
+              "mean": -0.007454467877654453,
+              "n_clusters": 8,
+              "n_replications": 2000,
+              "percentile_hi_q": 0.975,
+              "percentile_lo_q": 0.025,
+              "status": "OK"
+            }
+          },
+          "6.006": {
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.0,
+              "hits": 0,
+              "misses": 2,
+              "reason": null,
+              "sample_count": 2,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              }
+            ],
+            "ols_standardized_slope": {
+              "reason": "insufficient_samples",
+              "slope_standardized_disagreement": null,
+              "status": "UNAVAILABLE"
+            },
+            "pearson_disagreement_delta": -1.0,
+            "rank_disagreement_delta": -1.0,
+            "sample_count": 2,
+            "slope_bootstrap_ci": {
+              "ci_high": null,
+              "ci_low": null,
+              "mean": null,
+              "n_clusters": 2,
+              "n_replications": 2000,
+              "reason": "metric_unavailable_on_observed_sample",
+              "status": "UNAVAILABLE"
+            }
+          },
+          "6.007": {
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.0,
+              "hits": 0,
+              "misses": 1,
+              "reason": null,
+              "sample_count": 1,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 0.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 0.0,
+                  "hits": 0,
+                  "misses": 1,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "reason": "insufficient_samples",
+              "slope_standardized_disagreement": null,
+              "status": "UNAVAILABLE"
+            },
+            "pearson_disagreement_delta": null,
+            "rank_disagreement_delta": null,
+            "sample_count": 1,
+            "slope_bootstrap_ci": {
+              "ci_high": null,
+              "ci_low": null,
+              "mean": null,
+              "n_clusters": 1,
+              "n_replications": 2000,
+              "reason": "metric_unavailable_on_observed_sample",
+              "status": "UNAVAILABLE"
+            }
+          },
+          "6.008": {
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 1.0,
+              "hits": 1,
+              "misses": 0,
+              "reason": null,
+              "sample_count": 1,
+              "status": "OK"
+            },
+            "directional_hit_cluster_lower_ci": 1.0,
+            "disagreement_bins": [
+              {
+                "bin": "[-inf,-0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.2,-0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[-0.05,0.05)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": 1.0,
+                  "hits": 1,
+                  "misses": 0,
+                  "reason": null,
+                  "sample_count": 1,
+                  "status": "OK"
+                },
+                "sample_count": 1
+              },
+              {
+                "bin": "[0.05,0.2)",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              },
+              {
+                "bin": "[0.2,+inf]",
+                "directional_hit": {
+                  "excluded_zero_delta": 0,
+                  "excluded_zero_disagreement": 0,
+                  "hit_rate": null,
+                  "hits": 0,
+                  "misses": 0,
+                  "reason": "no_nonzero_pairs",
+                  "sample_count": 0,
+                  "status": "UNAVAILABLE"
+                },
+                "sample_count": 0
+              }
+            ],
+            "ols_standardized_slope": {
+              "reason": "insufficient_samples",
+              "slope_standardized_disagreement": null,
+              "status": "UNAVAILABLE"
+            },
+            "pearson_disagreement_delta": null,
+            "rank_disagreement_delta": null,
+            "sample_count": 1,
+            "slope_bootstrap_ci": {
+              "ci_high": null,
+              "ci_low": null,
+              "mean": null,
+              "n_clusters": 1,
+              "n_replications": 2000,
+              "reason": "metric_unavailable_on_observed_sample",
+              "status": "UNAVAILABLE"
+            }
+          }
+        }
+      },
+      "overall": {
+        "directional_hit": {
+          "excluded_zero_delta": 26,
+          "excluded_zero_disagreement": 0,
+          "hit_rate": 0.44776119402985076,
+          "hits": 60,
+          "misses": 74,
+          "reason": null,
+          "sample_count": 134,
+          "status": "OK"
+        },
+        "directional_hit_cluster_lower_ci": 0.366412213740458,
+        "disagreement_bins": [
+          {
+            "bin": "[-inf,-0.2)",
+            "directional_hit": {
+              "excluded_zero_delta": 2,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.3333333333333333,
+              "hits": 6,
+              "misses": 12,
+              "reason": null,
+              "sample_count": 18,
+              "status": "OK"
+            },
+            "sample_count": 20
+          },
+          {
+            "bin": "[-0.2,-0.05)",
+            "directional_hit": {
+              "excluded_zero_delta": 2,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.5238095238095238,
+              "hits": 11,
+              "misses": 10,
+              "reason": null,
+              "sample_count": 21,
+              "status": "OK"
+            },
+            "sample_count": 23
+          },
+          {
+            "bin": "[-0.05,0.05)",
+            "directional_hit": {
+              "excluded_zero_delta": 11,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.4444444444444444,
+              "hits": 24,
+              "misses": 30,
+              "reason": null,
+              "sample_count": 54,
+              "status": "OK"
+            },
+            "sample_count": 65
+          },
+          {
+            "bin": "[0.05,0.2)",
+            "directional_hit": {
+              "excluded_zero_delta": 11,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.38235294117647056,
+              "hits": 13,
+              "misses": 21,
+              "reason": null,
+              "sample_count": 34,
+              "status": "OK"
+            },
+            "sample_count": 45
+          },
+          {
+            "bin": "[0.2,+inf]",
+            "directional_hit": {
+              "excluded_zero_delta": 0,
+              "excluded_zero_disagreement": 0,
+              "hit_rate": 0.8571428571428571,
+              "hits": 6,
+              "misses": 1,
+              "reason": null,
+              "sample_count": 7,
+              "status": "OK"
+            },
+            "sample_count": 7
+          }
+        ],
+        "ols_standardized_slope": {
+          "coefficients": {
+            "current_market": 0.03159841282285165,
+            "disagreement_standardized": 0.003831081982229007,
+            "intercept": -0.0008147941862932835
+          },
+          "slope_standardized_disagreement": 0.003831081982229007,
+          "status": "OK"
+        },
+        "pearson_disagreement_delta": 0.00658034128979172,
+        "rank_disagreement_delta": -0.0037116956005646047,
+        "sample_count": 160,
+        "slope_bootstrap_ci": {
+          "ci_high": 0.011659760441482082,
+          "ci_low": -0.003118906436185721,
+          "mean": 0.003831081982229014,
+          "n_clusters": 80,
+          "n_replications": 2000,
+          "percentile_hi_q": 0.975,
+          "percentile_lo_q": 0.025,
+          "status": "OK"
+        }
+      },
+      "paired_row_count": 160
+    }
+  },
+  "method_contract_version": "postmortem-method-contract-v1",
+  "methodology": {
+    "current_price_rule": "latest_valid_corrected_clob_point_observed_at_lte_decision_ts",
+    "forward_price_rule": "earliest_valid_corrected_clob_point_observed_at_gte_decision_ts_plus_h",
+    "no_forward_fill": true,
+    "no_settlement_labels_used": true,
+    "price_semantics": "DESCRIPTIVE_ONLY"
+  },
+  "population": {
+    "diagnostic_population": "PHASE45_TEST_ONLY",
+    "stage_scope": "test"
+  },
+  "probability_provenance": {
+    "calibration_scope_id": "city",
+    "diagnostic_population": "PHASE45_TEST_ONLY",
+    "fit_scope": "TRAIN_CHRONOLOGICAL_ONLY",
+    "outcome_labels_used_for_probability": false,
+    "pooling_policy": "city",
+    "pooling_policy_source": "FROZEN_PHASE45_VALIDATION_SELECTED",
+    "probability_label": "MODEL_DERIVED_FORECAST_BUCKET_PROBABILITY",
+    "probability_reconstruction": "SNAPSHOT_MATERIALIZER_TRAIN_FIT_TEST_PROJECTION",
+    "scoring_scope": "TEST_ONLY",
+    "snapshot_materializer": "materialize_postmortem_source_snapshots"
+  },
+  "source_binding": {
+    "AUTHORITATIVE_PUBLICATION_FILE_SHA256": "98a2eec7e496c3aa4b2f144a20ffbcbd775cdc8af198144ed0a757695c040950",
+    "CANONICAL_CORRECTION_NAMESPACE": "data/phase35/historical/corrections/phase35-clob-correction-738f3d48dd0f",
+    "CORRECTION_LINEAGE_FILE_SHA256": "4b7bb8222618411661a3d427ccc595a4d67d99848e3e5883ca0a8540f9b0ee46",
+    "CORRECTION_MANIFEST_FILE_SHA256": "eee34234de07da0a7a88f0d027a9e6fcf13489ebb520bee06677b1c87f63e553",
+    "CORRECTION_PROGRESS_FILE_SHA256": "0e6c18170c389edd77e518588a5f93f3f833ccd542645f11b88ad9ccab734c49",
+    "CORRECTION_RECEIPT_FILE_SHA256": "fc94c36caccfad12ecd48e6e4f751cd5448bf2c25e93fbc5a2842d1f85649e3b",
+    "FREEZE_FILE_SHA256": "e04e11acc23e52d90c6ea506ec435d7bdc56ccb13fa9782160a9ac016d16266d",
+    "PARENT_ECMWF_NAMESPACE": "data/phase35/historical/collections/phase35-hist-2026-03-01-2026-05-29-56d17239452a",
+    "V2_CANONICAL_SHA256": "839ab6dc94d797a8e865429757c30479dcf74bf2971dcbd8183266e9874533ca"
+  },
+  "supported": false,
+  "supported_horizons": [],
+  "undefined_horizons": [],
+  "unsupported_horizons": [
+    1,
+    3,
+    6,
+    12
+  ]
+}

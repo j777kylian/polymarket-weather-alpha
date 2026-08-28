@@ -1,0 +1,7 @@
+category,description,gap_id,hypothesis_blocked,local_status
+data,Exact continuous Wunderground station daily highest temperature is unavailable in the frozen local corpus.,continuous_station_realization,H1,ABSENT
+data,Immutable native ECMWF ensemble historical member payloads with raw-byte digest mapping are unavailable for the fixed H3 pilot.,native_ensemble_member_payloads,H3,ABSENT
+data,Held-out rows lack comparable labelled-priced coverage when pre-decision CLOB prices are missing.,pre_decision_clob_price_coverage,H4,PARTIAL
+analysis,Corrected descriptive CLOB repricing toward forecast disagreement is absent across prespecified horizons.,descriptive_repricing_signal,H2,ABSENT
+authorization,No committed additive source protocol exists in-repo for ensemble members or continuous-station endpoints sufficient to authorize the next experiment.,committed_additive_source_protocol,decision,ABSENT
+population,570 test feature rows materialize to 436 held-out comparable score rows.,heldout_test_row_to_comparable_conversion,H4,DOCUMENTED

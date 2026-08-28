@@ -1,0 +1,25 @@
+{
+  "continuous_station_realization_unavailable_locally": true,
+  "continuous_station_target": "UNAVAILABLE_LOCALLY",
+  "endpoint_status": "NOT_ESTABLISHED",
+  "evidence_source": "PHASE45_AUTHORITATIVE_EVIDENCE_CAPABILITY",
+  "exact_continuous_wunderground_station_realization_present": false,
+  "h1_decision_input": false,
+  "method_contract_version": "postmortem-method-contract-v1",
+  "metrics_invented": false,
+  "new_collection": false,
+  "requires_additive_source_protocol": true,
+  "source_binding": {
+    "AUTHORITATIVE_PUBLICATION_FILE_SHA256": "98a2eec7e496c3aa4b2f144a20ffbcbd775cdc8af198144ed0a757695c040950",
+    "CANONICAL_CORRECTION_NAMESPACE": "data/phase35/historical/corrections/phase35-clob-correction-738f3d48dd0f",
+    "CORRECTION_LINEAGE_FILE_SHA256": "4b7bb8222618411661a3d427ccc595a4d67d99848e3e5883ca0a8540f9b0ee46",
+    "CORRECTION_MANIFEST_FILE_SHA256": "eee34234de07da0a7a88f0d027a9e6fcf13489ebb520bee06677b1c87f63e553",
+    "CORRECTION_PROGRESS_FILE_SHA256": "0e6c18170c389edd77e518588a5f93f3f833ccd542645f11b88ad9ccab734c49",
+    "CORRECTION_RECEIPT_FILE_SHA256": "fc94c36caccfad12ecd48e6e4f751cd5448bf2c25e93fbc5a2842d1f85649e3b",
+    "FREEZE_FILE_SHA256": "e04e11acc23e52d90c6ea506ec435d7bdc56ccb13fa9782160a9ac016d16266d",
+    "PARENT_ECMWF_NAMESPACE": "data/phase35/historical/collections/phase35-hist-2026-03-01-2026-05-29-56d17239452a",
+    "V2_CANONICAL_SHA256": "839ab6dc94d797a8e865429757c30479dcf74bf2971dcbd8183266e9874533ca"
+  },
+  "statement": "Exact continuous Wunderground station daily highest temperature is unavailable in the frozen local corpus; H1 endpoint remains NOT_ESTABLISHED absent a separately accepted additive source protocol.",
+  "status": "NOT_ESTABLISHED"
+}
