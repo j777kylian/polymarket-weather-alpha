@@ -1428,18 +1428,6 @@ def _is_hex64(value: object) -> bool:
     )
 
 
-def _historical_commit_from_fixture(correction_ns: Path) -> str:
-    manifest = json.loads((correction_ns / "correction-manifest.json").read_text(encoding="utf-8"))
-    receipt = json.loads(
-        (correction_ns / "correction-authorization.json").read_text(encoding="utf-8")
-    )
-    lineage = json.loads((correction_ns / "correction_lineage.json").read_text(encoding="utf-8"))
-    historical = str(manifest["CORRECTION_CODE_COMMIT"])
-    assert historical == str(receipt["CORRECTION_CODE_COMMIT"])
-    assert historical == str(lineage["CORRECTION_CODE_COMMIT"])
-    return historical
-
-
 _PROTECTED_V2_FREEZE = REAL_CORRECTION / "reports" / V2_FREEZE_NAME
 _PROTECTED_V2_FREEZE_SHA = "e04e11acc23e52d90c6ea506ec435d7bdc56ccb13fa9782160a9ac016d16266d"
 _CANONICAL_V2_AUDIT_SHA = "839ab6dc94d797a8e865429757c30479dcf74bf2971dcbd8183266e9874533ca"

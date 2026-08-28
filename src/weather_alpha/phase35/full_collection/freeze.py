@@ -37,7 +37,9 @@ from weather_alpha.phase35.full_collection.correction_recovery import (
     CorrectionOverlayService,
     _bind_parent_ecmwf_namespace,
     _ClobIdentitySourceKind,
-    _resolve_and_validate_merged_clob_provenance,
+)
+from weather_alpha.phase35.full_collection.correction_recovery import (
+    _resolve_and_validate_merged_clob_provenance as _resolve_and_validate_merged_clob_provenance,
 )
 from weather_alpha.phase35.full_collection.ledger import AppendOnlyLedger
 from weather_alpha.phase35.full_collection.manifest import payload_sha256, resolve_code_commit
